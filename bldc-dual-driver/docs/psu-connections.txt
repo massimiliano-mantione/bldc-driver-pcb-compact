@@ -1,0 +1,15 @@
+4S Battery (+) ──┬──────────────────────────────────────► Motor Drivers (VBAT)
+                 │
+                 └──► [ Physical Switch ] ──► [ Schottky Diode ] ──┬──► [ 220-330µF Cap (+) ] ──► Buck VIN (+)
+                                               (Anode ──► Cathode) │
+                                                                   └──► [ VBAT_SENSE Divider ] (Option A)
+
+4S Battery (-) ──┬──────────────────────────────────────► Motor Drivers (PGND)
+                 └──────────────────────────────────────► [ 220-330µF Cap (-) ] ──► Buck GND (-)
+
+
+Schottky Diode:
+SS34 (SMC / DO-214AB, 40 V, 3 A, JLCPCB Basic part C8678)
+
+Capacitor Note:
+Use 220 µF or 330 µF, 25 V (or 35 V) low-ESR electrolytic

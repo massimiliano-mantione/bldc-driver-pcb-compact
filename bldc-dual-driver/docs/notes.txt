@@ -1,0 +1,10 @@
+Quick Notes Before Exporting to JLCPCB
+
+Shared Passives Across Both Boards: If both motors share a single VBAT bus and a single 5 V / 3.3 V rail from the Waveshare RP2350 Zero, you can merge redundant rail bulk capacitors into shared central ones to save board area and BOM lines.
+
+
+LCSC Part Numbers: Verify live JLCPCB assembly stock for the exact 2 mΩ 2512 shunt and bulk capacitor MPNs when uploading your BOM and CPL files.
+
+Actually, we should dimensions the shunt resistors for 20A of peak current instead of 18, to be on the safe side.
+
+Use TI SN65HVD230DR (SOIC-8) as CAN transceiver (JLCPCB / LCSC Ref: C12084) with a 100 nF decoupling cap and a 120 Ω termination resistor.

@@ -1,0 +1,30 @@
+Pin / GPIO,Board Location,Hardware Peripheral Function,Assigned Driver Function,Subsystem,Notes
+VBUS,Top-right power block,5V Power,5V Power Input / Rail,Power,USB / 5V supply rail
+3V3,Top-right power block,3.3V Regulated Output,3.3V Logic Supply,Power,On-board 3.3V regulator output
+GND,Top-right / Bottom-right,Ground,Common Ground,Power,Multiple GND pins available on edges
+GP47,Bottom-right edge (outer),ADC7 / SPI1 TX / I2C0 SCL / PWM11B,Battery Voltage Sense,ADC,Voltage divider input from battery
+GP46,Bottom-right edge (inner),ADC6 / SPI1 SCK / I2C1 SDA / PWM11A,Motor 2 Phase C Current,ADC,Shunt amplifier output
+GP45,Bottom-right edge (outer),ADC5 / SPI1 CSn / I2C0 SCL / PWM10B,Motor 2 Phase B Current,ADC,Shunt amplifier output
+GP44,Bottom-right edge (inner),ADC4 / SPI1 RX / I2C0 SDA / PWM10A,Motor 2 Phase A Current,ADC,Shunt amplifier output
+GP43,Bottom-right edge (outer),ADC3 / SPI1 TX / I2C1 SCL / PWM9B,Motor 1 Phase C Current,ADC,Shunt amplifier output
+GP42,Bottom-right edge (inner),ADC2 / SPI1 SCK / I2C1 SDA / PWM9A,Motor 1 Phase B Current,ADC,Shunt amplifier output
+GP41,Bottom-right edge (outer),ADC1 / SPI1 CSn / I2C0 SCL / PWM8B,Motor 1 Phase A Current,ADC,Shunt amplifier output
+GP40,Bottom-right edge (inner),ADC0 / SPI1 RX / I2C0 SDA / PWM8A,Spare / Unassigned,Spare,Available analog or digital pin
+GP39,Bottom-right edge (outer),SPI1 TX / I2C1 SCL / PWM11B,SPI1 MOSI (TX),SPI Bus 2,Bus 2 data out (Angle sensor 2)
+GP38,Bottom-right edge (inner),SPI0 SCK / I2C1 SDA / PWM11A,I2C1 SDA,I2C Bus,Temperature sensors data
+GP37,Bottom-right edge (outer),SPI0 CSn / I2C0 SCL / PWM10B,I2C1 SCL,I2C Bus,Temperature sensors clock
+GP36,Bottom-right edge (inner),SPI0 RX / I2C0 SDA / PWM10A,SPI0 MISO (RX),SPI Bus 1,Bus 1 data in (Angle sensor 1 / BLDC driver)
+GP35,Bottom-right edge (outer),SPI0 TX / I2C1 SCL / PWM9B,SPI0 MOSI (TX),SPI Bus 1,Bus 1 data out (Angle sensor 1 / BLDC driver)
+GP34,Bottom-right edge (inner),SPI0 SCK / I2C1 SDA / PWM9A,SPI0 SCK,SPI Bus 1,Bus 1 clock (Angle sensor 1 / BLDC driver)
+GP33,Bottom-right edge (outer),SPI0 CSn / I2C0 SCL / PWM8B,SPI0 CS1,SPI Bus 1,Chip select for Angle sensor 1 / BLDC driver config
+GP32,Bottom-right edge (inner),SPI0 RX / I2C0 SDA / PWM8A,SPI1 MISO (RX),SPI Bus 2,Bus 2 data in via PIO/software (Angle sensor 2)
+GP31,Bottom-right edge (outer),SPI1 TX / I2C1 SCL / PWM7B,SPI1 SCK,SPI Bus 2,Bus 2 clock via PIO/software (Angle sensor 2)
+GP30,Bottom-right edge (inner),SPI1 SCK / I2C0 SDA / PWM7A,SPI1 CS2,SPI Bus 2,Chip select for Angle sensor 2
+GP29,Bottom-left corner,SPI0 CSn / I2C0 SCL / PWM6B,CAN RX,CAN Bus,From CAN transceiver (PIO/UART)
+GP28,Bottom-left corner,SPI0 RX / I2C0 SDA / PWM6A,CAN TX,CAN Bus,To CAN transceiver (PIO/UART)
+GP27,Bottom-left edge,SPI1 TX / I2C1 SCL / UART1 TX / PWM5B,Motor 2 Phase W PWM,PWM,3-PWM output for Motor 2 Phase W
+GP26,Bottom-left edge,SPI1 SCK / I2C1 SDA / UART1 RX / PWM5A,Motor 2 Phase V PWM,PWM,3-PWM output for Motor 2 Phase V
+GP25,Bottom-left edge,SPI1 CSn / I2C0 SCL / PWM4B,Motor 2 Phase U PWM,PWM,3-PWM output for Motor 2 Phase U
+GP24,Bottom-left edge,SPI1 RX / I2C0 SDA / PWM4A,Motor 1 Phase W PWM,PWM,3-PWM output for Motor 1 Phase W
+GP23,Bottom-left edge,SPI0 TX / I2C1 SCL / PWM3B,Motor 1 Phase V PWM,PWM,3-PWM output for Motor 1 Phase V
+GP22,Bottom-left edge,SPI0 SCK / I2C1 SDA / PWM3A,Motor 1 Phase U PWM,PWM,3-PWM output for Motor 1 Phase U

@@ -1,0 +1,26 @@
+Ref,Subsystem,Value_or_Part,Footprint_Package,Qty,LCSC_or_JLCPCB_Note,Notes
+U1-U2,Gate Driver + 3x CSA,DRV8323SRTAR,WQFN-40_6x6mm,2,C2864968,SPI mode; 3x PWM and 40 V/V CSA gain set via SPI; 4S headroom
+Q1-Q12,Power MOSFETs,AON7544,DFN-8_3x3mm,12,C315567,30 V Vds N-MOSFETs (6 per motor: 3 high-side, 3 low-side) for 15-18 A peak
+RS1-RS6,Phase Current Shunts,2mOhm 2W 1%,Resistor_SMD:R_2512,6,2512 2mR low-inductance,3 per motor (Phases A, B, C) for 18 A peak (+/-1.44 V around 1.65 V)
+U3-U4,Magnetic Angle Sensors,MT6816CT-ACD-R,SOIC-8_3.9x4.9mm,2,C2991082,NOVOSENSE 3.3 V SPI Mode 3 absolute encoder (1 per motor)
+U5-U6,I2C Thermal Sensors,LM75B,SOIC-8_3.9x4.9mm,2,C6304 or similar LM75B,Address 0x48 (A0->GND) and 0x49 (A0->3V3) on shared I2C bus
+R1-R2,DRV8323 SDO Pull-Up,4.7k,Resistor_SMD:R_0402,2,JLCPCB Basic 0402,Pull-up to 3.3 V on open-drain SDO pins
+R3-R4,DRV8323 SDO Pull-Up Alt/Res,4.7k,Resistor_SMD:R_0402,2,JLCPCB Basic 0402,Optional pull-ups or bus tie resistors on SPI/I2C lines
+R5-R6,ENABLE Pull-Down,10k,Resistor_SMD:R_0402,2,JLCPCB Basic 0402,Pull-down on shared DRV_ENABLE to GND
+R7-R8,CAL Pull-Down,10k,Resistor_SMD:R_0402,2,JLCPCB Basic 0402,Pull-down on shared DRV_CAL to GND
+R9-R10,nFAULT Pull-Up,10k,Resistor_SMD:R_0402,2,JLCPCB Basic 0402,Pull-up to 3.3 V on open-drain nFAULT lines
+R11-R12,I2C Bus Pull-Ups,4.7k,Resistor_SMD:R_0402,2,JLCPCB Basic 0402,Pull-ups to 3.3 V on shared I2C SDA and SCL
+R13-R24,Gate Damping Resistors,10R,Resistor_SMD:R_0402,12,JLCPCB Basic 0402,Series damping on GHx/GLx gates (1 per FET)
+R25,VBAT Sense Top Resistor,100k 1%,Resistor_SMD:R_0402,1,JLCPCB Basic 0402,VBAT to VBAT_SENSE (30.8 V full-scale on 3.3 V ADC)
+R26,VBAT Sense Bottom Resistor,12k 1%,Resistor_SMD:R_0402,1,JLCPCB Basic 0402,VBAT_SENSE to AGND (1.80 V at 16.8 V 4S; 2.26 V at 21.1 V)
+C1-C2,Charge Pump Flying Cap,47nF 50V X7R,Capacitor_SMD:C_0603,2,JLCPCB Basic 0603,Between CPH and CPL on each DRV8323SRTAR
+C3-C6,VCP & VGLS Decoupling,1uF 25V X7R,Capacitor_SMD:C_0603,4,JLCPCB Basic 0603,2 per DRV8323SRTAR (VCP and VGLS)
+C7-C10,VREF & DVDD Decoupling,1uF 16V X7R,Capacitor_SMD:C_0603,4,JLCPCB Basic 0603,2 per DRV8323SRTAR (VREF at 3.3 V and DVDD)
+C11,3V3 Rail Decoupling,1uF 16V X7R,Capacitor_SMD:C_0603,1,JLCPCB Basic 0603,Decoupling on 3.3 V logic supply rail
+C12-C17,Shunt Diff Filter Caps,1nF 50V C0G,Capacitor_SMD:C_0402,6,0402 C0G/NP0,Across SPx/SNx inputs (1 per phase shunt)
+C18,VBAT Sense ADC Cap,100nF 25V X7R,Capacitor_SMD:C_0402,1,JLCPCB Basic 0402,Low-impedance ADC sample cap on VBAT_SENSE to AGND
+C19-C20,Encoder VDD Decoupling,100nF 25V X7R,Capacitor_SMD:C_0402,2,JLCPCB Basic 0402,1 per MT6816CT VDD pin to GND
+C21-C22,Temp Sensor VDD Decoupling,100nF 25V X7R,Capacitor_SMD:C_0402,2,JLCPCB Basic 0402,1 per LM75B VDD pin to GND
+C23-C36,FET & Driver HF Decoupling,100nF 25V X7R,Capacitor_SMD:C_0603,14,JLCPCB Basic 0603,Across VBAT/PGND at each half-bridge and DRV8323 VM
+C37-C44,Rail Ceramic Bulk,10uF 25V X7R,Capacitor_SMD:C_0805,8,JLCPCB Basic 0805,Distributed ceramic bulk across VBAT/PGND
+C45-C46,Main DC-Link Electrolytic,100uF 35V Low-ESR,CP_Radial_or_SMD_35V,2,Low-ESR 35V bulk cap,Input VBAT ripple damping near battery entry

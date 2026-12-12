@@ -1,0 +1,1200 @@
+#!/usr/bin/env python3
+"""Generate the bldc_dual_driver KiCad 10 project.
+
+Outputs (relative to the project root):
+  bldc_dual_driver.kicad_pro          project file (net classes)
+  bldc_dual_driver.kicad_sch          root sheet: MCU, CAN, encoder ports, pulls
+  power.kicad_sch                     battery input, switch, PSU, VBAT sense
+  motor_driver.kicad_sch              one motor channel (instantiated twice)
+  sym-lib-table / fp-lib-table        point at the project library only
+  lib/bldc_dual_driver.kicad_sym      symbol library (all parts used)
+  lib/bldc_dual_driver.pretty/        footprint library (all footprints used)
+
+The design data lives in this file (placements + pin->net maps), so the
+schematic is reproducible.  Re-running overwrites the generated files; UUIDs
+are derived from names so diffs stay small.
+
+Usage:  python3 tools/gen_project.py [--stock-symbols DIR] [--stock-footprints DIR]
+"""
+
+import argparse
+import copy
+import json
+import os
+import sys
+import uuid
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from sexp import QStr, dumps, find, find_all, parse  # noqa: E402
+
+PROJECT = "bldc_dual_driver"
+LIB = "bldc_dual_driver"
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATE = "2026-12-12"
+REV = "0.1"
+
+_FP = os.path.expanduser("~/.local/share/flatpak/runtime")
+DEFAULT_SYM = _FP + "/org.kicad.KiCad.Library.Symbols/x86_64/stable/active/files/symbols"
+DEFAULT_FPS = _FP + "/org.kicad.KiCad.Library.Footprints/x86_64/stable/active/files/footprints"
+
+NS = uuid.UUID("6f1c0b52-3d1e-4c51-9a55-0d2b6a1e7c11")
+
+
+def uid(*key):
+    return str(uuid.uuid5(NS, "/".join(str(k) for k in key)))
+
+
+def Q(s):
+    return QStr(s)
+
+
+def num(v):
+    v = round(v, 4)
+    return float(v)
+
+
+# --------------------------------------------------------------------------
+# Symbol library
+# --------------------------------------------------------------------------
+
+_stock_cache = {}
+
+
+def stock_lib(dirpath, lib):
+    if lib not in _stock_cache:
+        with open(os.path.join(dirpath, lib + ".kicad_sym")) as f:
+            _stock_cache[lib] = parse(f.read())
+    return _stock_cache[lib]
+
+
+def stock_symbol(dirpath, lib, name):
+    tree = stock_lib(dirpath, lib)
+    for s in find_all(tree, "symbol"):
+        if s[1] == name:
+            sym = copy.deepcopy(s)
+            ext = find(sym, "extends")
+            if ext:
+                parent = stock_symbol(dirpath, lib, ext[1])
+                pname = parent[1]
+                res = copy.deepcopy(parent)
+                res[1] = Q(name)
+                for sub in find_all(res, "symbol"):
+                    sub[1] = Q(name + sub[1][len(pname):])
+                for p in find_all(sym, "property"):
+                    set_prop(res, p[1], p[2])
+                return res
+            return sym
+    raise KeyError("%s:%s not found" % (lib, name))
+
+
+def set_prop(sym, key, value, hide=True):
+    for p in find_all(sym, "property"):
+        if p[1] == key:
+            p[2] = Q(value)
+            return p
+    p = [
+        "property", Q(key), Q(value), ["at", "0", "0", "0"],
+        ["show_name", "no"], ["do_not_autoplace", "no"],
+    ]
+    if hide:
+        p.append(["hide", "yes"])
+    p.append(["effects", ["font", ["size", "1.27", "1.27"]]])
+    idx = max(i for i, c in enumerate(sym) if isinstance(c, list) and c[0] == "property") + 1
+    sym.insert(idx, p)
+    return p
+
+
+def get_prop(sym, key):
+    for p in find_all(sym, "property"):
+        if p[1] == key:
+            return str(p[2])
+    return ""
+
+
+def rename_symbol(sym, newname):
+    old = str(sym[1])
+    sym[1] = Q(newname)
+    for sub in find_all(sym, "symbol"):
+        sub[1] = Q(newname + sub[1][len(old):])
+    return sym
+
+
+def pin_text(etype, x, y, ang, name, number, hide=False):
+    h = " (hide yes)" if hide else ""
+    return (
+        '(pin %s line (at %s %s %d) (length 2.54)%s '
+        '(name "%s" (effects (font (size 1.27 1.27)))) '
+        '(number "%s" (effects (font (size 1.27 1.27)))))'
+        % (etype, _f(x), _f(y), ang, h, name, number)
+    )
+
+
+def _f(v):
+    s = ("%.4f" % v).rstrip("0").rstrip(".")
+    return "0" if s in ("-0", "") else s
+
+
+def ic_symbol(name, ref, value, footprint, datasheet, description,
+              left, right, top=(), bottom=(), width=20.32, pin_names_offset=1.016,
+              tb_pitch=2.54, stacked=None):
+    """Rectangle symbol.  Each side is a list of (number, name, etype) or None
+    (gap).  Left/right listed top->bottom, top/bottom listed left->right.
+    stacked: {visible pin number: [(number, name, etype), ...]} extra hidden
+    pins placed on top of a visible pin (same net, e.g. several GND pads)."""
+    p = 2.54
+    n = max(len(left), len(right))
+    half_h = (n - 1) / 2 * p + p
+    half_w = width / 2
+    y_top = half_h + (7.62 if top else 0)
+    y_bot = -half_h - (7.62 if bottom else 0)
+    pins = []
+    where = {}
+
+    def add(e, x, y, ang):
+        pins.append(pin_text(e[2], x, y, ang, e[1], e[0]))
+        where[e[0]] = (x, y, ang)
+
+    for i, e in enumerate(left):
+        if e:
+            add(e, -half_w - p, ((n - 1) / 2 - i) * p, 0)
+    for i, e in enumerate(right):
+        if e:
+            add(e, half_w + p, ((n - 1) / 2 - i) * p, 180)
+    for side, ang, yy in ((top, 270, y_top + p), (bottom, 90, y_bot - p)):
+        m = len(side)
+        for j, e in enumerate(side):
+            if e:
+                add(e, (j - (m - 1) / 2) * tb_pitch, yy, ang)
+    for vis, extra in (stacked or {}).items():
+        x, y, ang = where[vis]
+        for e in extra:
+            # passive: hidden power_in pins would act as implicit global labels
+            pins.append(pin_text("passive", x, y, ang, e[1], e[0], hide=True))
+    text = """
+(symbol "%(name)s"
+  (pin_names (offset %(pno)s))
+  (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes)
+  (duplicate_pin_numbers_are_jumpers no)
+  (property "Reference" "%(ref)s" (at %(rx)s %(ry)s 0) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Value" "%(value)s" (at %(rx)s %(vy)s 0) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Footprint" "%(fp)s" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Datasheet" "%(ds)s" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Description" "%(desc)s" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))
+  (symbol "%(name)s_0_1"
+    (rectangle (start %(x0)s %(y0)s) (end %(x1)s %(y1)s) (stroke (width 0.254) (type default)) (fill (type background))))
+  (symbol "%(name)s_1_1" %(pins)s)
+  (embedded_fonts no))
+""" % dict(name=name, ref=ref, value=value, fp=footprint, ds=datasheet, desc=description,
+           pno=_f(pin_names_offset), rx=_f(-half_w), ry=_f(y_top + (3.81 if top else 1.27)),
+           vy=_f(y_bot - (3.81 if bottom else 1.27)),
+           x0=_f(-half_w), y0=_f(y_top), x1=_f(half_w), y1=_f(y_bot), pins=" ".join(pins))
+    return parse(text)
+
+
+# Core2350B module pad numbering ------------------------------------------
+# The module is a 25.4 x 25.4 mm board with a 10x10 grid of 2.54 mm holes:
+# two rings (36 outer + 28 inner = 64 pads).  Waveshare's schematic shows
+# the pads as four 2x8 headers; we number them 1..64 going counter-clockwise
+# from the top-left corner: P1 (left edge) 1-16, P3 (bottom) 17-32,
+# P4 (right) 33-48, P2 (top) 49-64.  Odd header pins are the outer ring.
+CORE_BLOCKS = [
+    ["GND", "GP0", "GP2", "GP1", "GP4", "GP3", "GP6", "GP5",
+     "GP8", "GP7", "GP10", "GP9", "GP12", "GP11", "GP14", "GP13"],          # P1 left
+    ["GND", "GP15", "GP17", "GP16", "GP19", "GP18", "GP21", "GP20",
+     "GP23", "GP22", "GP25", "GP24", "GP27", "GP26", "GP29", "GP28"],       # P3 bottom
+    ["GND", "GP30", "GP32", "GP31", "GP34", "GP33", "GP36", "GP35",
+     "GP38", "GP37", "GP40", "GP39", "GP42", "GP41", "GP44", "GP43"],       # P4 right
+    ["GND", "GP45", "GP47", "GP46", "BOOTSEL", "SWDIO", "USB_DM", "GND",
+     "USB_DP", "SWCLK", "RUN", "ADC_VREF", "3V3_EN", "GND", "VBUS", "3V3"],  # P2 top
+]
+
+
+def core_pad_cell(n):
+    """Grid cell (col,row) of pad n, top view, row 0 = edge with VBUS/3V3."""
+    block, idx = divmod(n - 1, 16)
+    k, even = divmod(idx, 2)
+    if block == 0:
+        return (0, k) if not even else (1, k)
+    if block == 1:
+        return (k, 9) if not even else (k, 8)
+    if block == 2:
+        return (9, 9 - k) if not even else (8, 9 - k)
+    return (9 - k, 0) if not even else (9 - k, 1)
+
+
+def core_pins():
+    pins = {}
+    for b, names in enumerate(CORE_BLOCKS):
+        for i, nm in enumerate(names):
+            pins[b * 16 + i + 1] = nm
+    return pins
+
+
+def core_symbol():
+    pins = core_pins()
+    by_name = {}
+    for n, nm in pins.items():
+        by_name.setdefault(nm, []).append(n)
+    def pin(nm, et):
+        return (str(by_name[nm][0]), nm, et)
+    left = [pin("VBUS", "power_in"), None, pin("3V3", "power_out"), None,
+            pin("3V3_EN", "input"), pin("ADC_VREF", "passive"), pin("RUN", "input"), pin("BOOTSEL", "input"),
+            None, pin("SWCLK", "input"), pin("SWDIO", "bidirectional"), None,
+            pin("USB_DP", "bidirectional"), pin("USB_DM", "bidirectional"), None]
+    left += [pin("GP%d" % g, "bidirectional") for g in range(0, 16)]
+    right = [pin("GP%d" % g, "bidirectional") for g in range(16, 48)]
+    gnd = sorted(by_name["GND"])
+    top = []
+    bottom = [(str(gnd[0]), "GND", "power_in")]
+    stacked = {str(gnd[0]): [(str(n), "GND", "power_in") for n in gnd[1:]]}
+    return ic_symbol(
+        "Core2350B", "U", "Core2350B", LIB + ":Waveshare_Core2350B",
+        "https://www.waveshare.com/wiki/Core2350B0",
+        "Waveshare Core2350B RP2350B core board (no-PSRAM variant), 64 pads on 2.54 mm grid, 25.4x25.4 mm",
+        left, right, top, bottom, width=25.4, stacked=stacked)
+
+
+def drv8323s_symbol():
+    # DRV8323S, RTA (WQFN-40 6x6) pinout from TI SLVSDJ3D Table 6-3.
+    L = [
+        ("34", "INHA", "input"), ("36", "INHB", "input"), ("38", "INHC", "input"),
+        None, None,
+        ("35", "INLA", "input"), ("37", "INLB", "input"), ("39", "INLC", "input"),
+        None,
+        ("30", "ENABLE", "input"), ("31", "CAL", "input"),
+        None,
+        ("29", "~{SCS}", "input"), ("28", "SCLK", "input"),
+        ("27", "SDI", "input"), ("26", "SDO", "open_collector"),
+        ("25", "~{FAULT}", "open_collector"),
+        None,
+        ("23", "SOA", "output"), ("22", "SOB", "output"), ("21", "SOC", "output"),
+        None,
+        ("24", "VREF", "power_in"), ("33", "DVDD", "power_out"),
+    ]
+    R = [
+        ("4", "VM", "power_in"), ("5", "VDRAIN", "input"),
+        None,
+        ("2", "CPH", "passive"), ("1", "CPL", "passive"), ("3", "VCP", "passive"),
+        None,
+        ("6", "GHA", "output"), ("7", "SHA", "passive"), ("8", "GLA", "output"),
+        ("9", "SPA", "input"), ("10", "SNA", "input"),
+        None,
+        ("15", "GHB", "output"), ("14", "SHB", "passive"), ("13", "GLB", "output"),
+        ("12", "SPB", "input"), ("11", "SNB", "input"),
+        None,
+        ("16", "GHC", "output"), ("17", "SHC", "passive"), ("18", "GLC", "output"),
+        ("19", "SPC", "input"), ("20", "SNC", "input"),
+    ]
+    B = [("32", "AGND", "power_in"), ("40", "PGND", "power_in")]
+    return ic_symbol(
+        "DRV8323S", "U", "DRV8323SRTAR", LIB + ":Texas_RHA0040B_VQFN-40-1EP_6x6mm_P0.5mm_EP4.15x4.15mm_ThermalVias",
+        "https://www.ti.com/lit/ds/symlink/drv8323.pdf",
+        "65V 3-phase smart gate driver, SPI, 3x current-sense amplifiers, WQFN-40 (RTA)",
+        L, R, (), B, width=20.32, tb_pitch=7.62, stacked={"40": [("41", "PAD", "power_in")]})
+
+
+def mini560_symbol():
+    return ic_symbol(
+        "Mini560", "PS", "Mini560 5V", LIB + ":Mini560_Module",
+        "", "Mini560 synchronous buck module, fixed 5 V out, up to ~20 V in (hand-soldered module)",
+        [("1", "IN+", "power_in"), ("2", "IN-", "power_in")],
+        [("3", "OUT+", "power_out"), ("4", "OUT-", "passive")], width=12.7)
+
+
+def aon7544_symbol(sym_dir):
+    s = stock_symbol(sym_dir, "Transistor_FET", "Q_NMOS_SSSGD_AvalancheRated")
+    rename_symbol(s, "AON7544")
+    # add D pins 6,7,8 + exposed pad 9 stacked (hidden) on pin 5
+    unit = [u for u in find_all(s, "symbol") if any(isinstance(c, list) and c[0] == "pin" for c in u)][0]
+    for n in ("6", "7", "8", "9"):
+        unit.append(parse(pin_text("passive", 2.54, 5.08, 270, "D", n, hide=True)))
+    set_prop(s, "Value", "AON7544")
+    set_prop(s, "Footprint", LIB + ":DFN-8-1EP_3x3mm_P0.65mm_EP1.6x2.56mm_ThermalVias")
+    set_prop(s, "Datasheet", "https://www.aosmd.com/res/datasheets/AON7544.pdf")
+    set_prop(s, "Description", "30V 30A N-channel MOSFET, <5 mOhm @10V, DFN 3x3 EP (S=1-3, G=4, D=5-8+EP)")
+    return s
+
+
+# name -> (stock lib, stock name, footprint, lcsc, mpn, description override)
+STOCK = {
+    "R": ("Device", "R", "R_0402_1005Metric", "", ""),
+    "R_Shunt": ("Device", "R", "R_2512_6332Metric", "", ""),
+    "C": ("Device", "C", "C_0402_1005Metric", "", ""),
+    "CP": ("Device", "C_Polarized", "CP_Elec_8x10.5", "", ""),
+    "SS34": ("Diode", "SS34", "D_SMA", "C8678", "SS34"),
+    "B5819W": ("Device", "D_Schottky", "D_SOD-123", "C8598", "B5819W"),
+    "SN65HVD230": ("Interface_CAN_LIN", "SN65HVD230", "SOIC-8_3.9x4.9mm_P1.27mm", "C12084", "SN65HVD230DR"),
+    "LM75B": ("Sensor_Temperature", "LM75B", "SOIC-8_3.9x4.9mm_P1.27mm", "", "LM75BD,118"),
+    "SW_SPDT": ("Switch", "SW_SPDT", "SW_Slide_SPDT_Angled_CK_OS102011MA1Q", "", ""),
+    "SolderJumper_2_Open": ("Jumper", "SolderJumper_2_Open", "SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm", "", ""),
+    "NetTie_2": ("Device", "NetTie_2", "NetTie-2_SMD_Pad0.5mm", "", ""),
+    "Conn_PhaseWire": ("Connector_Generic", "Conn_01x01", "SolderWire-1.5sqmm_1x01_D1.7mm_OD3.9mm", "", ""),
+    "Conn_XT60": ("Connector_Generic", "Conn_01x02", "AMASS_XT60PW-M_1x02_P7.20mm_Horizontal", "", "XT60PW-M"),
+    "Conn_CAN_GH3": ("Connector_Generic_MountingPin", "Conn_01x03_MountingPin",
+                     "JST_GH_SM03B-GHS-TB_1x03-1MP_P1.25mm_Horizontal", "", "SM03B-GHS-TB"),
+    "Conn_SPI_GH6": ("Connector_Generic_MountingPin", "Conn_01x06_MountingPin",
+                     "JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizontal", "", "SM06B-GHS-TB"),
+    "Conn_SWD": ("Connector_Generic", "Conn_01x03", "PinHeader_1x03_P2.54mm_Vertical", "", ""),
+    "MountingHole": ("Mechanical", "MountingHole", "MountingHole_3.2mm_M3", "", ""),
+    "GND": ("power", "GND", "", "", ""),
+    "+3V3": ("power", "+3V3", "", "", ""),
+    "+5V": ("power", "+5V", "", "", ""),
+    "VBUS": ("power", "VBUS", "", "", ""),
+    "VBAT": ("power", "+BATT", "", "", ""),
+    "PWR_FLAG": ("power", "PWR_FLAG", "", "", ""),
+}
+
+# footprints to copy from the stock library: name -> stock .pretty
+STOCK_FOOTPRINTS = {
+    "R_0402_1005Metric": "Resistor_SMD",
+    "R_2512_6332Metric": "Resistor_SMD",
+    "C_0402_1005Metric": "Capacitor_SMD",
+    "C_0603_1608Metric": "Capacitor_SMD",
+    "C_0805_2012Metric": "Capacitor_SMD",
+    "CP_Elec_8x10.5": "Capacitor_SMD",
+    "D_SMA": "Diode_SMD",
+    "D_SOD-123": "Diode_SMD",
+    "SOIC-8_3.9x4.9mm_P1.27mm": "Package_SO",
+    "Texas_RHA0040B_VQFN-40-1EP_6x6mm_P0.5mm_EP4.15x4.15mm_ThermalVias": "Package_DFN_QFN",
+    "DFN-8-1EP_3x3mm_P0.65mm_EP1.6x2.56mm_ThermalVias": "Package_DFN_QFN",
+    "SW_Slide_SPDT_Angled_CK_OS102011MA1Q": "Button_Switch_THT",
+    "SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm": "Jumper",
+    "NetTie-2_SMD_Pad0.5mm": "NetTie",
+    "SolderWire-1.5sqmm_1x01_D1.7mm_OD3.9mm": "Connector_Wire",
+    "AMASS_XT60PW-M_1x02_P7.20mm_Horizontal": "Connector_AMASS",
+    "JST_GH_SM03B-GHS-TB_1x03-1MP_P1.25mm_Horizontal": "Connector_JST",
+    "JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizontal": "Connector_JST",
+    "PinHeader_1x03_P2.54mm_Vertical": "Connector_PinHeader_2.54mm",
+    "MountingHole_3.2mm_M3": "MountingHole",
+}
+
+
+def build_library(sym_dir):
+    syms = {}
+    for name, (lib, sname, fp, lcsc, mpn) in STOCK.items():
+        s = stock_symbol(sym_dir, lib, sname)
+        if name != sname:
+            rename_symbol(s, name)
+        if lib == "power":
+            if name == "VBAT":
+                set_prop(s, "Value", "VBAT")
+                set_prop(s, "Description", "Power symbol: battery bus (4S LiPo, 12.8-16.8 V)")
+            syms[name] = s
+            continue
+        set_prop(s, "Footprint", (LIB + ":" + fp) if fp else "")
+        set_prop(s, "LCSC", lcsc)
+        set_prop(s, "MPN", mpn)
+        if name == "R_Shunt":
+            set_prop(s, "Reference", "RS")
+            set_prop(s, "Description", "Current shunt, 2512, 2 W")
+        if name in ("SS34", "B5819W"):
+            set_prop(s, "Value", name)
+        if name == "B5819W":
+            set_prop(s, "Description", "40V 1A Schottky diode, SOD-123")
+        if name == "Conn_XT60":
+            set_prop(s, "Value", "XT60PW-M")
+            set_prop(s, "Description", "AMASS XT60 PCB plug, right angle. Pin 1 = '-' (GND), pin 2 = '+'")
+        if name == "Conn_PhaseWire":
+            set_prop(s, "Value", "Phase")
+            set_prop(s, "Description", "Solder pad for motor phase wire (1.5 mm^2 / 16 AWG)")
+        syms[name] = s
+    syms["AON7544"] = aon7544_symbol(sym_dir)
+    set_prop(syms["AON7544"], "LCSC", "C315567")
+    set_prop(syms["AON7544"], "MPN", "AON7544")
+    syms["DRV8323S"] = drv8323s_symbol()
+    set_prop(syms["DRV8323S"], "LCSC", "C2864968")
+    set_prop(syms["DRV8323S"], "MPN", "DRV8323SRTAR")
+    syms["Core2350B"] = core_symbol()
+    set_prop(syms["Core2350B"], "LCSC", "")
+    set_prop(syms["Core2350B"], "MPN", "Waveshare Core2350B (no PSRAM)")
+    syms["Mini560"] = mini560_symbol()
+    set_prop(syms["Mini560"], "LCSC", "")
+    set_prop(syms["Mini560"], "MPN", "Mini560 5V")
+    return syms
+
+
+def write_library(syms, path):
+    tree = ["kicad_symbol_lib", ["version", "20251024"], ["generator", Q("bldc_gen")],
+            ["generator_version", Q("10.0")]]
+    for name in sorted(syms):
+        tree.append(syms[name])
+    with open(path, "w") as f:
+        f.write(dumps(tree) + "\n")
+
+
+def symbol_pins(sym):
+    """List of pins: dict(num, name, x, y, ang, hidden, etype) in lib coords."""
+    out = []
+    for sub in find_all(sym, "symbol"):
+        for p in find_all(sub, "pin"):
+            at = find(p, "at")
+            hidden = any(isinstance(c, list) and c[0] == "hide" and c[1] == "yes" for c in p) or "hide" in p[1:3]
+            out.append(dict(num=str(find(p, "number")[1]), name=str(find(p, "name")[1]),
+                            x=float(at[1]), y=float(at[2]), ang=int(float(at[3])),
+                            hidden=hidden, etype=p[1]))
+    return out
+
+
+# --------------------------------------------------------------------------
+# Footprints
+# --------------------------------------------------------------------------
+
+def fp_header(name, descr, tags, attr, ref_y, val_y):
+    return """(footprint "%s"
+  (version 20260206) (generator "bldc_gen") (generator_version "10.0") (layer "F.Cu")
+  (descr "%s") (tags "%s")
+  (property "Reference" "REF**" (at 0 %s 0) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
+  (property "Value" "%s" (at 0 %s 0) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
+  (attr %s)
+""" % (name, descr, tags, _f(ref_y), name, _f(val_y), attr)
+
+
+def rect(layer, x0, y0, x1, y1, w):
+    return ('  (fp_rect (start %s %s) (end %s %s) (stroke (width %s) (type solid)) (fill no) (layer "%s"))\n'
+            % (_f(x0), _f(y0), _f(x1), _f(y1), _f(w), layer))
+
+
+def fp_core2350b():
+    s = fp_header("Waveshare_Core2350B",
+                  "Waveshare Core2350B module, 25.4x25.4 mm, 64 plated holes on a 2.54 mm 10x10 grid (two rings). "
+                  "Pads numbered P1 1-16 (left), P3 17-32 (bottom), P4 33-48 (right), P2 49-64 (top).",
+                  "RP2350 RP2350B Waveshare Core2350B module", "through_hole", -14.2, 14.2)
+    s += rect("F.SilkS", -12.82, -12.82, 12.82, 12.82, 0.12)
+    s += rect("F.Fab", -12.7, -12.7, 12.7, 12.7, 0.1)
+    s += rect("F.CrtYd", -13.2, -13.2, 13.2, 13.2, 0.05)
+    s += ('  (fp_text user "${REFERENCE}" (at 0 0 0) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))\n')
+    s += ('  (fp_text user "USB FPC" (at 4.5 -8.5 0) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))\n')
+    names = core_pins()
+    for n in range(1, 65):
+        c, r = core_pad_cell(n)
+        x, y = (c - 4.5) * 2.54, (r - 4.5) * 2.54
+        shape = "rect" if n == 1 else "circle"
+        s += ('  (pad "%d" thru_hole %s (at %s %s) (size 1.7 1.7) (drill 1) (layers "*.Cu" "*.Mask") '
+              '(remove_unused_layers no))\n' % (n, shape, _f(x), _f(y)))
+        if names[n] in ("GND",):
+            pass
+    s += ")\n"
+    return s
+
+
+# Mini560 module footprint.  !!! PLACEHOLDER GEOMETRY !!!
+# Measured dimensions were not available; the values below are estimated from
+# a product photo.  Measure your module and fix these constants.
+MINI560_W = 20.0     # board length along the IN->OUT axis (mm)
+MINI560_H = 12.0     # board width (mm)
+MINI560_PAD_X = 8.6  # |x| of the terminal pads (centre)
+MINI560_PAD_Y = 3.9  # |y| of the terminal pads (centre)
+
+
+def fp_mini560():
+    s = fp_header("Mini560_Module",
+                  "Mini560 5V buck module, soldered flat or on pins. PLACEHOLDER GEOMETRY: verify against the real module.",
+                  "Mini560 buck module", "through_hole", -MINI560_H / 2 - 1.5, MINI560_H / 2 + 1.5)
+    w, h = MINI560_W / 2, MINI560_H / 2
+    s += rect("F.SilkS", -w - 0.12, -h - 0.12, w + 0.12, h + 0.12, 0.12)
+    s += rect("F.Fab", -w, -h, w, h, 0.1)
+    s += rect("F.CrtYd", -w - 0.5, -h - 0.5, w + 0.5, h + 0.5, 0.05)
+    s += ('  (fp_text user "VERIFY DIMENSIONS" (at 0 0 0) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))\n')
+    s += ('  (fp_text user "IN" (at %s 0 90) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12))))\n'
+          % _f(-w + 1.6))
+    s += ('  (fp_text user "OUT" (at %s 0 90) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12))))\n'
+          % _f(w - 1.6))
+    pads = [("1", -MINI560_PAD_X, MINI560_PAD_Y, "rect"),   # IN+
+            ("2", -MINI560_PAD_X, -MINI560_PAD_Y, "oval"),  # IN-
+            ("3", MINI560_PAD_X, MINI560_PAD_Y, "oval"),    # OUT+
+            ("4", MINI560_PAD_X, -MINI560_PAD_Y, "oval")]   # OUT-
+    for n, x, y, shape in pads:
+        s += ('  (pad "%s" thru_hole %s (at %s %s) (size 2 3) (drill 1.1) (layers "*.Cu" "*.Mask") '
+              '(remove_unused_layers no))\n' % (n, shape, _f(x), _f(y)))
+    s += ")\n"
+    return s
+
+
+def write_footprints(fp_dir, outdir):
+    os.makedirs(outdir, exist_ok=True)
+    for name, lib in STOCK_FOOTPRINTS.items():
+        src = os.path.join(fp_dir, lib + ".pretty", name + ".kicad_mod")
+        with open(src) as f:
+            data = f.read()
+        with open(os.path.join(outdir, name + ".kicad_mod"), "w") as f:
+            f.write(data)
+    with open(os.path.join(outdir, "Waveshare_Core2350B.kicad_mod"), "w") as f:
+        f.write(fp_core2350b())
+    with open(os.path.join(outdir, "Mini560_Module.kicad_mod"), "w") as f:
+        f.write(fp_mini560())
+
+
+# --------------------------------------------------------------------------
+# Schematic writer
+# --------------------------------------------------------------------------
+
+POWER_NETS = {"GND", "+3V3", "+5V", "VBUS", "VBAT"}
+DOWN_POWER = {"GND"}           # symbols whose body hangs below the pin
+GRID = 1.27
+
+
+def snap(v):
+    return round(round(v / GRID) * GRID, 4)
+
+
+def rot_vec(x, y, rot):
+    for _ in range((rot // 90) % 4):
+        x, y = y, -x
+    return x, y
+
+
+def lib_dir_to_screen(ang):
+    # stub direction (away from the body) in screen coords, before rotation
+    return {0: (-1, 0), 180: (1, 0), 90: (0, 1), 270: (0, -1)}[ang]
+
+
+def label_angle(d):
+    return {(-1, 0): 180, (1, 0): 0, (0, -1): 90, (0, 1): 270}[d]
+
+
+def power_rot(net, d):
+    if net in DOWN_POWER:
+        return {(0, 1): 0, (1, 0): 90, (0, -1): 180, (-1, 0): 270}[d]
+    return {(0, -1): 0, (-1, 0): 90, (0, 1): 180, (1, 0): 270}[d]
+
+
+def eff(size=1.27, justify=None, hide=False):
+    e = ["effects", ["font", ["size", _f(size), _f(size)]]]
+    if justify:
+        e.append(["justify"] + justify.split())
+    return e
+
+
+class Sheet:
+    def __init__(self, fname, title, paper, instances, page_note=""):
+        """instances: list of (path, suffix) — path is the sheet instance path
+        ("/<root uuid>" for root, "/<root uuid>/<sheet uuid>" for sub sheets)."""
+        self.fname = fname
+        self.title = title
+        self.paper = paper
+        self.instances = instances
+        self.uuid = uid("sheet-file", fname)
+        self.items = []
+        self.libs = set()
+        self.pwr = 0
+        self.labels = {}       # local label name -> count
+        self.hier = {}         # hierarchical label name -> shape
+        self.parts = []        # (ref template, libname, value, footprint, props)
+        self.n = 0
+
+    def _u(self, *k):
+        self.n += 1
+        return uid(self.fname, self.n, *k)
+
+    # -- primitives -------------------------------------------------------
+    def wire(self, a, b):
+        self.items.append(["wire", ["pts", ["xy", num(a[0]), num(a[1])], ["xy", num(b[0]), num(b[1])]],
+                           ["stroke", ["width", "0"], ["type", "default"]], ["uuid", Q(self._u("w"))]])
+
+    def junction(self, p):
+        self.items.append(["junction", ["at", num(p[0]), num(p[1])], ["diameter", "0"],
+                           ["color", "0", "0", "0", "0"], ["uuid", Q(self._u("j"))]])
+
+    def no_connect(self, p):
+        self.items.append(["no_connect", ["at", num(p[0]), num(p[1])], ["uuid", Q(self._u("nc"))]])
+
+    def label(self, net, p, d):
+        """Attach net `net` at point p; d = direction pointing away from the part."""
+        if net in POWER_NETS:
+            self.power(net, p, power_rot(net, d))
+            return
+        ang = label_angle(d)
+        just = "left bottom" if ang in (0, 90) else "right bottom"
+        self.items.append(["label", Q(net), ["at", num(p[0]), num(p[1]), str(ang)],
+                           eff(justify=just), ["uuid", Q(self._u("l", net))]])
+        self.labels[net] = self.labels.get(net, 0) + 1
+
+    def hier_label(self, net, shape, p, ang=180):
+        just = "right" if ang == 180 else "left"
+        self.items.append(["hierarchical_label", Q(net), ["shape", shape],
+                           ["at", num(p[0]), num(p[1]), str(ang)], eff(justify=just),
+                           ["uuid", Q(self._u("h", net))]])
+        self.hier[net] = shape
+
+    def port(self, net, shape, x, y, length=12.7):
+        """Hierarchical label at (x,y) wired to a local label of the same name."""
+        x, y = snap(x), snap(y)
+        self.hier_label(net, shape, (x, y), 180)
+        self.wire((x, y), (x + length, y))
+        self.label(net, (x + length, y), (1, 0))
+
+    def text(self, s, x, y, size=1.27):
+        self.items.append(["text", Q(s), ["exclude_from_sim", "no"], ["at", num(x), num(y), "0"],
+                           eff(size=size, justify="left top"), ["uuid", Q(self._u("t"))]])
+
+    def power(self, net, p, rot):
+        self.pwr += 1
+        lib = "PWR_FLAG" if net == "PWR_FLAG" else net
+        ref = "#FLG" if net == "PWR_FLAG" else "#PWR"
+        self._symbol(lib, ref + "@%02d" % self.pwr, p[0], p[1], rot, value=net, power=True)
+
+    # -- symbols ------------------------------------------------------------
+    def _symbol(self, libname, ref, x, y, rot, value=None, footprint=None, props=None,
+                power=False, dnp=False, refpos=None):
+        sym = LIBSYMS[libname]
+        self.libs.add(libname)
+        props = dict(props or {})
+        value = value if value is not None else get_prop(sym, "Value")
+        fp = footprint if footprint is not None else get_prop(sym, "Footprint")
+        if footprint and ":" not in footprint:
+            fp = LIB + ":" + footprint
+        in_bom = find(sym, "in_bom")[1] if find(sym, "in_bom") else "yes"
+        on_board = find(sym, "on_board")[1] if find(sym, "on_board") else "yes"
+        u = self._u("s", ref)
+        refs = [(path, ref.replace("@", suf)) for path, suf in self.instances]
+        hide_rv = power
+        if refpos is None:
+            refpos = ((x + 2.54, y - 1.27, "left"), (x + 2.54, y + 1.27, "left"))
+        (rx, ry, rj), (vx, vy, vj) = refpos
+        node = ["symbol", ["lib_id", Q(LIB + ":" + libname)], ["at", num(x), num(y), str(rot)],
+                ["unit", "1"], ["body_style", "1"], ["exclude_from_sim", "no"], ["in_bom", in_bom],
+                ["on_board", on_board], ["in_pos_files", "yes"], ["dnp", "yes" if dnp else "no"],
+                ["uuid", Q(u)]]
+
+        def prop(k, v, px, py, hide, just=None):
+            p = ["property", Q(k), Q(v), ["at", num(px), num(py), "0"], ["show_name", "no"],
+                 ["do_not_autoplace", "no"]]
+            if hide:
+                p.append(["hide", "yes"])
+            p.append(eff(justify=just))
+            return p
+
+        node.append(prop("Reference", refs[0][1], rx, ry, hide_rv, rj))
+        node.append(prop("Value", value, vx, vy, False if not power else (libname == "PWR_FLAG" and False), vj))
+        node.append(prop("Footprint", fp, x, y, True))
+        node.append(prop("Datasheet", get_prop(sym, "Datasheet"), x, y, True))
+        node.append(prop("Description", get_prop(sym, "Description"), x, y, True))
+        if not power:
+            for k in ("LCSC", "MPN"):
+                props.setdefault(k, get_prop(sym, k))
+            for k, v in props.items():
+                node.append(prop(k, v, x, y, True))
+        for pn in sorted({p["num"] for p in symbol_pins(sym)}, key=lambda s: (len(s), s)):
+            node.append(["pin", Q(pn), ["uuid", Q(uid(u, "pin", pn))]])
+        inst = ["project", Q(PROJECT)]
+        for path, r in refs:
+            inst.append(["path", Q(path), ["reference", Q(r)], ["unit", "1"]])
+        node.append(["instances", inst])
+        self.items.append(node)
+        if not power and in_bom == "yes":
+            self.parts.append(dict(refs=[r for _, r in refs], lib=libname, value=value, footprint=fp,
+                                   lcsc=props.get("LCSC", ""), mpn=props.get("MPN", ""), dnp=dnp))
+        return sym
+
+    def place(self, libname, ref, x, y, rot=0, nets=None, value=None, footprint=None, props=None,
+              stub=2.54, dnp=False, refpos=None):
+        """Place a part and attach a net to every pin.
+
+        nets: {pin number: net}.  net "NC" -> no-connect flag, "~" -> caller wires it.
+        Pins stacked on the same spot (hidden duplicates) need only one entry.
+        Returns {pin number: (x, y)} of pin connection points."""
+        x, y = snap(x), snap(y)
+        sym = LIBSYMS[libname]
+        pins = symbol_pins(sym)
+        pos = {}
+        groups = {}
+        for p in pins:
+            dx, dy = rot_vec(p["x"], -p["y"], rot)
+            pt = (round(x + dx, 4), round(y + dy, 4))
+            pos[p["num"]] = pt
+            groups.setdefault(pt, []).append(p)
+        if refpos is None:
+            xs = [pt[0] for pt in pos.values()] or [x]
+            ys = [pt[1] for pt in pos.values()] or [y]
+            if len(pins) == 2 and xs[0] == xs[1]:      # vertical 2-pin part
+                refpos = ((x + 2.54, y - 1.27, "left"), (x + 2.54, y + 1.27, "left"))
+            elif len(pins) == 2 and ys[0] == ys[1]:    # horizontal 2-pin part
+                refpos = ((x, y - 3.81, None), (x, y + 3.81, None))
+            elif len(pins) <= 1:
+                refpos = ((x + 2.54, y - 2.54, "left"), (x + 2.54, y + 2.54, "left"))
+            else:
+                refpos = ((min(xs) + 2.54, min(ys) - 5.08, "left"), (min(xs) + 2.54, max(ys) + 5.08, "left"))
+        self._symbol(libname, ref, x, y, rot, value=value, footprint=footprint, props=props, dnp=dnp,
+                     refpos=refpos)
+        self.dirs = {}
+        for pt, group in groups.items():
+            vis = [p for p in group if not p["hidden"]] or group
+            for p in group:
+                self.dirs[p["num"]] = rot_vec(*lib_dir_to_screen(vis[0]["ang"]), rot)
+        nets = nets or {}
+        unknown = set(nets) - set(pos)
+        if unknown:
+            raise ValueError("%s: unknown pins %s" % (ref, sorted(unknown)))
+        for pt, group in groups.items():
+            assigned = [nets[p["num"]] for p in group if p["num"] in nets]
+            if not assigned:
+                raise ValueError("%s (%s): pin(s) %s not assigned" % (ref, libname, [p["num"] for p in group]))
+            if len(set(assigned)) != 1:
+                raise ValueError("%s: stacked pins with different nets %s" % (ref, assigned))
+            net = assigned[0]
+            vis = [p for p in group if not p["hidden"]] or group
+            d = rot_vec(*lib_dir_to_screen(vis[0]["ang"]), rot)
+            if net == "NC":
+                self.no_connect(pt)
+            elif net == "~":
+                pass
+            else:
+                end = (round(pt[0] + d[0] * stub, 4), round(pt[1] + d[1] * stub, 4))
+                self.wire(pt, end)
+                self.label(net, end, d)
+        self.last_pos = pos
+        return pos
+
+    def tie(self, pts, net, d, stub=2.54):
+        """Join pins on one side (same x, or same y) to one net with a single
+        bus segment and one power symbol / label, instead of one per pin.
+        pts: pin points; d: stub direction away from the part."""
+        ends = [(round(p[0] + d[0] * stub, 4), round(p[1] + d[1] * stub, 4)) for p in pts]
+        for p, e in zip(pts, ends):
+            self.wire(p, e)
+        horiz = d[1] == 0              # stubs horizontal -> bus runs vertically
+        key = (lambda e: e[1]) if horiz else (lambda e: e[0])
+        ends.sort(key=key)
+        up = net not in DOWN_POWER
+        # bus goes towards the power symbol: up for supplies, down for GND
+        far = ends[0] if (up or not horiz) else ends[-1]
+        tip_dir = ((0, -1) if up else (0, 1)) if horiz else d
+        tip = (round(far[0] + tip_dir[0] * 2.54, 4), round(far[1] + tip_dir[1] * 2.54, 4))
+        self.wire(ends[0], ends[-1]) if len(ends) > 1 else None
+        self.wire(far, tip)
+        for e in ends:
+            if len(ends) > 1 and (e not in (ends[0], ends[-1]) or e == far):
+                self.junction(e)
+        self.label(net, tip, tip_dir)
+
+    def flag(self, net, x, y):
+        """PWR_FLAG on net: flag pin wired down to a power symbol / label."""
+        x, y = snap(x), snap(y)
+        self.power("PWR_FLAG", (x, y), 0)
+        self.wire((x, y), (x, y + 2.54))
+        self.label(net, (x, y + 2.54), (0, 1))
+
+    # -- output ------------------------------------------------------------
+    def sexp(self, extra=()):
+        libsyms = ["lib_symbols"]
+        for name in sorted(self.libs):
+            s = copy.deepcopy(LIBSYMS[name])
+            s[1] = Q(LIB + ":" + name)
+            libsyms.append(s)
+        tree = ["kicad_sch", ["version", "20260306"], ["generator", Q("eeschema")],
+                ["generator_version", Q("10.0")], ["uuid", Q(self.uuid)], ["paper", Q(self.paper)],
+                ["title_block", ["title", Q(self.title)], ["date", Q(DATE)], ["rev", Q(REV)],
+                 ["company", Q("bldc-dual-driver")],
+                 ["comment", "1", Q("Generated by tools/gen_project.py - edit the generator, not this file, "
+                                    "or stop regenerating once hand edits start")]],
+                libsyms]
+        tree += self.items
+        tree += list(extra)
+        tree.append(["embedded_fonts", "no"])
+        return tree
+
+    def write(self, extra=()):
+        with open(os.path.join(ROOT_DIR, self.fname), "w") as f:
+            f.write(dumps(self.sexp(extra)) + "\n")
+
+    def check_labels(self):
+        bad = {k: v for k, v in self.labels.items() if v < 2}
+        return bad
+
+
+def sheet_symbol(name, fname, x, y, w, h, pins, page, root_path, root_uuid, sheet_uuid):
+    """pins: list of (name, shape, side 'L'/'R', y offset)"""
+    node = ["sheet", ["at", num(x), num(y)], ["size", num(w), num(h)], ["exclude_from_sim", "no"],
+            ["in_bom", "yes"], ["on_board", "yes"], ["dnp", "no"], ["fields_autoplaced", "yes"],
+            ["stroke", ["width", "0.1524"], ["type", "solid"]], ["fill", ["color", "0", "0", "0", "0"]],
+            ["uuid", Q(sheet_uuid)],
+            ["property", Q("Sheetname"), Q(name), ["at", num(x), num(y - 0.7116), "0"], ["show_name", "no"],
+             ["do_not_autoplace", "no"], eff(justify="left bottom")],
+            ["property", Q("Sheetfile"), Q(fname), ["at", num(x), num(y + h + 0.5846), "0"], ["show_name", "no"],
+             ["do_not_autoplace", "no"], eff(justify="left top")]]
+    for pname, shape, side, oy in pins:
+        px = x if side == "L" else x + w
+        ang = 180 if side == "L" else 0
+        node.append(["pin", Q(pname), shape, ["at", num(px), num(y + oy), str(ang)],
+                     ["uuid", Q(uid(sheet_uuid, "pin", pname))],
+                     eff(justify="left" if side == "L" else "right")])
+    node.append(["instances", ["project", Q(PROJECT), ["path", Q(root_path), ["page", Q(page)]]]])
+    return node
+
+
+# --------------------------------------------------------------------------
+# Design
+# --------------------------------------------------------------------------
+
+ROOT_UUID = uid("sheet-file", PROJECT + ".kicad_sch")
+SHEET_POWER = uid("sheet-symbol", "power")
+SHEET_M1 = uid("sheet-symbol", "motor1")
+SHEET_M2 = uid("sheet-symbol", "motor2")
+
+# Motor sheet interface: (name, shape)
+MOTOR_PORTS = [
+    ("INHA", "input"), ("INHB", "input"), ("INHC", "input"),
+    ("ENABLE", "input"), ("CAL", "input"),
+    ("nSCS", "input"), ("SCLK", "input"), ("SDI", "input"), ("SDO", "output"),
+    ("nFAULT", "output"),
+    ("SOA", "output"), ("SOB", "output"), ("SOC", "output"),
+    ("SDA", "bidirectional"), ("SCL", "input"), ("TEMP_A0", "input"),
+]
+
+# RP2350B GPIO allocation (Core2350B pads).  Based on docs/rp2350b-core-pins.csv
+# with the changes documented in docs/design-notes.md.
+GPIO = {
+    16: "DRV_ENABLE", 17: "DRV_CAL", 18: "M1_nFAULT", 19: "M2_nFAULT",
+    20: "M1_DRV_CS", 21: "M2_DRV_CS",
+    22: "M1_PWM_A", 23: "M1_PWM_B", 24: "M1_PWM_C",
+    25: "M2_PWM_A", 26: "M2_PWM_B", 27: "M2_PWM_C",
+    28: "CAN_TX", 29: "CAN_RX",
+    30: "ENC2_CS", 31: "SPI2_SCK", 32: "SPI2_MISO", 37: "SPI2_MOSI",
+    33: "ENC1_CS", 34: "SPI1_SCK", 35: "SPI1_MOSI", 36: "SPI1_MISO",
+    38: "I2C_SDA", 39: "I2C_SCL",
+    41: "M1_SOA", 42: "M1_SOB", 43: "M1_SOC",
+    44: "M2_SOA", 45: "M2_SOB", 46: "M2_SOC",
+    47: "VBAT_SENSE",
+}
+
+
+def motor_sheet():
+    sh = Sheet("motor_driver.kicad_sch", "Motor channel (DRV8323S + 3 half bridges)", "A3",
+               [("/%s/%s" % (ROOT_UUID, SHEET_M1), "1"), ("/%s/%s" % (ROOT_UUID, SHEET_M2), "2")])
+    # interface
+    sh.text("Interface", 20.32, 30.48, 2)
+    for i, (n, shape) in enumerate(MOTOR_PORTS):
+        sh.port(n, shape, 25.4, 40.64 + i * 5.08)
+
+    # gate driver
+    drv = dict(zip(
+        ["34", "35", "36", "37", "38", "39", "30", "31", "29", "28", "27", "26", "25", "23", "22", "21", "24", "33"],
+        ["INHA", "~", "INHB", "~", "INHC", "~", "ENABLE", "CAL", "nSCS", "SCLK", "SDI", "SDO", "nFAULT",
+         "SOA", "SOB", "SOC", "+3V3", "DVDD"]))
+    drv.update({"4": "~", "5": "~", "2": "CPH", "1": "CPL", "3": "VCP",
+                "6": "GHA", "7": "SHA", "8": "GLA", "9": "SPA", "10": "SNA",
+                "15": "GHB", "14": "SHB", "13": "GLB", "12": "SPB", "11": "SNB",
+                "16": "GHC", "17": "SHC", "18": "GLC", "19": "SPC", "20": "SNC",
+                "32": "GND", "40": "GND", "41": "GND"})
+    u = sh.place("DRV8323S", "U@01", 158.75, 139.7, nets=drv)
+    sh.tie([u["35"], u["37"], u["39"]], "+3V3", sh.dirs["35"], stub=7.62)
+    sh.tie([u["4"], u["5"]], "VBAT", sh.dirs["4"], stub=5.08)
+    sh.text("DRV8323S configured over SPI:\n"
+            "- PWM_MODE = 01b (3x PWM): INHx = phase PWM, INLx tied high (low = Hi-Z)\n"
+            "- CSA_GAIN = 10b (20 V/V): 2 mOhm x 20 A x 20 = 0.8 V, inside the\n"
+            "  0.25 V .. VREF-0.25 V linear range around VREF/2 = 1.65 V (40 V/V clips at ~17.5 A)\n"
+            "- VREF = 3V3 so SOx matches the RP2350 ADC range",
+            120.65, 193.04)
+
+    # driver support caps
+    caps = [
+        ("C@01", "CPH", "CPL", "47nF/50V", "C_0603_1608Metric", ""),
+        ("C@02", "VBAT", "VCP", "1uF/25V", "C_0603_1608Metric", "C15849"),
+        ("C@03", "VBAT", "GND", "100nF/50V", "C_0603_1608Metric", "C14663"),
+        ("C@04", "VBAT", "GND", "10uF/25V", "C_0805_2012Metric", "C15850"),
+        ("C@05", "+3V3", "GND", "100nF", "C_0402_1005Metric", "C1525"),
+        ("C@06", "DVDD", "GND", "1uF/25V", "C_0603_1608Metric", "C15849"),
+    ]
+    for i, (ref, a, b, val, fp, lcsc) in enumerate(caps):
+        sh.place("C", ref, 127 + i * 15.24, 222.25, nets={"1": a, "2": b}, value=val, footprint=fp,
+                 props={"LCSC": lcsc})
+    sh.text("Cx01 CPH-CPL flying cap, Cx02 VCP-VM, Cx03/Cx04 VM bypass, Cx05 VREF, Cx06 DVDD (x = 1 / 2)",
+            120.65, 238.76)
+
+    # half bridges
+    phases = "ABC"
+    gate_r = 1
+    for i, ph in enumerate(phases):
+        x = 254 + i * 50.8
+        xp = x + 2.54
+        hs = sh.place("AON7544", "Q@%02d" % (2 * i + 1), x, 63.5,
+                      nets={"1": "~", "4": "~", "5": "VBAT"})
+        ls = sh.place("AON7544", "Q@%02d" % (2 * i + 2), x, 91.44,
+                      nets={"1": "~", "4": "~", "5": "~"})
+        # switch node
+        mid = (xp, 77.47)
+        sh.wire(hs["1"], mid)
+        sh.wire(mid, ls["5"])
+        sh.junction(mid)
+        sh.wire(mid, (xp + 5.08, mid[1]))
+        sh.wire((xp + 5.08, mid[1]), (xp + 10.16, mid[1]))
+        sh.label("SH" + ph, (xp + 5.08, mid[1]), (0, -1))
+        sh.place("Conn_PhaseWire", "J@%02d" % (i + 1), xp + 15.24, mid[1], nets={"1": "~"},
+                 value="PHASE_" + ph)
+        # gate resistors
+        for fet, gnet, fname in ((hs, "GH" + ph, "H"), (ls, "GL" + ph, "L")):
+            gx, gy = fet["4"]
+            r = sh.place("R", "R@%02d" % gate_r, gx - 7.62, gy, rot=90, nets={"1": gnet, "2": "~"},
+                         value="10R", props={"LCSC": ""})
+            sh.wire(r["2"], (gx, gy))
+            gate_r += 1
+        # low side source -> shunt
+        tap = (xp, 100.33)
+        sh.wire(ls["1"], tap)
+        sh.junction(tap)
+        sh.wire(tap, (xp - 7.62, tap[1]))
+        sh.label("SP" + ph, (xp - 7.62, tap[1]), (-1, 0))
+        rs = sh.place("R_Shunt", "RS@%02d" % (i + 1), xp, 107.95, nets={"1": "~", "2": "GND"},
+                      value="2mR/2W 1%")
+        sh.wire(tap, rs["1"])
+        # Kelvin return of the shunt (net tie placed at the shunt GND pad in layout)
+        sh.place("NetTie_2", "NT@%02d" % (i + 1), xp + 12.7, 120.65, nets={"1": "SN" + ph, "2": "GND"})
+        sh.place("C", "C@%02d" % (10 + i), xp - 15.24, 113.03, nets={"1": "SP" + ph, "2": "SN" + ph},
+                 value="1nF C0G", footprint="C_0402_1005Metric")
+        # bridge decoupling
+        sh.place("C", "C@%02d" % (20 + 2 * i), xp + 12.7, 48.26, nets={"1": "VBAT", "2": "GND"},
+                 value="100nF/50V", footprint="C_0603_1608Metric", props={"LCSC": "C14663"})
+        sh.place("C", "C@%02d" % (21 + 2 * i), xp + 27.94, 48.26, nets={"1": "VBAT", "2": "GND"},
+                 value="10uF/25V", footprint="C_0805_2012Metric", props={"LCSC": "C15850"})
+    sh.text("Each half bridge: high side Q (odd), low side Q (even), 10R gate resistors,\n"
+            "2 mOhm low-side shunt with Kelvin sense (SPx at the FET source pad, SNx via the\n"
+            "net tie at the shunt GND pad), 1 nF C0G across SPx/SNx, local 100n + 10u bypass.",
+            254, 132.08)
+
+    # temperature sensor (address set by TEMP_A0 from the parent sheet)
+    sh.place("LM75B", "U@02", 63.5, 215.9,
+             nets={"1": "SDA", "2": "SCL", "3": "NC", "4": "GND", "5": "~", "6": "~",
+                   "7": "TEMP_A0", "8": "+3V3"})
+    lm = dict(sh.dirs)
+    sh.tie([sh.last_pos["5"], sh.last_pos["6"]], "GND", lm["5"], stub=5.08)
+    sh.place("C", "C@30", 88.9, 215.9, nets={"1": "+3V3", "2": "GND"}, value="100nF",
+             props={"LCSC": "C1525"})
+    sh.text("LM75B: place next to this channel's MOSFETs.\nA0 (TEMP_A0) = GND -> 0x48 (motor 1), 3V3 -> 0x49 (motor 2)",
+            40.64, 238.76)
+    return sh
+
+
+def power_sheet():
+    sh = Sheet("power.kicad_sch", "Power input, 5V PSU and battery sense", "A4",
+               [("/%s/%s" % (ROOT_UUID, SHEET_POWER), "3")])
+    # battery input + bulk
+    sh.place("Conn_XT60", "J301", 33.02, 63.5, nets={"1": "GND", "2": "VBAT"}, value="XT60PW-M (BATT)")
+    sh.place("CP", "C301", 58.42, 63.5, nets={"1": "VBAT", "2": "GND"}, value="100uF/35V low-ESR")
+    sh.place("CP", "C302", 81.28, 63.5, nets={"1": "VBAT", "2": "GND"}, value="100uF/35V low-ESR")
+    sh.flag("VBAT", 114.3, 50.8)
+    sh.flag("GND", 134.62, 50.8)
+    sh.text("4S LiPo input (12.8-16.8 V), up to 2 x 18 A peak.\n"
+            "VBAT goes straight to both motor channels.",
+            25.4, 33.02)
+
+    # PSU branch: switch -> Schottky -> cap -> Mini560
+    sh.place("SW_SPDT", "SW301", 40.64, 114.3, nets={"2": "VBAT", "1": "VSW", "3": "NC"},
+             value="PSU ON/OFF")
+    sh.place("SS34", "D301", 66.04, 114.3, rot=180, nets={"2": "VSW", "1": "VPSU"})
+    sh.place("CP", "C303", 86.36, 116.84, nets={"1": "VPSU", "2": "GND"}, value="220uF/35V low-ESR")
+    sh.flag("VPSU", 101.6, 101.6)
+    sh.place("Mini560", "PS301", 124.46, 116.84,
+             nets={"1": "VPSU", "2": "GND", "3": "+5V", "4": "GND"})
+    sh.place("B5819W", "D302", 165.1, 114.3, rot=180, nets={"2": "+5V", "1": "VBUS"})
+    sh.flag("VBUS", 182.88, 101.6)
+    sh.text("Switch only cuts the 5 V PSU (logic); the motor bus stays on VBAT.\n"
+            "D301 blocks reverse polarity into the PSU. D302 isolates the 5 V rail from\n"
+            "the Core2350B USB VBUS so USB can be plugged in while the board is powered.\n"
+            "SW301 must be rated >= 0.5 A at >= 30 VDC (C303 inrush).",
+            25.4, 135.89)
+
+    # battery voltage sense (after switch + diode: no drain when off)
+    sh.place("R", "R301", 210.82, 106.68, nets={"1": "VPSU", "2": "VBAT_SENSE"}, value="100k 1%",
+             props={"LCSC": "C25741"})
+    sh.place("R", "R302", 210.82, 132.08, nets={"1": "VBAT_SENSE", "2": "GND"}, value="12k 1%",
+             props={"LCSC": ""})
+    sh.place("C", "C304", 223.52, 132.08, nets={"1": "VBAT_SENSE", "2": "GND"}, value="100nF",
+             props={"LCSC": "C1525"})
+    sh.port("VBAT_SENSE", "output", 236.22, 101.6)
+    sh.text("VBAT_SENSE = VPSU x 12k/112k\n16.8 V - 0.4 V diode -> 1.76 V\n(full scale 3.3 V = 30.8 V)",
+            200.66, 147.32)
+
+    for i in range(4):
+        sh.place("MountingHole", "H30%d" % (i + 1), 40.64 + i * 15.24, 172.72, nets={}, value="M3")
+    return sh
+
+
+def root_sheet(power, motor):
+    sh = Sheet(PROJECT + ".kicad_sch", "BLDC dual driver - MCU, CAN, encoders", "A3",
+               [("/" + ROOT_UUID, "")])
+    # MCU
+    pins = core_pins()
+    nets = {}
+    for n, nm in pins.items():
+        if nm == "GND":
+            nets[str(n)] = "GND"
+        elif nm == "VBUS":
+            nets[str(n)] = "VBUS"
+        elif nm == "3V3":
+            nets[str(n)] = "+3V3"
+        elif nm == "SWCLK":
+            nets[str(n)] = "SWCLK"
+        elif nm == "SWDIO":
+            nets[str(n)] = "SWDIO"
+        elif nm.startswith("GP") and int(nm[2:]) in GPIO:
+            nets[str(n)] = GPIO[int(nm[2:])]
+        else:
+            nets[str(n)] = "NC"
+    sh.place("Core2350B", "U1", 139.7, 139.7, nets=nets)
+    sh.text("GP0-GP15 and GP40 (ADC0) are spare.\nPWM: M1 = GP22/23/24 (slices 3A/3B/4A), M2 = GP25/26/27 (4B/5A/5B)\n"
+            "SPI bus 1 (RP2350 SPI0 hw): GP34 SCK, GP35 MOSI, GP36 MISO - drivers + encoder 1\n"
+            "SPI bus 2 (PIO): GP31 SCK, GP37 MOSI, GP32 MISO, GP30 CS - encoder 2\n"
+            "I2C1 hw: GP38 SDA, GP39 SCL.  CAN via PIO (can2040): GP28 TX, GP29 RX",
+            101.6, 205.74)
+
+    # pull-ups / pull-downs / rail decoupling (top row)
+    pulls = [
+        ("R1", "+3V3", "SPI1_MISO", "4.7k", "C25900", "DRV SDO open-drain pull-up"),
+        ("R2", "+3V3", "M1_nFAULT", "10k", "C25744", ""),
+        ("R3", "+3V3", "M2_nFAULT", "10k", "C25744", ""),
+        ("R4", "DRV_ENABLE", "GND", "10k", "C25744", ""),
+        ("R5", "DRV_CAL", "GND", "10k", "C25744", ""),
+        ("R6", "+3V3", "I2C_SDA", "4.7k", "C25900", ""),
+        ("R7", "+3V3", "I2C_SCL", "4.7k", "C25900", ""),
+    ]
+    for i, (ref, a, b, val, lcsc, _) in enumerate(pulls):
+        sh.place("R", ref, 40.64 + i * 12.7, 38.1, nets={"1": a, "2": b}, value=val, props={"LCSC": lcsc})
+    sh.place("C", "C1", 40.64 + 7 * 12.7, 38.1, nets={"1": "+3V3", "2": "GND"}, value="1uF/25V",
+             footprint="C_0603_1608Metric", props={"LCSC": "C15849"})
+    sh.place("C", "C2", 40.64 + 8 * 12.7, 38.1, nets={"1": "+3V3", "2": "GND"}, value="10uF/25V",
+             footprint="C_0805_2012Metric", props={"LCSC": "C15850"})
+    sh.text("R1 SDO pull-up (open drain), R2/R3 nFAULT pull-ups, R4/R5 keep drivers\n"
+            "asleep / CAL low while the MCU boots, R6/R7 I2C pull-ups, C1/C2 3V3 rail",
+            35.56, 58.42)
+
+    # angle sensor ports (off-board sensors)
+    sh.place("Conn_SPI_GH6", "J3", 30.48, 76.2,
+             nets={"1": "+3V3", "2": "ENC1_CS", "3": "SPI1_SCK", "4": "SPI1_MOSI", "5": "SPI1_MISO",
+                   "6": "GND", "MP": "NC"}, value="ENC1 (SPI bus 1)")
+    sh.place("Conn_SPI_GH6", "J4", 30.48, 109.22,
+             nets={"1": "+3V3", "2": "ENC2_CS", "3": "SPI2_SCK", "4": "SPI2_MOSI", "5": "SPI2_MISO",
+                   "6": "GND", "MP": "NC"}, value="ENC2 (SPI bus 2)")
+    sh.text("Angle sensor ports (JST-GH 6p): 1 3V3, 2 CS, 3 SCK, 4 MOSI, 5 MISO, 6 GND", 15.24, 124.46)
+
+    # CAN
+    sh.place("SN65HVD230", "U2", 50.8, 228.6,
+             nets={"1": "CAN_TX", "4": "CAN_RX", "3": "+3V3", "2": "GND", "8": "GND", "5": "NC",
+                   "6": "CANL", "7": "CANH"})
+    sh.place("C", "C3", 30.48, 205.74, nets={"1": "+3V3", "2": "GND"}, value="100nF", props={"LCSC": "C1525"})
+    sh.place("Conn_CAN_GH3", "J1", 109.22, 220.98, nets={"1": "CANH", "2": "CANL", "3": "GND", "MP": "NC"},
+             value="CAN A")
+    sh.place("Conn_CAN_GH3", "J2", 109.22, 248.92, nets={"1": "CANH", "2": "CANL", "3": "GND", "MP": "NC"},
+             value="CAN B")
+    sh.place("R", "R8", 81.28, 220.98, nets={"1": "CANH", "2": "CAN_TERM"}, value="120R")
+    sh.place("SolderJumper_2_Open", "JP1", 81.28, 236.22, rot=90, nets={"1": "CAN_TERM", "2": "CANL"},
+             value="TERM")
+    sh.text("CAN: Rs = GND (high-speed mode). J1/J2 are paralleled for daisy chaining.\n"
+            "Close JP1 only on the bus end nodes (120R termination).", 25.4, 259.08)
+
+    # SWD
+    sh.place("Conn_SWD", "J5", 203.2, 182.88, nets={"1": "SWCLK", "2": "GND", "3": "SWDIO"},
+             value="SWD (optional)", dnp=False)
+
+    # sheet symbols
+    x0, w = 233.68, 40.64
+    m_pins = []
+    for i, (n, shape) in enumerate(MOTOR_PORTS):
+        m_pins.append((n, shape, "L", 5.08 + i * 5.08))
+    h = 5.08 * (len(MOTOR_PORTS) + 1)
+    extra = []
+    m_nets = {
+        1: dict(INHA="M1_PWM_A", INHB="M1_PWM_B", INHC="M1_PWM_C", ENABLE="DRV_ENABLE", CAL="DRV_CAL",
+                nSCS="M1_DRV_CS", SCLK="SPI1_SCK", SDI="SPI1_MOSI", SDO="SPI1_MISO", nFAULT="M1_nFAULT",
+                SOA="M1_SOA", SOB="M1_SOB", SOC="M1_SOC", SDA="I2C_SDA", SCL="I2C_SCL", TEMP_A0="GND"),
+        2: dict(INHA="M2_PWM_A", INHB="M2_PWM_B", INHC="M2_PWM_C", ENABLE="DRV_ENABLE", CAL="DRV_CAL",
+                nSCS="M2_DRV_CS", SCLK="SPI1_SCK", SDI="SPI1_MOSI", SDO="SPI1_MISO", nFAULT="M2_nFAULT",
+                SOA="M2_SOA", SOB="M2_SOB", SOC="M2_SOC", SDA="I2C_SDA", SCL="I2C_SCL", TEMP_A0="+3V3"),
+    }
+    for k, (title, su, y0, page) in enumerate((("Motor 1", SHEET_M1, 27.94, "3"), ("Motor 2", SHEET_M2, 129.54, "4"))):
+        extra.append(sheet_symbol(title, motor.fname, x0, y0, w, h, m_pins, page, "/" + ROOT_UUID, ROOT_UUID, su))
+        for n, shape, side, oy in m_pins:
+            p = (x0, y0 + oy)
+            sh.wire(p, (x0 - 2.54, p[1]))
+            sh.label(m_nets[k + 1][n], (x0 - 2.54, p[1]), (-1, 0))
+    yp = 231.14
+    extra.append(sheet_symbol("Power", power.fname, x0, yp, w, 10.16, [("VBAT_SENSE", "output", "L", 5.08)], "2",
+                              "/" + ROOT_UUID, ROOT_UUID, SHEET_POWER))
+    sh.wire((x0, yp + 5.08), (x0 - 2.54, yp + 5.08))
+    sh.label("VBAT_SENSE", (x0 - 2.54, yp + 5.08), (-1, 0))
+    return sh, extra
+
+
+# --------------------------------------------------------------------------
+# Project file, lib tables, BOM
+# --------------------------------------------------------------------------
+
+def netclass(name, track, clearance, via_d=0.6, via_drill=0.3, priority=0):
+    return {"bus_width": 12, "clearance": clearance, "diff_pair_gap": 0.25, "diff_pair_via_gap": 0.25,
+            "diff_pair_width": 0.2, "line_style": 0, "microvia_diameter": 0.3, "microvia_drill": 0.1,
+            "name": name, "pcb_color": "rgba(0, 0, 0, 0.000)", "priority": priority,
+            "schematic_color": "rgba(0, 0, 0, 0.000)", "track_width": track, "tuning_profile": "",
+            "via_diameter": via_d, "via_drill": via_drill, "wire_width": 6}
+
+
+def write_project():
+    pro = {
+        "meta": {"filename": PROJECT + ".kicad_pro", "version": 3},
+        "net_settings": {
+            "classes": [
+                netclass("Default", 0.2, 0.15, priority=2147483647),
+                netclass("Power", 2.0, 0.3, via_d=0.8, via_drill=0.4, priority=0),
+                netclass("Gate", 0.3, 0.2, priority=1),
+                netclass("Kelvin", 0.2, 0.15, priority=2),
+            ],
+            "meta": {"version": 5},
+            "net_colors": {},
+            "netclass_assignments": {},
+            "netclass_patterns": [
+                {"netclass": "Power", "pattern": "VBAT"},
+                {"netclass": "Power", "pattern": "GND"},
+                {"netclass": "Power", "pattern": "/Motor*/SH?"},
+                {"netclass": "Power", "pattern": "/Motor*/SP?"},
+                {"netclass": "Gate", "pattern": "/Motor*/G[HL]?"},
+                {"netclass": "Gate", "pattern": "/Motor*/Net-(Q*"},
+                {"netclass": "Kelvin", "pattern": "/Motor*/SN?"},
+            ],
+        },
+        "sheets": [[ROOT_UUID, "Root"], [SHEET_POWER, "Power"], [SHEET_M1, "Motor 1"], [SHEET_M2, "Motor 2"]],
+        "text_variables": {},
+    }
+    with open(os.path.join(ROOT_DIR, PROJECT + ".kicad_pro"), "w") as f:
+        json.dump(pro, f, indent=2)
+        f.write("\n")
+    with open(os.path.join(ROOT_DIR, "sym-lib-table"), "w") as f:
+        f.write('(sym_lib_table\n\t(version 7)\n\t(lib (name "%s") (type "KiCad") '
+                '(uri "${KIPRJMOD}/lib/%s.kicad_sym") (options "") (descr "Project symbols"))\n)\n' % (LIB, LIB))
+    with open(os.path.join(ROOT_DIR, "fp-lib-table"), "w") as f:
+        f.write('(fp_lib_table\n\t(version 7)\n\t(lib (name "%s") (type "KiCad") '
+                '(uri "${KIPRJMOD}/lib/%s.pretty") (options "") (descr "Project footprints"))\n)\n' % (LIB, LIB))
+
+
+def main():
+    global LIBSYMS
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--stock-symbols", default=os.environ.get("KICAD10_SYMBOL_DIR", DEFAULT_SYM))
+    ap.add_argument("--stock-footprints", default=os.environ.get("KICAD10_FOOTPRINT_DIR", DEFAULT_FPS))
+    args = ap.parse_args()
+
+    LIBSYMS = build_library(args.stock_symbols)
+    os.makedirs(os.path.join(ROOT_DIR, "lib"), exist_ok=True)
+    write_library(LIBSYMS, os.path.join(ROOT_DIR, "lib", LIB + ".kicad_sym"))
+    write_footprints(args.stock_footprints, os.path.join(ROOT_DIR, "lib", LIB + ".pretty"))
+
+    motor = motor_sheet()
+    power = power_sheet()
+    root, extra = root_sheet(power, motor)
+    root_extra = extra + [["sheet_instances", ["path", Q("/"), ["page", Q("1")]]]]
+    motor.write()
+    power.write()
+    root.write(root_extra)
+    write_project()
+
+    ok = True
+    for sh in (root, power, motor):
+        bad = sh.check_labels()
+        if bad:
+            ok = False
+            print("WARNING %s: labels used only once: %s" % (sh.fname, bad))
+    print("generated %d lib symbols, %d footprints" % (len(LIBSYMS), len(STOCK_FOOTPRINTS) + 2))
+    return 0 if ok else 1
+
+
+LIBSYMS = {}
+
+if __name__ == "__main__":
+    sys.exit(main())
