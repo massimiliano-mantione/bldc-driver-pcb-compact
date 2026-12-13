@@ -30,7 +30,7 @@
 "R301","100k 1%","bldc_dual_driver:R_0402_1005Metric","C25741","","1"
 "R302","12k 1%","bldc_dual_driver:R_0402_1005Metric","","","1"
 "RS101,RS102,RS103,RS201,RS202,RS203","2mR/2W 1%","bldc_dual_driver:R_2512_6332Metric","","","6"
-"SW301","PSU ON/OFF","bldc_dual_driver:SW_Slide_SPDT_Angled_CK_OS102011MA1Q","","","1"
+"SW301","PSU ON/OFF","bldc_dual_driver:SW_Slide_SPDT_Angled_GSwitch_SS-12D37-G030","C2848913","SS-12D37-G030","1"
 "U1","Core2350B","bldc_dual_driver:Waveshare_Core2350B","","Waveshare Core2350B (no PSRAM)","1"
 "U2","SN65HVD230","bldc_dual_driver:SOIC-8_3.9x4.9mm_P1.27mm","C12084","SN65HVD230DR","1"
 "U101,U201","DRV8323SRTAR","bldc_dual_driver:Texas_RHA0040B_VQFN-40-1EP_6x6mm_P0.5mm_EP4.15x4.15mm_ThermalVias","C2864968","DRV8323SRTAR","2"

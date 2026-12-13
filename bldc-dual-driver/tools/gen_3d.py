@@ -107,11 +107,28 @@ def usb_c_hro_31_m_12():
     return m
 
 
-def solder_wire_15():
-    """Phase wire, 1.5 mm^2: 1.7 mm conductor, 3.9 mm insulation, soldered upright."""
-    m = Model("SolderWire-1.5sqmm_D1.7mm_OD3.9mm")
-    m.cyl(0, 0, 0.85, -1.6, 2.0, COPPER, n=20)
-    m.cyl(0, 0, 1.95, 2.0, 12.0, BLACK, n=28)
+def solder_wire(name, core_d, od):
+    """Wire soldered upright into a pad: bare conductor, then the insulation."""
+    def build():
+        m = Model(name)
+        m.cyl(0, 0, core_d / 2, -1.6, 2.0, COPPER, n=20)
+        m.cyl(0, 0, od / 2, 2.0, 12.0, BLACK, n=28)
+        return m
+    return build
+
+
+def ss12d37():
+    """G-Switch SS-12D37-G030, right angle: 8.7 x 4.7 x 4.4 mm body, front face 5.65 mm
+    in front of the pin row (model -y), 2 x 2 mm lever 3 mm long, 3 bent pins, 2 legs."""
+    m = Model("SW_Slide_SPDT_Angled_GSwitch_SS-12D37-G030")
+    m.box(-4.35, -5.65, 0.0, 4.35, -0.95, 4.4, BLACK)
+    m.box(-4.4, -5.0, 0.3, 4.4, -1.0, 4.1, SILVER)            # metal cover over the sides
+    m.box(-1.0, -8.65, 1.2, 1.0, -5.65, 3.2, BLACK)            # lever (at mid travel)
+    for x in (-2.0, 0.0, 2.0):
+        m.box(x - 0.25, -0.95, 1.0, x + 0.25, 0.15, 1.3, SILVER)   # out of the back...
+        m.box(x - 0.25, -0.15, -3.0, x + 0.25, 0.15, 1.3, SILVER)  # ...and down into the board
+    for x in (-4.15, 4.15):
+        m.box(x - 0.2, -4.0, -3.0, x + 0.2, -2.6, 0.5, SILVER)
     return m
 
 
@@ -121,7 +138,13 @@ MODELS = {
     "AMASS_XT60PW-M_1x02_P7.20mm_Horizontal": (xt60pw_m, "AMASS_XT60PW-M_1x02_P7.20mm_Horizontal.step"),
     "SW_Push_1P1T_XKB_TS-1187A": (ts1187a, "SW_Push_1P1T_XKB_TS-1187A.step"),
     "USB_C_Receptacle_HRO_TYPE-C-31-M-12": (usb_c_hro_31_m_12, "USB_C_Receptacle_HRO_TYPE-C-31-M-12.step"),
-    "SolderWire-1.5sqmm_1x01_D1.7mm_OD3.9mm": (solder_wire_15, "SolderWire-1.5sqmm_1x01_D1.7mm_OD3.9mm.step"),
+    "SW_Slide_SPDT_Angled_GSwitch_SS-12D37-G030": (ss12d37, "SW_Slide_SPDT_Angled_GSwitch_SS-12D37-G030.step"),
+    # phase wire, 1.5 mm^2: 1.7 mm conductor, 3.9 mm insulation
+    "SolderWire-1.5sqmm_1x01_D1.7mm_OD3.9mm": (solder_wire("SolderWire-1.5sqmm_D1.7mm_OD3.9mm", 1.7, 3.9),
+                                               "SolderWire-1.5sqmm_1x01_D1.7mm_OD3.9mm.step"),
+    # battery wire, 2.5 mm^2: 2.4 mm conductor, 3.6 mm insulation
+    "SolderWire-2.5sqmm_1x01_D2.4mm_OD3.6mm": (solder_wire("SolderWire-2.5sqmm_D2.4mm_OD3.6mm", 2.4, 3.6),
+                                               "SolderWire-2.5sqmm_1x01_D2.4mm_OD3.6mm.step"),
 }
 
 

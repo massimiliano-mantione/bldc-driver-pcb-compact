@@ -37,7 +37,7 @@
 "33R","R405","bldc_dual_driver:R_0402_1005Metric","C25105"
 "1k","R406,R407,R408","bldc_dual_driver:R_0402_1005Metric","C11702"
 "2mR/2W 1%","RS101,RS102,RS103,RS201,RS202,RS203","bldc_dual_driver:R_2512_6332Metric",""
-"PSU ON/OFF","SW301","bldc_dual_driver:SW_Slide_SPDT_Angled_CK_OS102011MA1Q",""
+"PSU ON/OFF","SW301","bldc_dual_driver:SW_Slide_SPDT_Angled_GSwitch_SS-12D37-G030","C2848913"
 "RESET","SW401","bldc_dual_driver:SW_Push_1P1T_XKB_TS-1187A","C318884"
 "BOOT","SW402","bldc_dual_driver:SW_Push_1P1T_XKB_TS-1187A","C318884"
 "SN65HVD230","U2","bldc_dual_driver:SOIC-8_3.9x4.9mm_P1.27mm","C12084"

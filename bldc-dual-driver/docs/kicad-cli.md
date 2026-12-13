@@ -31,6 +31,9 @@ Details:
   is mounted at `/kicad3d` as `KICAD10_3DMODEL_DIR`, so `pcb render` shows models.
 - The `Fontconfig error: Cannot load default config file` lines are harmless.
 
+- `tools/kicad-cli-bwrap.sh --python script.py` runs KiCad's own Python, which has
+  the `pcbnew` module (used by `tools/gen_layout.py`).
+
 ## Quick checks
 
 ```

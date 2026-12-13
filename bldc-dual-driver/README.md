@@ -28,6 +28,7 @@ discrete/                    no external boards: bare RP2350B (as rp2350b-bare/)
                              and an on-board AP63205 5 V buck instead of the Mini560
   bldc_dual_driver_discrete.kicad_pro / .kicad_sch, mcu.kicad_sch,
   power.kicad_sch, motor_driver.kicad_sch, production/
+  bldc_dual_driver_discrete.kicad_pcb   initial placement (T-shaped board, 4 layers)
 ```
 
 All three projects share `lib/`. The variants' design notes are in
@@ -51,6 +52,26 @@ violation), checks the netlist against the datasheet pinouts
 `production/bom_full.csv` and `bom_jlcpcb.csv`. DNP parts are left out of the BOMs.
 Finally it checks that every footprint of the discrete board has a 3D model
 (`tools/check_models.py`).
+
+## PCB (discrete board)
+
+`discrete/bldc_dual_driver_discrete.kicad_pcb` holds an initial placement, not routed,
+from `tools/gen_layout.py` (see *Discrete board placement* in
+`docs/design-notes.md`). The script runs under KiCad's Python and reads the
+netlist that `validate.sh` writes:
+
+```
+tools/kicad-cli-bwrap.sh --python tools/gen_layout.py --force   # flatpak KiCad in a sandbox
+python3 tools/gen_layout.py --force                             # native KiCad with pcbnew
+```
+
+It overwrites the board only with `--force`. Once you edit the board in KiCad,
+stop running it, and bring later schematic changes in with *Update PCB from
+Schematic* (F8). The footprints carry their schematic links. Do that once
+before routing anyway, to fill in the fields the script does not set.
+Board design rules live in the `.kicad_pro`, which `gen_project.py`
+rewrites. If you change rules in KiCad, port them to `BOARD_RULES` in the
+generator, or stop regenerating.
 
 ## 3D models
 

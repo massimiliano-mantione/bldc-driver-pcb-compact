@@ -68,6 +68,11 @@ def bare_mcu():
     return VARIANT != "core"
 
 
+def compact_board():
+    """discrete: the compact layout (battery solder pads, M2 holes)."""
+    return VARIANT == "discrete"
+
+
 def onboard_psu():
     """5 V buck on the board (no Mini560 module)."""
     return VARIANT == "discrete"
@@ -358,6 +363,8 @@ def aon7544_symbol(sym_dir):
     return s
 
 
+SW_PSU_FP = "SW_Slide_SPDT_Angled_GSwitch_SS-12D37-G030"
+
 # name -> (stock lib, stock name, footprint, lcsc, mpn, description override)
 STOCK = {
     "R": ("Device", "R", "R_0402_1005Metric", "", ""),
@@ -368,7 +375,9 @@ STOCK = {
     "B5819W": ("Device", "D_Schottky", "D_SOD-123", "C8598", "B5819W"),
     "SN65HVD230": ("Interface_CAN_LIN", "SN65HVD230", "SOIC-8_3.9x4.9mm_P1.27mm", "C12084", "SN65HVD230DR"),
     "LM75B": ("Sensor_Temperature", "LM75B", "SOIC-8_3.9x4.9mm_P1.27mm", "", "LM75BD,118"),
-    "SW_SPDT": ("Switch", "SW_SPDT", "SW_Slide_SPDT_Angled_CK_OS102011MA1Q", "", ""),
+    # G-Switch SS-12D37-G030: right-angle SPDT slide, DC 250 V 0.5 A (the C&K OS102011MA1Q
+    # used before is only 100 mA at 12 V DC, below the 16.8 V battery)
+    "SW_SPDT": ("Switch", "SW_SPDT", SW_PSU_FP, "C2848913", "SS-12D37-G030"),
     "SolderJumper_2_Open": ("Jumper", "SolderJumper_2_Open", "SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm", "", ""),
     "NetTie_2": ("Device", "NetTie_2", "NetTie-2_SMD_Pad0.5mm", "", ""),
     "Conn_PhaseWire": ("Connector_Generic", "Conn_01x01", "SolderWire-1.5sqmm_1x01_D1.7mm_OD3.9mm", "", ""),
@@ -383,6 +392,8 @@ STOCK = {
     "Polyfuse": ("Device", "Polyfuse", "Fuse_1206_3216Metric", "C523825", "SMD1206P110TF/16"),
     "Conn_SWD": ("Connector_Generic", "Conn_01x03", "PinHeader_1x03_P2.54mm_Vertical", "", ""),
     "MountingHole": ("Mechanical", "MountingHole", "MountingHole_3.2mm_M3", "", ""),
+    "MountingHole_M2": ("Mechanical", "MountingHole", "MountingHole_2.2mm_M2", "", ""),
+    "Conn_BattPad": ("Connector_Generic", "Conn_01x01", "SolderWire-2.5sqmm_1x01_D2.4mm_OD3.6mm", "", ""),
     # bare RP2350B variant (based on Raspberry Pi's RP2350 minimal design)
     "RP2350B": ("MCU_RaspberryPi", "RP2350B", "QFN-80-1EP_10x10mm_P0.4mm_EP3.4x3.4mm_ThermalVias",
                 "C42415655", "RP2350B"),
@@ -418,7 +429,6 @@ STOCK_FOOTPRINTS = {
     "SOIC-8_3.9x4.9mm_P1.27mm": "Package_SO",
     "Texas_RHA0040B_VQFN-40-1EP_6x6mm_P0.5mm_EP4.15x4.15mm_ThermalVias": "Package_DFN_QFN",
     "DFN-8-1EP_3x3mm_P0.65mm_EP1.6x2.56mm_ThermalVias": "Package_DFN_QFN",
-    "SW_Slide_SPDT_Angled_CK_OS102011MA1Q": "Button_Switch_THT",
     "SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm": "Jumper",
     "NetTie-2_SMD_Pad0.5mm": "NetTie",
     "SolderWire-1.5sqmm_1x01_D1.7mm_OD3.9mm": "Connector_Wire",
@@ -430,6 +440,8 @@ STOCK_FOOTPRINTS = {
     "Fuse_1206_3216Metric": "Fuse",
     "Fuseholder_Blade_Mini_Keystone_3568": "Fuse",
     "MountingHole_3.2mm_M3": "MountingHole",
+    "MountingHole_2.2mm_M2": "MountingHole",
+    "SolderWire-2.5sqmm_1x01_D2.4mm_OD3.6mm": "Connector_Wire",
     "QFN-80-1EP_10x10mm_P0.4mm_EP3.4x3.4mm_ThermalVias": "Package_DFN_QFN",
     "SOIC-8_5.3x5.3mm_P1.27mm": "Package_SO",
     "Crystal_SMD_3225-4Pin_3.2x2.5mm": "Crystal",
@@ -480,6 +492,9 @@ def build_library(sym_dir):
             set_prop(s, "Description", "5 V output for the main MCU board. 2.54 mm polarized wafer header, Molex KK 254 "
                                        "compatible (CJT A2541WV-2P; mates with KK 254 / A2541H housings). "
                                        "Pin 1 = GND, pin 2 = 5 V (fused, reverse-blocked)")
+        if name == "Conn_BattPad":
+            set_prop(s, "Value", "BATT")
+            set_prop(s, "Description", "Solder pad for a battery wire (2.5 mm^2 / 12-14 AWG)")
         if name == "Conn_PhaseWire":
             set_prop(s, "Value", "Phase")
             set_prop(s, "Description", "Solder pad for motor phase wire (1.5 mm^2 / 16 AWG)")
@@ -599,6 +614,47 @@ MINI560_PAD_X = 8.6  # |x| of the terminal pads (centre)
 MINI560_PAD_Y = 3.9  # |y| of the terminal pads (centre)
 
 
+# G-Switch SS-12D37-G030 (datasheet drawing SS-12D37-VGXXX, 2016-05-29), right-angle
+# mounting.  Origin: middle pin (common).  +y points out of the board edge: the
+# body's front face (lever side) is at y = SS12_FRONT and goes on the edge line,
+# the 2 x 2 mm lever overhangs by 3.0 mm (G030).
+SS12_FRONT = 5.65      # pin row to front face (5.8 overall minus the 0.3 pin / 2)
+SS12_BODY = (8.7, 4.7, 4.4)   # width, depth, height
+SS12_LEVER = 3.0
+
+
+def fp_ss12d37():
+    name = SW_PSU_FP
+    w, d = SS12_BODY[0] / 2, SS12_BODY[1]
+    y0, y1 = SS12_FRONT - d, SS12_FRONT
+    s = fp_header(name,
+                  "G-Switch SS-12D37-G030 slide switch, SPDT, right angle, DC 250 V 0.5 A, 8.7x4.7x4.4 mm body, "
+                  "3 mm lever; the front face goes on the board edge (Dwgs.User line)",
+                  "slide switch SPDT right angle SS-12D37", "through_hole", -1.9, y1 + SS12_LEVER + 1.2)
+    s += rect("F.Fab", -w, y0, w, y1, 0.1)
+    s += rect("F.Fab", -1.0, y1, 1.0, y1 + SS12_LEVER, 0.1)
+    s += rect("F.CrtYd", -5.05, -1.1, 5.05, y1 + SS12_LEVER + 0.25, 0.05)
+    s += ('  (fp_line (start %s %s) (end %s %s) (stroke (width 0.1) (type dash)) (layer "Dwgs.User"))\n'
+          % (_f(-w - 1), _f(y1), _f(w + 1), _f(y1)))
+    s += ('  (fp_text user "board edge" (at 0 %s 0) (layer "Dwgs.User") (effects (font (size 0.6 0.6) (thickness 0.1))))\n'
+          % _f(y1 - 0.6))
+    # silkscreen: rear edge of the body and a pin-1 mark
+    s += ('  (fp_line (start %s %s) (end %s %s) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))\n'
+          % (_f(-w - 0.12), _f(y0 - 0.12), _f(w + 0.12), _f(y0 - 0.12)))
+    s += ('  (fp_text user "${REFERENCE}" (at 0 %s 0) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))\n'
+          % _f((y0 + y1) / 2))
+    for n, x in (("1", -2.0), ("2", 0.0), ("3", 2.0)):
+        s += ('  (pad "%s" thru_hole %s (at %s 0) (size 1.4 1.4) (drill 0.8) (layers "*.Cu" "*.Mask") '
+              '(remove_unused_layers no))\n' % (n, "rect" if n == "1" else "circle", _f(x)))
+    for x in (-4.15, 4.15):   # mounting legs: 0.7 x 1.7 mm slots, 3.3 mm in front of the pins
+        s += ('  (pad "" thru_hole oval (at %s 3.3) (size 1.3 2.3) (drill oval 0.8 1.8) (layers "*.Cu" "*.Mask") '
+              '(remove_unused_layers no))\n' % _f(x))
+    s += ('  (model "../%s.3dshapes/%s.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))\n'
+          % (LIB, name))
+    s += ")\n"
+    return s
+
+
 def fp_mini560():
     s = fp_header("Mini560_Module",
                   "Mini560 5V buck module, soldered flat or on pins. PLACEHOLDER GEOMETRY: verify against the real module.",
@@ -660,6 +716,8 @@ def write_footprints(fp_dir, outdir):
         f.write(fp_core2350b())
     with open(os.path.join(outdir, "Mini560_Module.kicad_mod"), "w") as f:
         f.write(fp_mini560())
+    with open(os.path.join(outdir, SW_PSU_FP + ".kicad_mod"), "w") as f:
+        f.write(fp_ss12d37())
 
 
 # --------------------------------------------------------------------------
@@ -1144,7 +1202,12 @@ def power_sheet():
     sh = Sheet("power.kicad_sch", "Power input, 5V PSU and battery sense", "A4",
                [("/%s/%s" % (ROOT_UUID, SHEET_POWER), "3")])
     # battery input + bulk
-    sh.place("Conn_XT60", "J301", 33.02, 63.5, nets={"1": "GND", "2": "VBAT_IN"}, value="XT60PW-M (BATT)")
+    if compact_board():
+        # battery wires soldered to pads (the XT60 goes on the cable)
+        sh.place("Conn_BattPad", "J301", 33.02, 58.42, nets={"1": "VBAT_IN"}, value="BATT+")
+        sh.place("Conn_BattPad", "J303", 33.02, 68.58, nets={"1": "GND"}, value="BATT-")
+    else:
+        sh.place("Conn_XT60", "J301", 33.02, 63.5, nets={"1": "GND", "2": "VBAT_IN"}, value="XT60PW-M (BATT)")
     sh.place("Fuse_Blade_Mini", "F302", 71.12, 63.5, rot=90, nets={"1": "VBAT_IN", "2": "VBAT"})
     sh.place("CP", "C301", 91.44, 63.5, nets={"1": "VBAT", "2": "GND"}, value="100uF/35V low-ESR")
     sh.place("CP", "C302", 114.3, 63.5, nets={"1": "VBAT", "2": "GND"}, value="100uF/35V low-ESR")
@@ -1177,7 +1240,7 @@ def power_sheet():
                      "USB can be plugged in while the board is powered, and neither back-feeds the other.\n"
                      % psu_name())
     sh.text("Switch only cuts the 5 V PSU (logic); the motor bus stays on VBAT.\n" + vbus_note +
-            "SW301 must be rated >= 0.5 A at >= 30 VDC (C303 inrush)." +
+            "SW301 must be rated >= 0.5 A at >= 30 VDC (C303 inrush): G-Switch SS-12D37-G030, DC 250 V 0.5 A." +
             ("\nU301 AP63205 (fixed 5 V, 2 A, 35 V max in) replaces the Mini560: datasheet Fig. 1 / Table 3\n"
              "values (10 uF in, 100 nF BST, 4.7 uH, 2 x 22 uF out). EN tied to VIN; FB is the 5 V sense.\n"
              "Layout: C305/C306 at VIN-GND, short SW node, C308/C309 return next to U301 GND."
@@ -1208,7 +1271,10 @@ def power_sheet():
             200.66, 147.32)
 
     for i in range(4):
-        sh.place("MountingHole", "H30%d" % (i + 1), 40.64 + i * 15.24, 172.72, nets={}, value="M3")
+        if compact_board():
+            sh.place("MountingHole_M2", "H30%d" % (i + 1), 40.64 + i * 15.24, 172.72, nets={}, value="M2")
+        else:
+            sh.place("MountingHole", "H30%d" % (i + 1), 40.64 + i * 15.24, 172.72, nets={}, value="M3")
     return sh
 
 
@@ -1493,6 +1559,30 @@ def netclass(name, track, clearance, via_d=0.6, via_drill=0.3, priority=0):
             "via_diameter": via_d, "via_drill": via_drill, "wire_width": 6}
 
 
+# Board design rules (discrete board): JLCPCB 4-layer standard process, with
+# margin.  The footprints' thermal vias are 0.2 mm drills.
+BOARD_RULES = {
+    "rules": {
+        "min_clearance": 0.1,
+        "min_track_width": 0.1,
+        "min_connection": 0.1,
+        "min_via_diameter": 0.4,
+        "min_via_annular_width": 0.1,
+        "min_through_hole_diameter": 0.2,
+        "min_hole_clearance": 0.2,
+        "min_hole_to_hole": 0.25,
+        "min_copper_edge_clearance": 0.3,
+        "solder_mask_to_copper_clearance": 0.0,
+        "min_silk_clearance": 0.0,
+        "min_text_height": 0.6,
+        "min_text_thickness": 0.1,
+    },
+    "track_widths": [0.0, 0.15, 0.2, 0.3, 0.5, 1.0, 2.0],
+    "via_dimensions": [{"diameter": 0.0, "drill": 0.0}, {"diameter": 0.45, "drill": 0.25},
+                       {"diameter": 0.6, "drill": 0.3}, {"diameter": 0.8, "drill": 0.4}],
+}
+
+
 def write_project():
     sheets = [[ROOT_UUID, "Root"]] + ([[SHEET_MCU, "MCU"]] if bare_mcu() else []) + \
         [[SHEET_POWER, "Power"], [SHEET_M1, "Motor 1"], [SHEET_M2, "Motor 2"]]
@@ -1501,7 +1591,8 @@ def write_project():
         "net_settings": {
             "classes": [
                 netclass("Default", 0.2, 0.15, priority=2147483647),
-                netclass("Power", 2.0, 0.3, via_d=0.8, via_drill=0.4, priority=0),
+                # 0.2 mm: the DRV8323S / RP2350B pin gaps are 0.2-0.25 mm (16.8 V max)
+                netclass("Power", 2.0, 0.2, via_d=0.8, via_drill=0.4, priority=0),
                 netclass("Gate", 0.3, 0.2, priority=1),
                 netclass("Kelvin", 0.2, 0.15, priority=2),
             ],
@@ -1522,6 +1613,8 @@ def write_project():
         "sheets": sheets,
         "text_variables": {},
     }
+    if compact_board():
+        pro["board"] = {"design_settings": BOARD_RULES}
     with open(os.path.join(OUT_DIR, PROJECT + ".kicad_pro"), "w") as f:
         json.dump(pro, f, indent=2)
         f.write("\n")
@@ -1573,7 +1666,7 @@ def main():
     ok = True
     for v in (tuple(VARIANTS) if args.variant == "all" else (args.variant,)):
         ok = generate(v) and ok
-    print("generated %d lib symbols, %d footprints" % (len(LIBSYMS), len(STOCK_FOOTPRINTS) + 2))
+    print("generated %d lib symbols, %d footprints" % (len(LIBSYMS), len(STOCK_FOOTPRINTS) + 3))
     return 0 if ok else 1
 
 

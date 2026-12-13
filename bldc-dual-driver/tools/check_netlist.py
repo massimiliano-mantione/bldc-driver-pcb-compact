@@ -110,14 +110,15 @@ def expectations(variant="core"):
         psu_in, psu_gnd = ("PS301", 1), [("PS301", 2), ("PS301", 4)]
         same("5V rail", ("PS301", 3), ("D302", 2), net="+5V")
     # PSU chain
-    same("battery + -> blade fuse", ("J301", 2), ("F302", 1), net="/Power/VBAT_IN")
+    bat_p, bat_n = (("J301", 1), ("J303", 1)) if variant == "discrete" else (("J301", 2), ("J301", 1))
+    same("battery + -> blade fuse", bat_p, ("F302", 1), net="/Power/VBAT_IN")
     same("battery +", ("F302", 2), ("SW301", 2), ("C301", 1), ("U101", DRV["VM"]), ("U201", DRV["VM"]),
          ("U101", DRV["VDRAIN"]), net="VBAT")
     same("5V out: polyfuse from +5V (before D302)", ("F301", 1), ("D302", 2), net="+5V")
     same("5V out: polyfuse -> Schottky anode", ("F301", 2), ("D303", 2))
     same("5V out: Schottky cathode -> J302 pin 2", ("D303", 1), ("J302", 2))
     same("5V out connector GND", ("J302", 1), net="GND")
-    same("battery -", ("J301", 1), *psu_gnd, ("U101", DRV["PGND"]), net="GND")
+    same("battery -", bat_n, *psu_gnd, ("U101", DRV["PGND"]), net="GND")
     same("switch -> diode anode", ("SW301", 1), ("D301", 2))
     same("diode cathode -> PSU in/cap/divider", ("D301", 1), ("C303", 1), psu_in, ("R301", 1))
     same("VBAT sense", ("R301", 2), ("R302", 1), ("C304", 1), core("GP47"))

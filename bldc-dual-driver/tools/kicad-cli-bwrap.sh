@@ -7,6 +7,7 @@
 #
 #   KICAD_CLI=tools/kicad-cli-bwrap.sh tools/validate.sh
 #   tools/kicad-cli-bwrap.sh version
+#   tools/kicad-cli-bwrap.sh --python script.py ...   # KiCad's Python, with the pcbnew module
 #
 # Environment:
 #   FLATPAK_DIR       flatpak install root (default ~/.local/share/flatpak)
@@ -29,6 +30,12 @@ binds=()
 for d in "$PROJ" "$PWD" ${KICAD_CLI_BINDS:-}; do
   binds+=(--bind "$d" "$d")
 done
+PYVER=$(cd "$APP/files/lib" && ls -d python3* 2>/dev/null | head -1)   # KiCad's pcbnew module
+cmd=(/app/bin/kicad-cli)
+if [[ ${1:-} == --python ]]; then
+  shift
+  cmd=(/usr/bin/python3)
+fi
 m3d=()
 [[ -d $M3D ]] && m3d=(--ro-bind "$M3D" /kicad3d --setenv KICAD10_3DMODEL_DIR /kicad3d)
 
@@ -41,4 +48,5 @@ exec bwrap \
   "${m3d[@]}" \
   --setenv HOME "$KHOME" --setenv PATH /app/bin:/usr/bin --setenv LD_LIBRARY_PATH /app/lib \
   --chdir "$PWD" \
-  /app/bin/kicad-cli "$@"
+  --setenv PYTHONPATH "/app/lib/$PYVER/site-packages" \
+  "${cmd[@]}" "$@"
