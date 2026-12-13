@@ -1,14 +1,18 @@
 #!/bin/bash
-# Regenerate both projects, run ERC, check the netlists and export BOMs.
+# Regenerate all three projects, run ERC, check the netlists and export BOMs.
 #   KICAD_CLI=/path/to/kicad-cli tools/validate.sh
 # With the KiCad flatpak:  KICAD_CLI="flatpak run --command=kicad-cli org.kicad.KiCad"
 #
-#   core  Core2350B module   bldc_dual_driver.kicad_sch            -> build/, production/
-#   bare  bare RP2350B       rp2350b-bare/bldc_dual_driver_bare... -> rp2350b-bare/build/, rp2350b-bare/production/
+#   core      Core2350B, Mini560 modules    .             -> build/, production/
+#   bare      bare RP2350B, Mini560         rp2350b-bare/ -> rp2350b-bare/build/, rp2350b-bare/production/
+#   discrete  bare RP2350B, on-board buck   discrete/     -> discrete/build/, discrete/production/
+# See docs/kicad-cli.md for running kicad-cli from a sandbox.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$PWD
 CLI=${KICAD_CLI:-kicad-cli}
+# a relative path to a script (e.g. tools/kicad-cli-bwrap.sh) must survive the cd into variant folders
+[[ $CLI != /* && -f ${CLI%% *} ]] && CLI=$ROOT/$CLI
 
 python3 tools/gen_project.py
 
@@ -35,3 +39,4 @@ check() {  # variant dir project
 
 check core . bldc_dual_driver
 check bare rp2350b-bare bldc_dual_driver_bare
+check discrete discrete bldc_dual_driver_discrete

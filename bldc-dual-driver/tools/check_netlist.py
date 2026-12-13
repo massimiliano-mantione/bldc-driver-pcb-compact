@@ -4,6 +4,7 @@
 Usage:  kicad-cli sch export netlist --format kicadsexpr -o out.net bldc_dual_driver.kicad_sch
         python3 tools/check_netlist.py out.net                 # Core2350B variant
         python3 tools/check_netlist.py --variant bare out.net  # bare RP2350B variant
+        python3 tools/check_netlist.py --variant discrete out.net  # bare RP2350B + on-board 5 V buck
 
 The expectations below are written independently of the generator's
 placement code (from the datasheets / docs) so they catch wiring mistakes.
@@ -70,6 +71,9 @@ RPB = {}
 for _i, _nm in enumerate(_QFN80 + ["GND"]):
     RPB.setdefault(_nm.replace("GPIO", "GP"), []).append(str(_i + 1))
 
+# AP63205 TSOT-23-6 (Diodes AP63200/1/3/5 datasheet, pin descriptions)
+BUCK = dict(FB=1, EN=2, VIN=3, GND=4, SW=5, BST=6)
+
 # W25Q128JV SOIC-8 (Winbond datasheet)
 FLASH = dict(CS=1, DO=2, WP=3, GND=4, DI=5, CLK=6, HOLD=7, VCC=8)
 
@@ -88,20 +92,33 @@ def expectations(variant="core"):
         same("3V3 rail", v33, ("U2", 3), ("J3", 1), ("J4", 1), net="+3V3")
         same("VBUS from 5V via D302", ("U1", CORE["VBUS"][0]), ("D302", 1), net="VBUS")
         for g in CORE["GND"]:
-            same("core GND pad %s" % g, ("U1", g), ("PS301", 2), net="GND")
+            same("core GND pad %s" % g, ("U1", g), net="GND")
         same("SWD", ("J5", 1), ("U1", CORE["SWCLK"][0]))
         same("SWD", ("J5", 3), ("U1", CORE["SWDIO"][0]))
     else:
         core = lambda g: ("U401", RPB[g][0])  # noqa: E731
         v33 = ("U403", 5)
         bare_expectations(same)
-    same("5V rail", ("PS301", 3), ("D302", 2), net="+5V")
+    if variant == "discrete":
+        psu_in, psu_gnd = ("U301", BUCK["VIN"]), [("U301", BUCK["GND"])]
+        same("5V rail", ("U301", BUCK["FB"]), ("L301", 2), ("C308", 1), ("C309", 1), ("D302", 2), net="+5V")
+        same("buck EN tied to VIN", ("U301", BUCK["EN"]), ("U301", BUCK["VIN"]), ("C305", 1), ("C306", 1))
+        same("buck switch node", ("U301", BUCK["SW"]), ("L301", 1), ("C307", 2))
+        same("buck bootstrap", ("U301", BUCK["BST"]), ("C307", 1))
+        same("buck caps GND", ("C305", 2), ("C306", 2), ("C308", 2), ("C309", 2), net="GND")
+    else:
+        psu_in, psu_gnd = ("PS301", 1), [("PS301", 2), ("PS301", 4)]
+        same("5V rail", ("PS301", 3), ("D302", 2), net="+5V")
     # PSU chain
     same("battery +", ("J301", 2), ("SW301", 2), ("C301", 1), ("U101", DRV["VM"]), ("U201", DRV["VM"]),
          ("U101", DRV["VDRAIN"]), net="VBAT")
-    same("battery -", ("J301", 1), ("PS301", 2), ("PS301", 4), ("U101", DRV["PGND"]), net="GND")
+    same("5V out: polyfuse from +5V (before D302)", ("F301", 1), ("D302", 2), net="+5V")
+    same("5V out: polyfuse -> Schottky anode", ("F301", 2), ("D303", 2))
+    same("5V out: Schottky cathode -> J302 pin 2", ("D303", 1), ("J302", 2))
+    same("5V out connector GND", ("J302", 1), net="GND")
+    same("battery -", ("J301", 1), *psu_gnd, ("U101", DRV["PGND"]), net="GND")
     same("switch -> diode anode", ("SW301", 1), ("D301", 2))
-    same("diode cathode -> PSU in/cap/divider", ("D301", 1), ("C303", 1), ("PS301", 1), ("R301", 1))
+    same("diode cathode -> PSU in/cap/divider", ("D301", 1), ("C303", 1), psu_in, ("R301", 1))
     same("VBAT sense", ("R301", 2), ("R302", 1), ("C304", 1), core("GP47"))
     # motor channels
     for m, base in ((1, 100), (2, 200)):
@@ -247,7 +264,7 @@ def main(path, variant="core"):
 if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("--variant", choices=("core", "bare"), default="core")
+    ap.add_argument("--variant", choices=("core", "bare", "discrete"), default="core")
     ap.add_argument("netlist")
     a = ap.parse_args()
     sys.exit(main(a.netlist, a.variant))

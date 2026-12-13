@@ -2,8 +2,8 @@
 
 Dual BLDC motor driver for a 4S LiPo: 2x DRV8323S plus 6 AON7544 MOSFETs per
 motor, 2 mOhm low-side shunts, a Waveshare Core2350B (RP2350B) MCU (or, in
-`rp2350b-bare/`, a bare RP2350B), a CAN
-interface, a Mini560 5 V PSU, and SPI ports for off-board angle sensors.
+`rp2350b-bare/` and `discrete/`, a bare RP2350B), a CAN
+interface, a Mini560 5 V PSU (in `discrete/`, an on-board AP63205 buck), and SPI ports for off-board angle sensors.
 KiCad 10, intended for JLCPCB fabrication and assembly.
 
 ```
@@ -23,10 +23,14 @@ rp2350b-bare/                variant with a bare RP2350B instead of the Core2350
                              USB-C, BOOT/RESET buttons, SWD pads (DNP), 3.3 V LDO
   power.kicad_sch, motor_driver.kicad_sch        same as above
   production/                BOMs of this variant
+discrete/                    no external boards: bare RP2350B (as rp2350b-bare/)
+                             and an on-board AP63205 5 V buck instead of the Mini560
+  bldc_dual_driver_discrete.kicad_pro / .kicad_sch, mcu.kicad_sch,
+  power.kicad_sch, motor_driver.kicad_sch, production/
 ```
 
-Both projects share `lib/`. The bare variant's design notes are in
-`docs/design-notes.md` (*Bare RP2350B variant*).
+All three projects share `lib/`. The variants' design notes are in
+`docs/design-notes.md` (*Bare RP2350B variant*, *Discrete variant*).
 
 The schematic is **generated** by `tools/gen_project.py`, which holds the part
 placements and pin-to-net maps. While the design is still changing, edit the
@@ -35,9 +39,12 @@ regenerating, because a regeneration overwrites the `.kicad_sch` files.
 
 ```
 KICAD_CLI="flatpak run --command=kicad-cli org.kicad.KiCad" tools/validate.sh
+KICAD_CLI=tools/kicad-cli-bwrap.sh tools/validate.sh    # flatpak KiCad inside a sandbox
 ```
 
-`validate.sh` regenerates both projects. For each one it runs ERC (and fails on any
+See `docs/kicad-cli.md` for how to run kicad-cli.
+
+`validate.sh` regenerates all three projects. For each one it runs ERC (and fails on any
 violation), checks the netlist against the datasheet pinouts
 (`tools/check_netlist.py`), plots a PDF into `build/`, and writes
 `production/bom_full.csv` and `bom_jlcpcb.csv`. DNP parts are left out of the BOMs.

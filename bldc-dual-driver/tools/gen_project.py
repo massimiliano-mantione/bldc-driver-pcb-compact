@@ -55,7 +55,24 @@ VARIANTS = {
     "core": dict(project="bldc_dual_driver", out=ROOT_DIR, lib_rel="lib", uid_prefix=""),
     "bare": dict(project="bldc_dual_driver_bare", out=os.path.join(ROOT_DIR, "rp2350b-bare"),
                  lib_rel="../lib", uid_prefix="bare"),
+    # bare RP2350B + on-board 5 V buck: no external modules at all
+    "discrete": dict(project="bldc_dual_driver_discrete", out=os.path.join(ROOT_DIR, "discrete"),
+                     lib_rel="../lib", uid_prefix="discrete"),
 }
+
+
+def bare_mcu():
+    """RP2350B and its support parts on the board (no Core2350B module)."""
+    return VARIANT != "core"
+
+
+def onboard_psu():
+    """5 V buck on the board (no Mini560 module)."""
+    return VARIANT == "discrete"
+
+
+def psu_name():
+    return "5 V buck (U301)" if onboard_psu() else "Mini560"
 VARIANT = "core"
 OUT_DIR = ROOT_DIR
 LIB_REL = "lib"
@@ -358,6 +375,9 @@ STOCK = {
                      "JST_GH_SM03B-GHS-TB_1x03-1MP_P1.25mm_Horizontal", "", "SM03B-GHS-TB"),
     "Conn_SPI_GH6": ("Connector_Generic_MountingPin", "Conn_01x06_MountingPin",
                      "JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizontal", "", "SM06B-GHS-TB"),
+    "Conn_5V_OUT": ("Connector_Generic", "Conn_01x02", "Molex_KK-254_AE-6410-02A_1x02_P2.54mm_Vertical",
+                    "C225477", "A2541WV-2P"),
+    "Polyfuse": ("Device", "Polyfuse", "Fuse_1206_3216Metric", "C523825", "SMD1206P110TF/16"),
     "Conn_SWD": ("Connector_Generic", "Conn_01x03", "PinHeader_1x03_P2.54mm_Vertical", "", ""),
     "MountingHole": ("Mechanical", "MountingHole", "MountingHole_3.2mm_M3", "", ""),
     # bare RP2350B variant (based on Raspberry Pi's RP2350 minimal design)
@@ -369,6 +389,8 @@ STOCK = {
     "L_VREG": ("Device", "L", "L_Abracon_AOTA-B201610S", "C42411119", "AOTA-B201610S3R3-101-T"),
     # ME6217C33M5G has the AP2112K pinout: 1 VIN, 2 GND, 3 EN, 4 NC, 5 VOUT
     "ME6217C33": ("Regulator_Linear", "AP2112K-3.3", "SOT-23-5", "C427602", "ME6217C33M5G"),
+    "AP63205WU": ("Regulator_Switching", "AP63205WU", "TSOT-23-6", "C2071056", "AP63205WU-7"),
+    "L_Buck": ("Device", "L", "L_Sunlord_SWPA4030S", "C57269", "SWPA4030S4R7MT"),
     "USB_C_16P": ("Connector", "USB_C_Receptacle_USB2.0_16P", "USB_C_Receptacle_HRO_TYPE-C-31-M-12",
                   "C165948", "TYPE-C-31-M-12"),
     "GND": ("power", "GND", "", "", ""),
@@ -401,6 +423,8 @@ STOCK_FOOTPRINTS = {
     "JST_GH_SM03B-GHS-TB_1x03-1MP_P1.25mm_Horizontal": "Connector_JST",
     "JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizontal": "Connector_JST",
     "PinHeader_1x03_P2.54mm_Vertical": "Connector_PinHeader_2.54mm",
+    "Molex_KK-254_AE-6410-02A_1x02_P2.54mm_Vertical": "Connector_Molex",
+    "Fuse_1206_3216Metric": "Fuse",
     "MountingHole_3.2mm_M3": "MountingHole",
     "QFN-80-1EP_10x10mm_P0.4mm_EP3.4x3.4mm_ThermalVias": "Package_DFN_QFN",
     "SOIC-8_5.3x5.3mm_P1.27mm": "Package_SO",
@@ -409,6 +433,8 @@ STOCK_FOOTPRINTS = {
     "L_Abracon_AOTA-B201610S": "Inductor_SMD",
     "SOT-23-5": "Package_TO_SOT_SMD",
     "USB_C_Receptacle_HRO_TYPE-C-31-M-12": "Connector_USB",
+    "TSOT-23-6": "Package_TO_SOT_SMD",
+    "L_Sunlord_SWPA4030S": "Inductor_SMD",
 }
 
 
@@ -437,6 +463,15 @@ def build_library(sym_dir):
         if name == "Conn_XT60":
             set_prop(s, "Value", "XT60PW-M")
             set_prop(s, "Description", "AMASS XT60 PCB plug, right angle. Pin 1 = '-' (GND), pin 2 = '+'")
+        if name == "Polyfuse":
+            set_prop(s, "Value", "1.1A PTC")
+            set_prop(s, "Description", "PTC resettable fuse, 1.1 A hold / 2.2 A trip, 16 V, 1206 "
+                                       "(PTTC SMD1206P110TF/16)")
+        if name == "Conn_5V_OUT":
+            set_prop(s, "Value", "5V OUT")
+            set_prop(s, "Description", "5 V output for the main MCU board. 2.54 mm polarized wafer header, Molex KK 254 "
+                                       "compatible (CJT A2541WV-2P; mates with KK 254 / A2541H housings). "
+                                       "Pin 1 = GND, pin 2 = 5 V (fused, reverse-blocked)")
         if name == "Conn_PhaseWire":
             set_prop(s, "Value", "Phase")
             set_prop(s, "Description", "Solder pad for motor phase wire (1.5 mm^2 / 16 AWG)")
@@ -458,6 +493,13 @@ def build_library(sym_dir):
                                        "(1 VIN, 2 GND, 3 CE, 4 NC, 5 VOUT). Same LDO as the Core2350B")
         if name == "USB_C_16P":
             set_prop(s, "Value", "USB-C")
+        if name == "AP63205WU":
+            set_prop(s, "Value", "AP63205WU-7")
+            set_prop(s, "Description", "2 A 1.1 MHz synchronous buck, fixed 5 V out, 3.8-32 V in (35 V abs max), "
+                                       "TSOT-23-6 (1 FB, 2 EN, 3 VIN, 4 GND, 5 SW, 6 BST)")
+        if name == "L_Buck":
+            set_prop(s, "Value", "4.7uH")
+            set_prop(s, "Description", "4.7 uH 2 A shielded power inductor, 4x4x3 mm (Sunlord SWPA4030S4R7MT)")
         if name == "W25Q128JVS":
             set_prop(s, "Value", "W25Q128JVSIQ")
         syms[name] = s
@@ -895,7 +937,8 @@ def sheet_symbol(name, fname, x, y, w, h, pins, page, root_path, root_uuid, shee
 ROOT_UUID = SHEET_POWER = SHEET_M1 = SHEET_M2 = SHEET_MCU = None
 # page numbers per variant: root is always 1
 PAGES = {"core": dict(power="2", m1="3", m2="4"),
-         "bare": dict(mcu="2", power="3", m1="4", m2="5")}
+         "bare": dict(mcu="2", power="3", m1="4", m2="5"),
+         "discrete": dict(mcu="2", power="3", m1="4", m2="5")}
 
 
 def set_variant(name):
@@ -1043,6 +1086,27 @@ def motor_sheet():
     return sh
 
 
+def onboard_buck(sh):
+    """5 V buck replacing the Mini560 (discrete variant): Diodes AP63205,
+    typical application circuit of its datasheet (Fig. 1 / Table 3)."""
+    u = sh.place("AP63205WU", "U301", 124.46, 116.84,
+                 nets={"3": "~", "2": "~", "4": "GND", "5": "BUCK_SW", "6": "BUCK_BST", "1": "+5V"})
+    sh.tie([u["3"], u["2"]], "VPSU", sh.dirs["3"])
+    row = 88.9
+    sh.place("C", "C305", 111.76, row, nets={"1": "VPSU", "2": "GND"}, value="10uF/25V",
+             footprint="C_0805_2012Metric", props={"LCSC": "C15850"})
+    sh.place("C", "C306", 124.46, row, nets={"1": "VPSU", "2": "GND"}, value="100nF/50V",
+             footprint="C_0603_1608Metric", props={"LCSC": "C14663"})
+    sh.place("C", "C307", 137.16, row, nets={"1": "BUCK_BST", "2": "BUCK_SW"}, value="100nF",
+             props={"LCSC": "C1525"})
+    sh.place("L_Buck", "L301", 149.86, row, nets={"1": "BUCK_SW", "2": "+5V"})
+    sh.place("C", "C308", 162.56, row, nets={"1": "+5V", "2": "GND"}, value="22uF/25V",
+             footprint="C_0805_2012Metric", props={"LCSC": "C45783"})
+    sh.place("C", "C309", 175.26, row, nets={"1": "+5V", "2": "GND"}, value="22uF/25V",
+             footprint="C_0805_2012Metric", props={"LCSC": "C45783"})
+    sh.flag("+5V", 190.5, 78.74)      # the 5 V rail is driven through L301 (passive)
+
+
 def power_sheet():
     sh = Sheet("power.kicad_sch", "Power input, 5V PSU and battery sense", "A4",
                [("/%s/%s" % (ROOT_UUID, SHEET_POWER), "3")])
@@ -1053,7 +1117,8 @@ def power_sheet():
     sh.flag("VBAT", 114.3, 50.8)
     sh.flag("GND", 134.62, 50.8)
     sh.text("4S LiPo input (12.8-16.8 V), up to 2 x 18 A peak.\n"
-            "VBAT goes straight to both motor channels.",
+            "VBAT goes straight to both motor channels.\n"
+            "No on-board battery fuse: put a 30 A blade fuse in the battery lead (docs/design-notes.md).",
             25.4, 33.02)
 
     # PSU branch: switch -> Schottky -> cap -> Mini560
@@ -1062,8 +1127,11 @@ def power_sheet():
     sh.place("SS34", "D301", 66.04, 114.3, rot=180, nets={"2": "VSW", "1": "VPSU"})
     sh.place("CP", "C303", 86.36, 116.84, nets={"1": "VPSU", "2": "GND"}, value="220uF/35V low-ESR")
     sh.flag("VPSU", 101.6, 101.6)
-    sh.place("Mini560", "PS301", 124.46, 116.84,
-             nets={"1": "VPSU", "2": "GND", "3": "+5V", "4": "GND"})
+    if onboard_psu():
+        onboard_buck(sh)
+    else:
+        sh.place("Mini560", "PS301", 124.46, 116.84,
+                 nets={"1": "VPSU", "2": "GND", "3": "+5V", "4": "GND"})
     sh.place("B5819W", "D302", 165.1, 114.3, rot=180, nets={"2": "+5V", "1": "VBUS"})
     sh.flag("VBUS", 182.88, 101.6)
     if VARIANT == "core":
@@ -1071,11 +1139,28 @@ def power_sheet():
                      "the Core2350B USB VBUS so USB can be plugged in while the board is powered.\n")
     else:
         vbus_note = ("D301 blocks reverse polarity into the PSU. D302 and D401 (MCU sheet) OR the\n"
-                     "Mini560 and the USB-C VBUS into VBUS, which feeds the 3.3 V LDO (U403):\n"
-                     "USB can be plugged in while the board is powered, and neither back-feeds the other.\n")
+                     "%s and the USB-C VBUS into VBUS, which feeds the 3.3 V LDO (U403):\n"
+                     "USB can be plugged in while the board is powered, and neither back-feeds the other.\n"
+                     % psu_name())
     sh.text("Switch only cuts the 5 V PSU (logic); the motor bus stays on VBAT.\n" + vbus_note +
-            "SW301 must be rated >= 0.5 A at >= 30 VDC (C303 inrush).",
+            "SW301 must be rated >= 0.5 A at >= 30 VDC (C303 inrush)." +
+            ("\nU301 AP63205 (fixed 5 V, 2 A, 35 V max in) replaces the Mini560: datasheet Fig. 1 / Table 3\n"
+             "values (10 uF in, 100 nF BST, 4.7 uH, 2 x 22 uF out). EN tied to VIN; FB is the 5 V sense.\n"
+             "Layout: C305/C306 at VIN-GND, short SW node, C308/C309 return next to U301 GND."
+             if onboard_psu() else ""),
             25.4, 135.89)
+
+    # 5 V out to the main MCU board: polyfuse + reverse-blocking Schottky.  Taken
+    # before D302, so this board's USB never feeds it, and the main boards' USB
+    # (the ESP32-C3-Zero ties USB VBUS straight to its 5V pin) cannot back-feed
+    # this board's 5 V rail.
+    sh.place("Polyfuse", "F301", 190.5, 53.34, nets={"1": "+5V", "2": "5V_OUT_F"})
+    sh.place("SS34", "D303", 205.74, 53.34, rot=90, nets={"2": "5V_OUT_F", "1": "5V_OUT"})
+    sh.place("Conn_5V_OUT", "J302", 233.68, 50.8, nets={"1": "GND", "2": "5V_OUT"})
+    sh.text("J302: 5 V to the main MCU board (KK 254 type, polarized). 1 = GND, 2 = 5V_OUT.\n"
+            "F301 1.1 A hold / 2.2 A trip polyfuse, D303 blocks current back from the main\n"
+            "boards' USB. 5V_OUT is about 4.6 V at 1 A. Max ~1 A continuous (F301 hold).",
+            167.64, 25.4)
 
     # battery voltage sense (after switch + diode: no drain when off)
     sh.place("R", "R301", 210.82, 106.68, nets={"1": "VPSU", "2": "VBAT_SENSE"}, value="100k 1%",
@@ -1185,7 +1270,7 @@ def mcu_sheet():
     sh.place("B5819W", "D401", 76.2, 101.6, rot=90, nets={"2": "USB_VBUS", "1": "VBUS"})
     sh.text("R403/R404: 5.1k CC pull-downs (USB-C sink, 5 V only).\n"
             "R401/R402: 27R series, place next to the RP2350.\n"
-            "D401: USB VBUS -> VBUS, ORed with the Mini560 (D302).",
+            "D401: USB VBUS -> VBUS, ORed with the %s (D302)." % psu_name(),
             20.32, 116.84)
 
     # --- 3.3 V LDO ----------------------------------------------------
@@ -1375,7 +1460,7 @@ def netclass(name, track, clearance, via_d=0.6, via_drill=0.3, priority=0):
 
 
 def write_project():
-    sheets = [[ROOT_UUID, "Root"]] + ([[SHEET_MCU, "MCU"]] if VARIANT == "bare" else []) + \
+    sheets = [[ROOT_UUID, "Root"]] + ([[SHEET_MCU, "MCU"]] if bare_mcu() else []) + \
         [[SHEET_POWER, "Power"], [SHEET_M1, "Motor 1"], [SHEET_M2, "Motor 2"]]
     pro = {
         "meta": {"filename": PROJECT + ".kicad_pro", "version": 3},
@@ -1419,7 +1504,7 @@ def generate(variant):
     set_variant(variant)
     motor = motor_sheet()
     power = power_sheet()
-    mcu = mcu_sheet() if variant == "bare" else None
+    mcu = mcu_sheet() if bare_mcu() else None
     root, extra = root_sheet(power, motor, mcu)
     root_extra = extra + [["sheet_instances", ["path", Q("/"), ["page", Q("1")]]]]
     sheets = [root, power, motor] + ([mcu] if mcu else [])
@@ -1440,7 +1525,7 @@ def generate(variant):
 def main():
     global LIBSYMS
     ap = argparse.ArgumentParser()
-    ap.add_argument("--variant", choices=("core", "bare", "all"), default="all")
+    ap.add_argument("--variant", choices=tuple(VARIANTS) + ("all",), default="all")
     ap.add_argument("--stock-symbols", default=os.environ.get("KICAD10_SYMBOL_DIR", DEFAULT_SYM))
     ap.add_argument("--stock-footprints", default=os.environ.get("KICAD10_FOOTPRINT_DIR", DEFAULT_FPS))
     args = ap.parse_args()
@@ -1451,7 +1536,7 @@ def main():
     write_footprints(args.stock_footprints, os.path.join(ROOT_DIR, "lib", LIB + ".pretty"))
 
     ok = True
-    for v in (("core", "bare") if args.variant == "all" else (args.variant,)):
+    for v in (tuple(VARIANTS) if args.variant == "all" else (args.variant,)):
         ok = generate(v) and ok
     print("generated %d lib symbols, %d footprints" % (len(LIBSYMS), len(STOCK_FOOTPRINTS) + 2))
     return 0 if ok else 1
