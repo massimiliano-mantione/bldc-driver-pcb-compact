@@ -1,38 +1,38 @@
-GPIO,Core2350B pad,Net,Function,Notes
-GP16,20,DRV_ENABLE,Both DRV8323S ENABLE,10k pull-down (R4): drivers asleep while the MCU boots
-GP17,19,DRV_CAL,Both DRV8323S CAL,10k pull-down (R5)
-GP18,22,M1_nFAULT,Motor 1 DRV8323S nFAULT,open drain; 10k pull-up (R2)
-GP19,21,M2_nFAULT,Motor 2 DRV8323S nFAULT,open drain; 10k pull-up (R3)
-GP20,24,M1_DRV_CS,Motor 1 DRV8323S nSCS,SPI bus 1
-GP21,23,M2_DRV_CS,Motor 2 DRV8323S nSCS,SPI bus 1
-GP22,26,M1_PWM_A,Motor 1 INHA (phase A/U),PWM3A
-GP23,25,M1_PWM_B,Motor 1 INHB (phase B/V),PWM3B
-GP24,28,M1_PWM_C,Motor 1 INHC (phase C/W),PWM4A
-GP25,27,M2_PWM_A,Motor 2 INHA (phase A/U),PWM4B
-GP26,30,M2_PWM_B,Motor 2 INHB (phase B/V),PWM5A
-GP27,29,M2_PWM_C,Motor 2 INHC (phase C/W),PWM5B
-GP28,32,CAN_TX,SN65HVD230 D,PIO CAN (e.g. can2040)
-GP29,31,CAN_RX,SN65HVD230 R,PIO CAN
-GP30,34,ENC2_CS,Encoder 2 CS (J4 pin 2),SPI bus 2 (PIO)
-GP31,36,SPI2_SCK,Encoder 2 SCK (J4 pin 3),SPI bus 2 (PIO)
-GP32,35,SPI2_MISO,Encoder 2 MISO (J4 pin 5),SPI bus 2 (PIO)
-GP33,38,ENC1_CS,Encoder 1 CS (J3 pin 2),SPI bus 1
-GP34,37,SPI1_SCK,SPI bus 1 SCK,RP2350 SPI0 hardware; DRV8323S x2 + encoder 1
-GP35,40,SPI1_MOSI,SPI bus 1 MOSI,RP2350 SPI0 hardware
-GP36,39,SPI1_MISO,SPI bus 1 MISO,RP2350 SPI0 hardware; 4.7k pull-up (R1) for the open-drain DRV SDO
-GP37,42,SPI2_MOSI,Encoder 2 MOSI (J4 pin 4),SPI bus 2 (PIO); moved here from GP39
-GP38,41,I2C_SDA,LM75B x2 SDA,RP2350 I2C1 hardware; 4.7k pull-up (R6)
-GP39,44,I2C_SCL,LM75B x2 SCL,RP2350 I2C1 hardware; 4.7k pull-up (R7); moved here from GP37
-GP40,43,-,spare (ADC0),
-GP41,46,M1_SOA,Motor 1 phase A current (ADC1),DRV8323S SOA
-GP42,45,M1_SOB,Motor 1 phase B current (ADC2),DRV8323S SOB
-GP43,48,M1_SOC,Motor 1 phase C current (ADC3),DRV8323S SOC
-GP44,47,M2_SOA,Motor 2 phase A current (ADC4),DRV8323S SOA
-GP45,50,M2_SOB,Motor 2 phase B current (ADC5),DRV8323S SOB
-GP46,52,M2_SOC,Motor 2 phase C current (ADC6),DRV8323S SOC
-GP47,51,VBAT_SENSE,Battery voltage (ADC7),100k/12k divider after switch + diode; needs the no-PSRAM Core2350B
-GP0-GP15,,-,spare,
-VBUS,63,VBUS,5 V in,from Mini560 through D302 (B5819W)
-3V3,64,+3V3,3.3 V out,ME6217C33 LDO on the module (800 mA max)
-SWCLK / SWDIO,58 / 54,SWCLK / SWDIO,J5 debug header,optional
-GND,1 17 33 49 56 62,GND,,
+GPIO,Core2350B pad,RP2350B pin (bare),Net,Function,Notes
+GP16,20,16,DRV_ENABLE,Both DRV8323S ENABLE,10k pull-down (R4): drivers asleep while the MCU boots
+GP17,19,17,DRV_CAL,Both DRV8323S CAL,10k pull-down (R5)
+GP18,22,18,M1_nFAULT,Motor 1 DRV8323S nFAULT,open drain; 10k pull-up (R2)
+GP19,21,19,M2_nFAULT,Motor 2 DRV8323S nFAULT,open drain; 10k pull-up (R3)
+GP20,24,20,M1_DRV_CS,Motor 1 DRV8323S nSCS,SPI bus 1
+GP21,23,21,M2_DRV_CS,Motor 2 DRV8323S nSCS,SPI bus 1
+GP22,26,22,M1_PWM_A,Motor 1 INHA (phase A/U),PWM3A
+GP23,25,23,M1_PWM_B,Motor 1 INHB (phase B/V),PWM3B
+GP24,28,25,M1_PWM_C,Motor 1 INHC (phase C/W),PWM4A
+GP25,27,26,M2_PWM_A,Motor 2 INHA (phase A/U),PWM4B
+GP26,30,27,M2_PWM_B,Motor 2 INHB (phase B/V),PWM5A
+GP27,29,28,M2_PWM_C,Motor 2 INHC (phase C/W),PWM5B
+GP28,32,36,CAN_TX,SN65HVD230 D,PIO CAN (e.g. can2040)
+GP29,31,37,CAN_RX,SN65HVD230 R,PIO CAN
+GP30,34,38,ENC2_CS,Encoder 2 CS (J4 pin 2),SPI bus 2 (PIO)
+GP31,36,39,SPI2_SCK,Encoder 2 SCK (J4 pin 3),SPI bus 2 (PIO)
+GP32,35,40,SPI2_MISO,Encoder 2 MISO (J4 pin 5),SPI bus 2 (PIO)
+GP33,38,42,ENC1_CS,Encoder 1 CS (J3 pin 2),SPI bus 1
+GP34,37,43,SPI1_SCK,SPI bus 1 SCK,RP2350 SPI0 hardware; DRV8323S x2 + encoder 1
+GP35,40,44,SPI1_MOSI,SPI bus 1 MOSI,RP2350 SPI0 hardware
+GP36,39,45,SPI1_MISO,SPI bus 1 MISO,RP2350 SPI0 hardware; 4.7k pull-up (R1) for the open-drain DRV SDO
+GP37,42,46,SPI2_MOSI,Encoder 2 MOSI (J4 pin 4),SPI bus 2 (PIO); moved here from GP39
+GP38,41,47,I2C_SDA,LM75B x2 SDA,RP2350 I2C1 hardware; 4.7k pull-up (R6)
+GP39,44,48,I2C_SCL,LM75B x2 SCL,RP2350 I2C1 hardware; 4.7k pull-up (R7); moved here from GP37
+GP40,43,49,-,spare (ADC0),
+GP41,46,52,M1_SOA,Motor 1 phase A current (ADC1),DRV8323S SOA
+GP42,45,53,M1_SOB,Motor 1 phase B current (ADC2),DRV8323S SOB
+GP43,48,54,M1_SOC,Motor 1 phase C current (ADC3),DRV8323S SOC
+GP44,47,55,M2_SOA,Motor 2 phase A current (ADC4),DRV8323S SOA
+GP45,50,56,M2_SOB,Motor 2 phase B current (ADC5),DRV8323S SOB
+GP46,52,57,M2_SOC,Motor 2 phase C current (ADC6),DRV8323S SOC
+GP47,51,58,VBAT_SENSE,Battery voltage (ADC7),100k/12k divider after switch + diode; needs the no-PSRAM Core2350B
+GP0-GP15,,,-,spare,
+VBUS,63,-,VBUS,5 V in,"from Mini560 through D302 (B5819W); bare: VBUS = Mini560 (D302) OR USB-C (D401), feeds the ME6217 LDO U403"
+3V3,64,-,+3V3,3.3 V out,ME6217C33 LDO on the module (800 mA max); bare: U403 ME6217C33M5G on the MCU sheet
+SWCLK / SWDIO,58 / 54,33 / 34,SWCLK / SWDIO,J5 debug header,"optional; bare: J402 pads, header not fitted"
+GND,1 17 33 49 56 62,"81 (EP), 62 VREG_PGND",GND,,

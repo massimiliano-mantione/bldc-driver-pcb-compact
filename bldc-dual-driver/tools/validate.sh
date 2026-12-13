@@ -1,24 +1,37 @@
 #!/bin/bash
-# Regenerate the project, run ERC, check the netlist and export BOMs.
+# Regenerate both projects, run ERC, check the netlists and export BOMs.
 #   KICAD_CLI=/path/to/kicad-cli tools/validate.sh
 # With the KiCad flatpak:  KICAD_CLI="flatpak run --command=kicad-cli org.kicad.KiCad"
+#
+#   core  Core2350B module   bldc_dual_driver.kicad_sch            -> build/, production/
+#   bare  bare RP2350B       rp2350b-bare/bldc_dual_driver_bare... -> rp2350b-bare/build/, rp2350b-bare/production/
 set -euo pipefail
 cd "$(dirname "$0")/.."
+ROOT=$PWD
 CLI=${KICAD_CLI:-kicad-cli}
-OUT=${OUT:-build}
-mkdir -p "$OUT" production
 
 python3 tools/gen_project.py
-$CLI sch erc --severity-all --exit-code-violations -o "$OUT/erc.rpt" bldc_dual_driver.kicad_sch
-$CLI sch export netlist --format kicadsexpr -o "$OUT/bldc_dual_driver.net" bldc_dual_driver.kicad_sch
-python3 tools/check_netlist.py "$OUT/bldc_dual_driver.net"
-$CLI sch export pdf -o "$OUT/bldc_dual_driver_schematic.pdf" bldc_dual_driver.kicad_sch
-# full BOM
-$CLI sch export bom --fields 'Reference,Value,Footprint,LCSC,MPN,${QUANTITY}' \
-  --labels 'Designator,Value,Footprint,LCSC,MPN,Qty' --group-by 'Value,Footprint,LCSC' \
-  --ref-range-delimiter '' -o production/bom_full.csv bldc_dual_driver.kicad_sch
-# JLCPCB assembly BOM format
-$CLI sch export bom --fields 'Value,Reference,Footprint,LCSC' \
-  --labels 'Comment,Designator,Footprint,LCSC Part #' --group-by 'Value,Footprint,LCSC' \
-  --ref-range-delimiter '' -o production/bom_jlcpcb.csv bldc_dual_driver.kicad_sch
-echo "OK: ERC clean, netlist matches, outputs in $OUT/ and production/"
+
+check() {  # variant dir project
+  local variant=$1 dir=$2 sch=$3.kicad_sch
+  (
+    cd "$dir"
+    mkdir -p build production
+    $CLI sch erc --severity-all --exit-code-violations -o build/erc.rpt "$sch"
+    $CLI sch export netlist --format kicadsexpr -o "build/$3.net" "$sch"
+    python3 "$ROOT/tools/check_netlist.py" --variant "$variant" "build/$3.net"
+    $CLI sch export pdf -o "build/$3_schematic.pdf" "$sch"
+    # full BOM (DNP parts, such as the bare variant's SWD header, are left out)
+    $CLI sch export bom --exclude-dnp --fields 'Reference,Value,Footprint,LCSC,MPN,${QUANTITY}' \
+      --labels 'Designator,Value,Footprint,LCSC,MPN,Qty' --group-by 'Value,Footprint,LCSC' \
+      --ref-range-delimiter '' -o production/bom_full.csv "$sch"
+    # JLCPCB assembly BOM format
+    $CLI sch export bom --exclude-dnp --fields 'Value,Reference,Footprint,LCSC' \
+      --labels 'Comment,Designator,Footprint,LCSC Part #' --group-by 'Value,Footprint,LCSC' \
+      --ref-range-delimiter '' -o production/bom_jlcpcb.csv "$sch"
+  )
+  echo "OK $variant: ERC clean, netlist matches, outputs in $dir/build/ and $dir/production/"
+}
+
+check core . bldc_dual_driver
+check bare rp2350b-bare bldc_dual_driver_bare

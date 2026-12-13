@@ -2,7 +2,8 @@
 """Check a KiCad netlist (kicadsexpr) against the intended connections.
 
 Usage:  kicad-cli sch export netlist --format kicadsexpr -o out.net bldc_dual_driver.kicad_sch
-        python3 tools/check_netlist.py out.net
+        python3 tools/check_netlist.py out.net                 # Core2350B variant
+        python3 tools/check_netlist.py --variant bare out.net  # bare RP2350B variant
 
 The expectations below are written independently of the generator's
 placement code (from the datasheets / docs) so they catch wiring mistakes.
@@ -54,7 +55,26 @@ for b, names in enumerate(_blocks):
         CORE.setdefault(key, []).append(str(b * 16 + i + 1))
 
 
-def expectations():
+# RP2350B QFN-80 package pins, from RP2350 datasheet Figure 3 ("Pinout for
+# QFN-80"), counter-clockwise from pin 1.  Pad 81 is the GND exposed pad.
+_QFN80 = """GPIO4 GPIO5 GPIO6 GPIO7 IOVDD GPIO8 GPIO9 GPIO10 GPIO11 DVDD
+GPIO12 GPIO13 GPIO14 GPIO15 IOVDD GPIO16 GPIO17 GPIO18 GPIO19 GPIO20
+GPIO21 GPIO22 GPIO23 IOVDD GPIO24 GPIO25 GPIO26 GPIO27 IOVDD XIN
+XOUT DVDD SWCLK SWDIO RUN GPIO28 GPIO29 GPIO30 GPIO31 GPIO32
+IOVDD GPIO33 GPIO34 GPIO35 GPIO36 GPIO37 GPIO38 GPIO39 GPIO40 IOVDD
+DVDD GPIO41 GPIO42 GPIO43 GPIO44 GPIO45 GPIO46 GPIO47 ADC_AVDD IOVDD
+VREG_AVDD VREG_PGND VREG_LX VREG_VIN VREG_FB USB_DM USB_DP USB_OTP_VDD QSPI_IOVDD QSPI_SD3
+QSPI_SCLK QSPI_SD0 QSPI_SD2 QSPI_SD1 QSPI_SS IOVDD GPIO0 GPIO1 GPIO2 GPIO3""".split()
+assert len(_QFN80) == 80
+RPB = {}
+for _i, _nm in enumerate(_QFN80 + ["GND"]):
+    RPB.setdefault(_nm.replace("GPIO", "GP"), []).append(str(_i + 1))
+
+# W25Q128JV SOIC-8 (Winbond datasheet)
+FLASH = dict(CS=1, DO=2, WP=3, GND=4, DI=5, CLK=6, HOLD=7, VCC=8)
+
+
+def expectations(variant="core"):
     """List of (description, [ (ref,pin), ... ]) groups that must share a net,
     plus explicit net names where they matter."""
     E = []
@@ -62,12 +82,20 @@ def expectations():
     def same(desc, *nodes, net=None):
         E.append((desc, [(r, str(p)) for r, p in nodes], net))
 
-    core = lambda g: ("U1", CORE[g][0])  # noqa: E731
-    same("3V3 rail", ("U1", CORE["3V3"][0]), ("U2", 3), ("J3", 1), ("J4", 1), net="+3V3")
-    same("VBUS from 5V via D302", ("U1", CORE["VBUS"][0]), ("D302", 1), net="VBUS")
+    if variant == "core":
+        core = lambda g: ("U1", CORE[g][0])  # noqa: E731
+        v33 = ("U1", CORE["3V3"][0])
+        same("3V3 rail", v33, ("U2", 3), ("J3", 1), ("J4", 1), net="+3V3")
+        same("VBUS from 5V via D302", ("U1", CORE["VBUS"][0]), ("D302", 1), net="VBUS")
+        for g in CORE["GND"]:
+            same("core GND pad %s" % g, ("U1", g), ("PS301", 2), net="GND")
+        same("SWD", ("J5", 1), ("U1", CORE["SWCLK"][0]))
+        same("SWD", ("J5", 3), ("U1", CORE["SWDIO"][0]))
+    else:
+        core = lambda g: ("U401", RPB[g][0])  # noqa: E731
+        v33 = ("U403", 5)
+        bare_expectations(same)
     same("5V rail", ("PS301", 3), ("D302", 2), net="+5V")
-    for g in CORE["GND"]:
-        same("core GND pad %s" % g, ("U1", g), ("PS301", 2), net="GND")
     # PSU chain
     same("battery +", ("J301", 2), ("SW301", 2), ("C301", 1), ("U101", DRV["VM"]), ("U201", DRV["VM"]),
          ("U101", DRV["VDRAIN"]), net="VBAT")
@@ -83,7 +111,7 @@ def expectations():
         same("M%d PWM B" % m, (U, DRV["INHB"]), core("GP%d" % (23 + 3 * (m - 1)))),
         same("M%d PWM C" % m, (U, DRV["INHC"]), core("GP%d" % (24 + 3 * (m - 1)))),
         for p in ("INLA", "INLB", "INLC", "VREF"):
-            same("M%d %s high" % (m, p), (U, DRV[p]), ("U1", CORE["3V3"][0]), net="+3V3")
+            same("M%d %s high" % (m, p), (U, DRV[p]), v33, net="+3V3")
         same("M%d SOA" % m, (U, DRV["SOA"]), core("GP%d" % (41 + 3 * (m - 1))))
         same("M%d SOB" % m, (U, DRV["SOB"]), core("GP%d" % (42 + 3 * (m - 1))))
         same("M%d SOC" % m, (U, DRV["SOC"]), core("GP%d" % (43 + 3 * (m - 1))))
@@ -135,15 +163,64 @@ def expectations():
     same("CANH", ("U2", 7), ("J1", 1), ("J2", 1), ("R8", 1))
     same("CANL", ("U2", 6), ("J1", 2), ("J2", 2), ("JP1", 2))
     same("CAN term", ("R8", 2), ("JP1", 1))
-    same("SWD", ("J5", 1), ("U1", CORE["SWCLK"][0]))
-    same("SWD", ("J5", 3), ("U1", CORE["SWDIO"][0]))
     return E
 
 
-def main(path):
+def bare_expectations(same):
+    """RP2350B support circuit (RP2350 minimal design example + USB-C, LDO)."""
+    U = lambda nm: ("U401", RPB[nm][0])  # noqa: E731
+    for nm in ("IOVDD", "ADC_AVDD", "USB_OTP_VDD", "QSPI_IOVDD", "VREG_VIN"):
+        for p in RPB[nm]:
+            same("RP2350 %s pin %s" % (nm, p), ("U401", p), ("U403", 5), ("U402", FLASH["VCC"]), net="+3V3")
+    for p in RPB["DVDD"]:
+        same("RP2350 DVDD pin %s" % p, ("U401", p), U("VREG_FB"), ("L401", 2), net="+1V1")
+    same("RP2350 GND", U("GND"), U("VREG_PGND"), ("U402", FLASH["GND"]), ("U403", 2), net="GND")
+    same("VREG_LX -> inductor", U("VREG_LX"), ("L401", 1))
+    same("VREG_AVDD filter", U("VREG_AVDD"), ("R405", 2), ("C417", 1))
+    same("VREG_AVDD filter from 3V3", ("R405", 1), net="+3V3")
+    same("VREG output cap", ("C416", 1), net="+1V1")
+    # crystal: XIN direct, XOUT through 1k
+    same("XIN", U("XIN"), ("Y401", 1), ("C418", 1))
+    same("crystal out", ("Y401", 3), ("C419", 1), ("R406", 1))
+    same("XOUT series R", U("XOUT"), ("R406", 2))
+    same("crystal case/caps GND", ("Y401", 2), ("Y401", 4), ("C418", 2), ("C419", 2), net="GND")
+    # flash
+    for sig, fp in (("QSPI_SS", "CS"), ("QSPI_SCLK", "CLK"), ("QSPI_SD0", "DI"), ("QSPI_SD1", "DO"),
+                    ("QSPI_SD2", "WP"), ("QSPI_SD3", "HOLD")):
+        same("flash %s" % sig, U(sig), ("U402", FLASH[fp]))
+    # BOOTSEL / RUN
+    same("BOOTSEL resistor", U("QSPI_SS"), ("R407", 1))
+    same("BOOT button", ("R407", 2), ("SW402", 1))
+    same("BOOT button GND", ("SW402", 2), net="GND")
+    same("RUN", U("RUN"), ("SW401", 1), ("R409", 2))
+    same("RUN pull-up", ("R409", 1), net="+3V3")
+    same("RESET button", ("SW401", 2), ("R408", 1))
+    same("RESET resistor GND", ("R408", 2), net="GND")
+    # USB-C
+    same("USB D+ (both rows)", ("J401", "A6"), ("J401", "B6"), ("R401", 1))
+    same("USB D- (both rows)", ("J401", "A7"), ("J401", "B7"), ("R402", 1))
+    same("USB_DP 27R", U("USB_DP"), ("R401", 2))
+    same("USB_DM 27R", U("USB_DM"), ("R402", 2))
+    same("CC1 pull-down", ("J401", "A5"), ("R403", 1))
+    same("CC2 pull-down", ("J401", "B5"), ("R404", 1))
+    same("CC resistors GND", ("R403", 2), ("R404", 2), net="GND")
+    same("USB VBUS pins", ("J401", "A4"), ("J401", "A9"), ("J401", "B4"), ("J401", "B9"), ("D401", 2))
+    same("USB GND + shield", ("J401", "A1"), ("J401", "A12"), ("J401", "B1"), ("J401", "B12"), ("J401", "SH"),
+         net="GND")
+    # 5 V OR-ing and LDO
+    same("VBUS = D401 + D302 cathodes -> LDO", ("D401", 1), ("D302", 1), ("U403", 1), ("U403", 3), ("C421", 1),
+         net="VBUS")
+    same("3V3 rail", ("U403", 5), ("C422", 1), ("U2", 3), ("J3", 1), ("J4", 1), net="+3V3")
+    # SWD pads
+    same("SWCLK", U("SWCLK"), ("J402", 1))
+    same("SWD GND", ("J402", 2), net="GND")
+    same("SWDIO", U("SWDIO"), ("J402", 3))
+
+
+def main(path, variant="core"):
     comps, nets, pin_net = load(path)
     errors = 0
-    for desc, nodes, want in expectations():
+    for desc, nodes, want in expectations(variant):
         got = set()
         for n in nodes:
             if n not in pin_net:
@@ -168,4 +245,9 @@ def main(path):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1]))
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--variant", choices=("core", "bare"), default="core")
+    ap.add_argument("netlist")
+    a = ap.parse_args()
+    sys.exit(main(a.netlist, a.variant))

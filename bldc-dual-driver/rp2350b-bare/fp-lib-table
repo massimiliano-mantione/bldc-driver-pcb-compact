@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "bldc_dual_driver") (type "KiCad") (uri "${KIPRJMOD}/../lib/bldc_dual_driver.pretty") (options "") (descr "Project footprints"))
+)

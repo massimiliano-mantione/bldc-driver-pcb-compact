@@ -1,20 +1,30 @@
 #!/usr/bin/env python3
-"""Generate the bldc_dual_driver KiCad 10 project.
+"""Generate the bldc_dual_driver KiCad 10 projects.
 
-Outputs (relative to the project root):
+Two variants share the motor / power design and the library:
+
+  core  (default)  Waveshare Core2350B module            -> project root
+  bare             bare RP2350B + flash, crystal, USB-C,  -> rp2350b-bare/
+                   BOOT/RESET, SWD pads, 3.3 V LDO
+
+Outputs of the core variant (relative to the project root):
   bldc_dual_driver.kicad_pro          project file (net classes)
   bldc_dual_driver.kicad_sch          root sheet: MCU, CAN, encoder ports, pulls
   power.kicad_sch                     battery input, switch, PSU, VBAT sense
   motor_driver.kicad_sch              one motor channel (instantiated twice)
   sym-lib-table / fp-lib-table        point at the project library only
-  lib/bldc_dual_driver.kicad_sym      symbol library (all parts used)
+  lib/bldc_dual_driver.kicad_sym      symbol library (all parts, both variants)
   lib/bldc_dual_driver.pretty/        footprint library (all footprints used)
+
+The bare variant writes rp2350b-bare/bldc_dual_driver_bare.kicad_pro, its root
+sheet, mcu.kicad_sch (RP2350B and support parts), and its own copies of
+power.kicad_sch / motor_driver.kicad_sch.  Its lib tables point at ../lib.
 
 The design data lives in this file (placements + pin->net maps), so the
 schematic is reproducible.  Re-running overwrites the generated files; UUIDs
 are derived from names so diffs stay small.
 
-Usage:  python3 tools/gen_project.py [--stock-symbols DIR] [--stock-footprints DIR]
+Usage:  python3 tools/gen_project.py [--variant core|bare|all] [--stock-symbols DIR] [--stock-footprints DIR]
 """
 
 import argparse
@@ -39,8 +49,22 @@ DEFAULT_FPS = _FP + "/org.kicad.KiCad.Library.Footprints/x86_64/stable/active/fi
 
 NS = uuid.UUID("6f1c0b52-3d1e-4c51-9a55-0d2b6a1e7c11")
 
+# Per-variant state, set by set_variant().  The core variant keeps the
+# original project name, output folder and UUIDs.
+VARIANTS = {
+    "core": dict(project="bldc_dual_driver", out=ROOT_DIR, lib_rel="lib", uid_prefix=""),
+    "bare": dict(project="bldc_dual_driver_bare", out=os.path.join(ROOT_DIR, "rp2350b-bare"),
+                 lib_rel="../lib", uid_prefix="bare"),
+}
+VARIANT = "core"
+OUT_DIR = ROOT_DIR
+LIB_REL = "lib"
+UID_PREFIX = ""
+
 
 def uid(*key):
+    if UID_PREFIX:
+        key = (UID_PREFIX,) + key
     return str(uuid.uuid5(NS, "/".join(str(k) for k in key)))
 
 
@@ -336,7 +360,19 @@ STOCK = {
                      "JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizontal", "", "SM06B-GHS-TB"),
     "Conn_SWD": ("Connector_Generic", "Conn_01x03", "PinHeader_1x03_P2.54mm_Vertical", "", ""),
     "MountingHole": ("Mechanical", "MountingHole", "MountingHole_3.2mm_M3", "", ""),
+    # bare RP2350B variant (based on Raspberry Pi's RP2350 minimal design)
+    "RP2350B": ("MCU_RaspberryPi", "RP2350B", "QFN-80-1EP_10x10mm_P0.4mm_EP3.4x3.4mm_ThermalVias",
+                "C42415655", "RP2350B"),
+    "W25Q128JVS": ("Memory_Flash", "W25Q128JVS", "SOIC-8_5.3x5.3mm_P1.27mm", "C97521", "W25Q128JVSIQ"),
+    "Crystal_GND24": ("Device", "Crystal_GND24", "Crystal_SMD_3225-4Pin_3.2x2.5mm", "C20625731", "ABM8-272-T3"),
+    "SW_Push": ("Switch", "SW_Push", "SW_Push_1P1T_XKB_TS-1187A", "C318884", "TS-1187A-B-A-B"),
+    "L_VREG": ("Device", "L", "L_Abracon_AOTA-B201610S", "C42411119", "AOTA-B201610S3R3-101-T"),
+    # ME6217C33M5G has the AP2112K pinout: 1 VIN, 2 GND, 3 EN, 4 NC, 5 VOUT
+    "ME6217C33": ("Regulator_Linear", "AP2112K-3.3", "SOT-23-5", "C427602", "ME6217C33M5G"),
+    "USB_C_16P": ("Connector", "USB_C_Receptacle_USB2.0_16P", "USB_C_Receptacle_HRO_TYPE-C-31-M-12",
+                  "C165948", "TYPE-C-31-M-12"),
     "GND": ("power", "GND", "", "", ""),
+    "+1V1": ("power", "+1V1", "", "", ""),
     "+3V3": ("power", "+3V3", "", "", ""),
     "+5V": ("power", "+5V", "", "", ""),
     "VBUS": ("power", "VBUS", "", "", ""),
@@ -366,6 +402,13 @@ STOCK_FOOTPRINTS = {
     "JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizontal": "Connector_JST",
     "PinHeader_1x03_P2.54mm_Vertical": "Connector_PinHeader_2.54mm",
     "MountingHole_3.2mm_M3": "MountingHole",
+    "QFN-80-1EP_10x10mm_P0.4mm_EP3.4x3.4mm_ThermalVias": "Package_DFN_QFN",
+    "SOIC-8_5.3x5.3mm_P1.27mm": "Package_SO",
+    "Crystal_SMD_3225-4Pin_3.2x2.5mm": "Crystal",
+    "SW_Push_1P1T_XKB_TS-1187A": "Button_Switch_SMD",
+    "L_Abracon_AOTA-B201610S": "Inductor_SMD",
+    "SOT-23-5": "Package_TO_SOT_SMD",
+    "USB_C_Receptacle_HRO_TYPE-C-31-M-12": "Connector_USB",
 }
 
 
@@ -397,6 +440,26 @@ def build_library(sym_dir):
         if name == "Conn_PhaseWire":
             set_prop(s, "Value", "Phase")
             set_prop(s, "Description", "Solder pad for motor phase wire (1.5 mm^2 / 16 AWG)")
+        if name == "Crystal_GND24":
+            set_prop(s, "Value", "12MHz")
+            set_prop(s, "Description", "12 MHz crystal, 10 pF load, 3225 (Abracon ABM8-272-T3, as in the RP2350 "
+                                       "minimal design). Pins 1/3 crystal, 2/4 case GND")
+        if name == "SW_Push":
+            set_prop(s, "Description", "Tactile switch SPST-NO, 5.1x5.1 mm SMD (XKB TS-1187A-B-A-B)")
+        if name == "L_VREG":
+            set_prop(s, "Value", "3.3uH")
+            set_prop(s, "Datasheet", "https://abracon.com/datasheets/AOTA-B201610S.pdf")
+            set_prop(s, "Description", "3.3 uH polarity-marked inductor for the RP2350 core regulator. Orientation "
+                                       "matters: follow RP2350 datasheet Figures 23/25")
+        if name == "ME6217C33":
+            set_prop(s, "Value", "ME6217C33M5G")
+            set_prop(s, "Datasheet", "https://www.lcsc.com/product-detail/C427602.html")
+            set_prop(s, "Description", "800 mA LDO, 3.3 V fixed, 2-6.5 V in, ceramic-cap stable, SOT-23-5 "
+                                       "(1 VIN, 2 GND, 3 CE, 4 NC, 5 VOUT). Same LDO as the Core2350B")
+        if name == "USB_C_16P":
+            set_prop(s, "Value", "USB-C")
+        if name == "W25Q128JVS":
+            set_prop(s, "Value", "W25Q128JVSIQ")
         syms[name] = s
     syms["AON7544"] = aon7544_symbol(sym_dir)
     set_prop(syms["AON7544"], "LCSC", "C315567")
@@ -528,7 +591,7 @@ def write_footprints(fp_dir, outdir):
 # Schematic writer
 # --------------------------------------------------------------------------
 
-POWER_NETS = {"GND", "+3V3", "+5V", "VBUS", "VBAT"}
+POWER_NETS = {"GND", "+3V3", "+5V", "VBUS", "VBAT", "+1V1"}
 DOWN_POWER = {"GND"}           # symbols whose body hangs below the pin
 GRID = 1.27
 
@@ -644,6 +707,8 @@ class Sheet:
         if footprint and ":" not in footprint:
             fp = LIB + ":" + footprint
         in_bom = find(sym, "in_bom")[1] if find(sym, "in_bom") else "yes"
+        if dnp:
+            in_bom = "no"
         on_board = find(sym, "on_board")[1] if find(sym, "on_board") else "yes"
         u = self._u("s", ref)
         refs = [(path, ref.replace("@", suf)) for path, suf in self.instances]
@@ -794,7 +859,8 @@ class Sheet:
         return tree
 
     def write(self, extra=()):
-        with open(os.path.join(ROOT_DIR, self.fname), "w") as f:
+        os.makedirs(OUT_DIR, exist_ok=True)
+        with open(os.path.join(OUT_DIR, self.fname), "w") as f:
             f.write(dumps(self.sexp(extra)) + "\n")
 
     def check_labels(self):
@@ -826,10 +892,23 @@ def sheet_symbol(name, fname, x, y, w, h, pins, page, root_path, root_uuid, shee
 # Design
 # --------------------------------------------------------------------------
 
-ROOT_UUID = uid("sheet-file", PROJECT + ".kicad_sch")
-SHEET_POWER = uid("sheet-symbol", "power")
-SHEET_M1 = uid("sheet-symbol", "motor1")
-SHEET_M2 = uid("sheet-symbol", "motor2")
+ROOT_UUID = SHEET_POWER = SHEET_M1 = SHEET_M2 = SHEET_MCU = None
+# page numbers per variant: root is always 1
+PAGES = {"core": dict(power="2", m1="3", m2="4"),
+         "bare": dict(mcu="2", power="3", m1="4", m2="5")}
+
+
+def set_variant(name):
+    """Point the module-level project state at one variant."""
+    global VARIANT, PROJECT, OUT_DIR, LIB_REL, UID_PREFIX
+    global ROOT_UUID, SHEET_POWER, SHEET_M1, SHEET_M2, SHEET_MCU
+    v = VARIANTS[name]
+    VARIANT, PROJECT, OUT_DIR, LIB_REL, UID_PREFIX = name, v["project"], v["out"], v["lib_rel"], v["uid_prefix"]
+    ROOT_UUID = uid("sheet-file", PROJECT + ".kicad_sch")
+    SHEET_POWER = uid("sheet-symbol", "power")
+    SHEET_M1 = uid("sheet-symbol", "motor1")
+    SHEET_M2 = uid("sheet-symbol", "motor2")
+    SHEET_MCU = uid("sheet-symbol", "mcu")
 
 # Motor sheet interface: (name, shape)
 MOTOR_PORTS = [
@@ -987,9 +1066,14 @@ def power_sheet():
              nets={"1": "VPSU", "2": "GND", "3": "+5V", "4": "GND"})
     sh.place("B5819W", "D302", 165.1, 114.3, rot=180, nets={"2": "+5V", "1": "VBUS"})
     sh.flag("VBUS", 182.88, 101.6)
-    sh.text("Switch only cuts the 5 V PSU (logic); the motor bus stays on VBAT.\n"
-            "D301 blocks reverse polarity into the PSU. D302 isolates the 5 V rail from\n"
-            "the Core2350B USB VBUS so USB can be plugged in while the board is powered.\n"
+    if VARIANT == "core":
+        vbus_note = ("D301 blocks reverse polarity into the PSU. D302 isolates the 5 V rail from\n"
+                     "the Core2350B USB VBUS so USB can be plugged in while the board is powered.\n")
+    else:
+        vbus_note = ("D301 blocks reverse polarity into the PSU. D302 and D401 (MCU sheet) OR the\n"
+                     "Mini560 and the USB-C VBUS into VBUS, which feeds the 3.3 V LDO (U403):\n"
+                     "USB can be plugged in while the board is powered, and neither back-feeds the other.\n")
+    sh.text("Switch only cuts the 5 V PSU (logic); the motor bus stays on VBAT.\n" + vbus_note +
             "SW301 must be rated >= 0.5 A at >= 30 VDC (C303 inrush).",
             25.4, 135.89)
 
@@ -1009,10 +1093,207 @@ def power_sheet():
     return sh
 
 
-def root_sheet(power, motor):
+def mcu_ports():
+    """MCU sheet interface: (net, shape) for every used GPIO, in GPIO order."""
+    inputs = {"M1_nFAULT", "M2_nFAULT", "SPI1_MISO", "SPI2_MISO", "CAN_RX", "VBAT_SENSE"}
+    out = []
+    for g in sorted(GPIO):
+        n = GPIO[g]
+        if n in inputs or "_SO" in n:
+            shape = "input"
+        elif n == "I2C_SDA":
+            shape = "bidirectional"
+        else:
+            shape = "output"
+        out.append((n, shape))
+    return out
+
+
+def mcu_sheet():
+    """Bare RP2350B and the minimum it needs (bare variant).
+
+    Follows Raspberry Pi's RP2350 minimal design example (R4): core regulator
+    with the polarity-marked 3.3 uH inductor, 33R/4.7u VREG_AVDD filter,
+    12 MHz crystal with 1k XOUT series resistor and 15 pF caps, W25Q128 QSPI
+    flash, 27R USB series resistors, BOOTSEL via 1k on QSPI_SS, RUN button
+    via 1k.  Added: USB-C CC pull-downs, USB VBUS OR-ing diode, 3.3 V LDO,
+    RUN pull-up, unpopulated SWD header footprint."""
+    sh = Sheet("mcu.kicad_sch", "RP2350B MCU: flash, crystal, core regulator, USB-C, BOOT/RESET, SWD, 3.3 V LDO",
+               "A3", [("/%s/%s" % (ROOT_UUID, SHEET_MCU), "4")])
+    sh.text("Interface", 330.2, 30.48, 2)
+    for i, (n, shape) in enumerate(mcu_ports()):
+        sh.port(n, shape, 342.9, 40.64 + i * 5.08)
+
+    # --- RP2350B --------------------------------------------------------
+    fixed = {"IOVDD": "~", "USB_OTP_VDD": "~", "ADC_AVDD": "~", "QSPI_IOVDD": "~", "VREG_VIN": "~",
+             "DVDD": "~", "VREG_FB": "~", "VREG_PGND": "~", "GND": "~",
+             "VREG_AVDD": "VREG_AVDD", "VREG_LX": "VREG_LX", "XIN": "XIN", "XOUT": "XOUT",
+             "SWCLK": "SWCLK", "SWDIO": "SWDIO", "RUN": "RUN", "USB_DM": "USB_DM", "USB_DP": "USB_DP",
+             "~{QSPI_SS}": "QSPI_SS", "QSPI_SCLK": "QSPI_SCLK", "QSPI_SD0": "QSPI_SD0", "QSPI_SD1": "QSPI_SD1",
+             "QSPI_SD2": "QSPI_SD2", "QSPI_SD3": "QSPI_SD3"}
+    nets = {}
+    for p in symbol_pins(LIBSYMS["RP2350B"]):
+        nm = p["name"].split("/")[0]
+        nets[p["num"]] = GPIO.get(int(nm[4:]), "NC") if nm.startswith("GPIO") else fixed[nm]
+    u = sh.place("RP2350B", "U401", 190.5, 167.64, nets=nets)
+    d = dict(sh.dirs)
+    # IOVDD x8 (stacked), USB_OTP_VDD, ADC_AVDD, QSPI_IOVDD, VREG_VIN
+    sh.tie([u["68"], u["59"], u["69"], u["5"], u["64"]], "+3V3", d["68"], stub=5.08)
+    # DVDD x3 (stacked) and VREG_FB: the 1.1 V core rail from the on-chip regulator
+    sh.tie([u["65"], u["10"]], "+1V1", d["65"], stub=7.62)
+    sh.tie([u["81"], u["62"]], "GND", d["81"])
+    sh.text("GPIO nets go to the root sheet through the interface ports.\n"
+            "Unused: GP0-GP15, GP40 (no-connect flags).", 167.64, 241.3)
+
+    # --- decoupling and core regulator (top) ----------------------------
+    for i in range(11):
+        sh.place("C", "C4%02d" % (i + 1), 160.02 + i * 10.16, 35.56, nets={"1": "+3V3", "2": "GND"},
+                 value="100nF", props={"LCSC": "C1525"})
+    sh.text("C401-C411: one 100 nF per 3.3 V pin (8x IOVDD, ADC_AVDD, USB_OTP_VDD, QSPI_IOVDD)",
+            157.48, 22.86)
+    for i in range(3):
+        sh.place("C", "C4%02d" % (12 + i), 160.02 + i * 10.16, 66.04, nets={"1": "+1V1", "2": "GND"},
+                 value="100nF", props={"LCSC": "C1525"})
+    sh.place("C", "C415", 200.66, 66.04, nets={"1": "+3V3", "2": "GND"}, value="4.7uF",
+             footprint="C_0603_1608Metric", props={"LCSC": "C19666"})
+    sh.place("C", "C416", 213.36, 66.04, nets={"1": "+1V1", "2": "GND"}, value="4.7uF",
+             footprint="C_0603_1608Metric", props={"LCSC": "C19666"})
+    sh.place("R", "R405", 231.14, 66.04, nets={"1": "+3V3", "2": "VREG_AVDD"}, value="33R",
+             props={"LCSC": "C25105"})
+    sh.place("C", "C417", 243.84, 66.04, nets={"1": "VREG_AVDD", "2": "GND"}, value="4.7uF",
+             footprint="C_0603_1608Metric", props={"LCSC": "C19666"})
+    sh.place("L_VREG", "L401", 261.62, 66.04, nets={"1": "VREG_LX", "2": "+1V1"})
+    sh.flag("+1V1", 279.4, 55.88)
+    sh.flag("VREG_AVDD", 292.1, 55.88)
+    sh.text("C412-C414 DVDD, C415 VREG_VIN, C416 VREG output (1.1 V), R405/C417 VREG_AVDD RC filter.\n"
+            "Copy the regulator layout of RP2350 datasheet Fig. 23 (Pico 2): L401 orientation\n"
+            "matters (polarity-marked AOTA inductor, '+' end to VREG_LX), tight LX/PGND loop,\n"
+            "C417 with its own GND via to the RP2350 GND pad.",
+            157.48, 83.82)
+
+    # --- USB-C (programming + USB CDC logging) --------------------------
+    sh.text("USB-C", 20.32, 30.48, 2)
+    sh.place("USB_C_16P", "J401", 33.02, 60.96,
+             nets={"A4": "USB_VBUS", "A5": "CC1", "B5": "CC2", "A6": "USB_CONN_DP", "B6": "USB_CONN_DP",
+                   "A7": "USB_CONN_DM", "B7": "USB_CONN_DM", "A8": "NC", "B8": "NC", "A1": "GND", "SH": "GND"})
+    sh.place("R", "R403", 25.4, 101.6, nets={"1": "CC1", "2": "GND"}, value="5.1k", props={"LCSC": "C25905"})
+    sh.place("R", "R404", 38.1, 101.6, nets={"1": "CC2", "2": "GND"}, value="5.1k", props={"LCSC": "C25905"})
+    sh.place("R", "R401", 50.8, 101.6, nets={"1": "USB_CONN_DP", "2": "USB_DP"}, value="27R",
+             props={"LCSC": "C25100"})
+    sh.place("R", "R402", 63.5, 101.6, nets={"1": "USB_CONN_DM", "2": "USB_DM"}, value="27R",
+             props={"LCSC": "C25100"})
+    sh.place("B5819W", "D401", 76.2, 101.6, rot=90, nets={"2": "USB_VBUS", "1": "VBUS"})
+    sh.text("R403/R404: 5.1k CC pull-downs (USB-C sink, 5 V only).\n"
+            "R401/R402: 27R series, place next to the RP2350.\n"
+            "D401: USB VBUS -> VBUS, ORed with the Mini560 (D302).",
+            20.32, 116.84)
+
+    # --- 3.3 V LDO ----------------------------------------------------
+    sh.place("ME6217C33", "U403", 106.68, 101.6, nets={"1": "~", "3": "~", "2": "GND", "5": "+3V3", "4": "NC"})
+    sh.tie([sh.last_pos["1"], sh.last_pos["3"]], "VBUS", sh.dirs["1"])
+    sh.place("C", "C421", 88.9, 101.6, nets={"1": "VBUS", "2": "GND"}, value="10uF/25V",
+             footprint="C_0805_2012Metric", props={"LCSC": "C15850"})
+    sh.place("C", "C422", 124.46, 101.6, nets={"1": "+3V3", "2": "GND"}, value="10uF/25V",
+             footprint="C_0805_2012Metric", props={"LCSC": "C15850"})
+    sh.text("U403: 5 V (VBUS) -> 3.3 V, 800 mA. Load ~100-150 mA\n(MCU, CAN, LM75B x2, DRV8323S VREF, encoders): ~0.2 W.",
+            83.82, 119.38)
+
+    # --- crystal --------------------------------------------------------
+    sh.text("12 MHz crystal", 20.32, 128.27, 2)
+    sh.place("Crystal_GND24", "Y401", 50.8, 139.7, nets={"1": "XIN", "3": "XTAL_OUT", "2": "GND"})
+    sh.place("C", "C418", 76.2, 139.7, nets={"1": "XIN", "2": "GND"}, value="15pF C0G", props={"LCSC": "C1548"})
+    sh.place("C", "C419", 88.9, 139.7, nets={"1": "XTAL_OUT", "2": "GND"}, value="15pF C0G",
+             props={"LCSC": "C1548"})
+    sh.place("R", "R406", 101.6, 139.7, nets={"1": "XTAL_OUT", "2": "XOUT"}, value="1k",
+             props={"LCSC": "C11702"})
+
+    # --- QSPI flash -----------------------------------------------------
+    sh.text("QSPI flash (16 MB)", 20.32, 160.02, 2)
+    sh.place("W25Q128JVS", "U402", 50.8, 180.34,
+             nets={"1": "QSPI_SS", "6": "QSPI_SCLK", "5": "QSPI_SD0", "2": "QSPI_SD1", "3": "QSPI_SD2",
+                   "7": "QSPI_SD3", "8": "+3V3", "4": "GND"})
+    sh.place("C", "C420", 76.2, 180.34, nets={"1": "+3V3", "2": "GND"}, value="100nF", props={"LCSC": "C1525"})
+
+    # --- BOOTSEL / RESET ------------------------------------------------
+    sh.text("BOOT (BOOTSEL) and RESET (RUN)", 20.32, 203.2, 2)
+    sh.place("R", "R407", 25.4, 218.44, nets={"1": "QSPI_SS", "2": "BOOT_R"}, value="1k",
+             props={"LCSC": "C11702"})
+    sh.place("SW_Push", "SW402", 45.72, 218.44, nets={"1": "BOOT_R", "2": "GND"}, value="BOOT")
+    sh.place("R", "R409", 66.04, 218.44, nets={"1": "+3V3", "2": "RUN"}, value="10k", props={"LCSC": "C25744"})
+    sh.place("SW_Push", "SW401", 86.36, 218.44, nets={"1": "RUN", "2": "RUN_R"}, value="RESET")
+    sh.place("R", "R408", 106.68, 218.44, nets={"1": "RUN_R", "2": "GND"}, value="1k", props={"LCSC": "C11702"})
+    sh.text("USB boot: hold BOOT, press RESET (or plug USB), release BOOT.\n"
+            "R409 keeps RUN high on a noisy board (the minimal design leaves it to the internal pull-up).",
+            20.32, 231.14)
+
+    # --- SWD (footprint only) -------------------------------------------
+    sh.place("Conn_SWD", "J402", 40.64, 256.54, nets={"1": "SWCLK", "2": "GND", "3": "SWDIO"},
+             value="SWD (no header)", dnp=True)
+    sh.text("J402: 2.54 mm SWD pads, header not fitted (DNP, not in the BOM).\n"
+            "Solder a 1x3 header to use a Pico Debug Probe.",
+            55.88, 252.73)
+    return sh
+
+
+def root_sheet(power, motor, mcu=None):
     sh = Sheet(PROJECT + ".kicad_sch", "BLDC dual driver - MCU, CAN, encoders", "A3",
                [("/" + ROOT_UUID, "")])
-    # MCU
+    pg = PAGES[VARIANT]
+    extra = []
+    if VARIANT == "core":
+        core_mcu(sh)
+    else:
+        # MCU sheet symbol: one port per used GPIO net, wired to local labels
+        x0, y0, w = 114.3, 99.06, 45.72
+        mpins = [(net, shape, "R", 5.08 + i * 2.54) for i, (net, shape) in enumerate(mcu_ports())]
+        hgt = 5.08 + len(mpins) * 2.54 + 2.54
+        extra.append(sheet_symbol("MCU", mcu.fname, x0, y0, w, hgt, mpins, pg["mcu"], "/" + ROOT_UUID,
+                                  ROOT_UUID, SHEET_MCU))
+        for n, shape, side, oy in mpins:
+            p = (x0 + w, y0 + oy)
+            sh.wire(p, (p[0] + 2.54, p[1]))
+            sh.label(n, (p[0] + 2.54, p[1]), (1, 0))
+    sh.text("GP0-GP15 and GP40 (ADC0) are spare.\nPWM: M1 = GP22/23/24 (slices 3A/3B/4A), M2 = GP25/26/27 (4B/5A/5B)\n"
+            "SPI bus 1 (RP2350 SPI0 hw): GP34 SCK, GP35 MOSI, GP36 MISO - drivers + encoder 1\n"
+            "SPI bus 2 (PIO): GP31 SCK, GP37 MOSI, GP32 MISO, GP30 CS - encoder 2\n"
+            "I2C1 hw: GP38 SDA, GP39 SCL.  CAN via PIO (can2040): GP28 TX, GP29 RX",
+            101.6, 205.74)
+    root_peripherals(sh)
+    if VARIANT == "core":
+        sh.place("Conn_SWD", "J5", 203.2, 182.88, nets={"1": "SWCLK", "2": "GND", "3": "SWDIO"},
+                 value="SWD (optional)", dnp=False)
+
+    # sheet symbols
+    x0, w = 233.68, 40.64
+    m_pins = []
+    for i, (n, shape) in enumerate(MOTOR_PORTS):
+        m_pins.append((n, shape, "L", 5.08 + i * 5.08))
+    h = 5.08 * (len(MOTOR_PORTS) + 1)
+    m_nets = {
+        1: dict(INHA="M1_PWM_A", INHB="M1_PWM_B", INHC="M1_PWM_C", ENABLE="DRV_ENABLE", CAL="DRV_CAL",
+                nSCS="M1_DRV_CS", SCLK="SPI1_SCK", SDI="SPI1_MOSI", SDO="SPI1_MISO", nFAULT="M1_nFAULT",
+                SOA="M1_SOA", SOB="M1_SOB", SOC="M1_SOC", SDA="I2C_SDA", SCL="I2C_SCL", TEMP_A0="GND"),
+        2: dict(INHA="M2_PWM_A", INHB="M2_PWM_B", INHC="M2_PWM_C", ENABLE="DRV_ENABLE", CAL="DRV_CAL",
+                nSCS="M2_DRV_CS", SCLK="SPI1_SCK", SDI="SPI1_MOSI", SDO="SPI1_MISO", nFAULT="M2_nFAULT",
+                SOA="M2_SOA", SOB="M2_SOB", SOC="M2_SOC", SDA="I2C_SDA", SCL="I2C_SCL", TEMP_A0="+3V3"),
+    }
+    for k, (title, su, y0, page) in enumerate((("Motor 1", SHEET_M1, 27.94, pg["m1"]),
+                                               ("Motor 2", SHEET_M2, 129.54, pg["m2"]))):
+        extra.append(sheet_symbol(title, motor.fname, x0, y0, w, h, m_pins, page, "/" + ROOT_UUID, ROOT_UUID, su))
+        for n, shape, side, oy in m_pins:
+            p = (x0, y0 + oy)
+            sh.wire(p, (x0 - 2.54, p[1]))
+            sh.label(m_nets[k + 1][n], (x0 - 2.54, p[1]), (-1, 0))
+    yp = 231.14
+    extra.append(sheet_symbol("Power", power.fname, x0, yp, w, 10.16, [("VBAT_SENSE", "output", "L", 5.08)],
+                              pg["power"], "/" + ROOT_UUID, ROOT_UUID, SHEET_POWER))
+    sh.wire((x0, yp + 5.08), (x0 - 2.54, yp + 5.08))
+    sh.label("VBAT_SENSE", (x0 - 2.54, yp + 5.08), (-1, 0))
+    return sh, extra
+
+
+def core_mcu(sh):
+    """Core2350B module (core variant)."""
     pins = core_pins()
     nets = {}
     for n, nm in pins.items():
@@ -1031,11 +1312,10 @@ def root_sheet(power, motor):
         else:
             nets[str(n)] = "NC"
     sh.place("Core2350B", "U1", 139.7, 139.7, nets=nets)
-    sh.text("GP0-GP15 and GP40 (ADC0) are spare.\nPWM: M1 = GP22/23/24 (slices 3A/3B/4A), M2 = GP25/26/27 (4B/5A/5B)\n"
-            "SPI bus 1 (RP2350 SPI0 hw): GP34 SCK, GP35 MOSI, GP36 MISO - drivers + encoder 1\n"
-            "SPI bus 2 (PIO): GP31 SCK, GP37 MOSI, GP32 MISO, GP30 CS - encoder 2\n"
-            "I2C1 hw: GP38 SDA, GP39 SCL.  CAN via PIO (can2040): GP28 TX, GP29 RX",
-            101.6, 205.74)
+
+
+def root_peripherals(sh):
+    """Pulls, rail decoupling, encoder ports and CAN (both variants)."""
 
     # pull-ups / pull-downs / rail decoupling (top row)
     pulls = [
@@ -1081,38 +1361,6 @@ def root_sheet(power, motor):
     sh.text("CAN: Rs = GND (high-speed mode). J1/J2 are paralleled for daisy chaining.\n"
             "Close JP1 only on the bus end nodes (120R termination).", 25.4, 259.08)
 
-    # SWD
-    sh.place("Conn_SWD", "J5", 203.2, 182.88, nets={"1": "SWCLK", "2": "GND", "3": "SWDIO"},
-             value="SWD (optional)", dnp=False)
-
-    # sheet symbols
-    x0, w = 233.68, 40.64
-    m_pins = []
-    for i, (n, shape) in enumerate(MOTOR_PORTS):
-        m_pins.append((n, shape, "L", 5.08 + i * 5.08))
-    h = 5.08 * (len(MOTOR_PORTS) + 1)
-    extra = []
-    m_nets = {
-        1: dict(INHA="M1_PWM_A", INHB="M1_PWM_B", INHC="M1_PWM_C", ENABLE="DRV_ENABLE", CAL="DRV_CAL",
-                nSCS="M1_DRV_CS", SCLK="SPI1_SCK", SDI="SPI1_MOSI", SDO="SPI1_MISO", nFAULT="M1_nFAULT",
-                SOA="M1_SOA", SOB="M1_SOB", SOC="M1_SOC", SDA="I2C_SDA", SCL="I2C_SCL", TEMP_A0="GND"),
-        2: dict(INHA="M2_PWM_A", INHB="M2_PWM_B", INHC="M2_PWM_C", ENABLE="DRV_ENABLE", CAL="DRV_CAL",
-                nSCS="M2_DRV_CS", SCLK="SPI1_SCK", SDI="SPI1_MOSI", SDO="SPI1_MISO", nFAULT="M2_nFAULT",
-                SOA="M2_SOA", SOB="M2_SOB", SOC="M2_SOC", SDA="I2C_SDA", SCL="I2C_SCL", TEMP_A0="+3V3"),
-    }
-    for k, (title, su, y0, page) in enumerate((("Motor 1", SHEET_M1, 27.94, "3"), ("Motor 2", SHEET_M2, 129.54, "4"))):
-        extra.append(sheet_symbol(title, motor.fname, x0, y0, w, h, m_pins, page, "/" + ROOT_UUID, ROOT_UUID, su))
-        for n, shape, side, oy in m_pins:
-            p = (x0, y0 + oy)
-            sh.wire(p, (x0 - 2.54, p[1]))
-            sh.label(m_nets[k + 1][n], (x0 - 2.54, p[1]), (-1, 0))
-    yp = 231.14
-    extra.append(sheet_symbol("Power", power.fname, x0, yp, w, 10.16, [("VBAT_SENSE", "output", "L", 5.08)], "2",
-                              "/" + ROOT_UUID, ROOT_UUID, SHEET_POWER))
-    sh.wire((x0, yp + 5.08), (x0 - 2.54, yp + 5.08))
-    sh.label("VBAT_SENSE", (x0 - 2.54, yp + 5.08), (-1, 0))
-    return sh, extra
-
 
 # --------------------------------------------------------------------------
 # Project file, lib tables, BOM
@@ -1127,6 +1375,8 @@ def netclass(name, track, clearance, via_d=0.6, via_drill=0.3, priority=0):
 
 
 def write_project():
+    sheets = [[ROOT_UUID, "Root"]] + ([[SHEET_MCU, "MCU"]] if VARIANT == "bare" else []) + \
+        [[SHEET_POWER, "Power"], [SHEET_M1, "Motor 1"], [SHEET_M2, "Motor 2"]]
     pro = {
         "meta": {"filename": PROJECT + ".kicad_pro", "version": 3},
         "net_settings": {
@@ -1149,23 +1399,48 @@ def write_project():
                 {"netclass": "Kelvin", "pattern": "/Motor*/SN?"},
             ],
         },
-        "sheets": [[ROOT_UUID, "Root"], [SHEET_POWER, "Power"], [SHEET_M1, "Motor 1"], [SHEET_M2, "Motor 2"]],
+        "sheets": sheets,
         "text_variables": {},
     }
-    with open(os.path.join(ROOT_DIR, PROJECT + ".kicad_pro"), "w") as f:
+    with open(os.path.join(OUT_DIR, PROJECT + ".kicad_pro"), "w") as f:
         json.dump(pro, f, indent=2)
         f.write("\n")
-    with open(os.path.join(ROOT_DIR, "sym-lib-table"), "w") as f:
+    with open(os.path.join(OUT_DIR, "sym-lib-table"), "w") as f:
         f.write('(sym_lib_table\n\t(version 7)\n\t(lib (name "%s") (type "KiCad") '
-                '(uri "${KIPRJMOD}/lib/%s.kicad_sym") (options "") (descr "Project symbols"))\n)\n' % (LIB, LIB))
-    with open(os.path.join(ROOT_DIR, "fp-lib-table"), "w") as f:
+                '(uri "${KIPRJMOD}/%s/%s.kicad_sym") (options "") (descr "Project symbols"))\n)\n'
+                % (LIB, LIB_REL, LIB))
+    with open(os.path.join(OUT_DIR, "fp-lib-table"), "w") as f:
         f.write('(fp_lib_table\n\t(version 7)\n\t(lib (name "%s") (type "KiCad") '
-                '(uri "${KIPRJMOD}/lib/%s.pretty") (options "") (descr "Project footprints"))\n)\n' % (LIB, LIB))
+                '(uri "${KIPRJMOD}/%s/%s.pretty") (options "") (descr "Project footprints"))\n)\n'
+                % (LIB, LIB_REL, LIB))
+
+
+def generate(variant):
+    set_variant(variant)
+    motor = motor_sheet()
+    power = power_sheet()
+    mcu = mcu_sheet() if variant == "bare" else None
+    root, extra = root_sheet(power, motor, mcu)
+    root_extra = extra + [["sheet_instances", ["path", Q("/"), ["page", Q("1")]]]]
+    sheets = [root, power, motor] + ([mcu] if mcu else [])
+    for sh in sheets[1:]:
+        sh.write()
+    root.write(root_extra)
+    write_project()
+    ok = True
+    for sh in sheets:
+        bad = sh.check_labels()
+        if bad:
+            ok = False
+            print("WARNING %s/%s: labels used only once: %s" % (variant, sh.fname, bad))
+    print("%s: wrote %s" % (variant, os.path.relpath(os.path.join(OUT_DIR, PROJECT + ".kicad_pro"), ROOT_DIR)))
+    return ok
 
 
 def main():
     global LIBSYMS
     ap = argparse.ArgumentParser()
+    ap.add_argument("--variant", choices=("core", "bare", "all"), default="all")
     ap.add_argument("--stock-symbols", default=os.environ.get("KICAD10_SYMBOL_DIR", DEFAULT_SYM))
     ap.add_argument("--stock-footprints", default=os.environ.get("KICAD10_FOOTPRINT_DIR", DEFAULT_FPS))
     args = ap.parse_args()
@@ -1175,21 +1450,9 @@ def main():
     write_library(LIBSYMS, os.path.join(ROOT_DIR, "lib", LIB + ".kicad_sym"))
     write_footprints(args.stock_footprints, os.path.join(ROOT_DIR, "lib", LIB + ".pretty"))
 
-    motor = motor_sheet()
-    power = power_sheet()
-    root, extra = root_sheet(power, motor)
-    root_extra = extra + [["sheet_instances", ["path", Q("/"), ["page", Q("1")]]]]
-    motor.write()
-    power.write()
-    root.write(root_extra)
-    write_project()
-
     ok = True
-    for sh in (root, power, motor):
-        bad = sh.check_labels()
-        if bad:
-            ok = False
-            print("WARNING %s: labels used only once: %s" % (sh.fname, bad))
+    for v in (("core", "bare") if args.variant == "all" else (args.variant,)):
+        ok = generate(v) and ok
     print("generated %d lib symbols, %d footprints" % (len(LIBSYMS), len(STOCK_FOOTPRINTS) + 2))
     return 0 if ok else 1
 
