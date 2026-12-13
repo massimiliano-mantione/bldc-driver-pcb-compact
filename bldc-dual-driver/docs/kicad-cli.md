@@ -27,6 +27,8 @@ Details:
   read or write elsewhere, add the folders to `KICAD_CLI_BINDS`.
 - The stock symbol and footprint libraries are not mounted. The projects use only
   `lib/`, and the generator reads the stock libraries on the host side.
+- The KiCad 3D model library (flatpak `Packages3D` extension, or `KICAD_3D_DIR`)
+  is mounted at `/kicad3d` as `KICAD10_3DMODEL_DIR`, so `pcb render` shows models.
 - The `Fontconfig error: Cannot load default config file` lines are harmless.
 
 ## Quick checks
@@ -35,4 +37,6 @@ Details:
 tools/kicad-cli-bwrap.sh version                       # prints 10.0.x
 tools/kicad-cli-bwrap.sh sch erc --exit-code-violations -o build/erc.rpt bldc_dual_driver.kicad_sch
 pdftoppm -r 110 -png build/bldc_dual_driver_schematic.pdf build/page   # look at the plotted sheets
+tools/kicad-cli-bwrap.sh pcb render --side top --rotate -35,0,25 --perspective \
+    --quality high -w 1600 -h 900 -o build/board.png discrete/bldc_dual_driver_discrete.kicad_pcb
 ```

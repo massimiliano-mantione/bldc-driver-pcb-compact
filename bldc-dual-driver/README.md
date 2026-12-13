@@ -13,6 +13,7 @@ power.kicad_sch              battery input, PSU switch + diode + Mini560, VBAT s
 motor_driver.kicad_sch       one motor channel, instantiated twice (Motor 1 / Motor 2)
 lib/bldc_dual_driver.kicad_sym   project symbol library (every part used)
 lib/bldc_dual_driver.pretty/     project footprint library (every footprint used)
+lib/bldc_dual_driver.3dshapes/   3D models KiCad's library lacks (from tools/gen_3d.py)
 production/                  BOMs exported from the schematic
 docs/design-notes.md         design decisions, corrections, items to verify
 docs/pin-assignment.csv      final RP2350B GPIO map
@@ -48,6 +49,26 @@ See `docs/kicad-cli.md` for how to run kicad-cli.
 violation), checks the netlist against the datasheet pinouts
 (`tools/check_netlist.py`), plots a PDF into `build/`, and writes
 `production/bom_full.csv` and `bom_jlcpcb.csv`. DNP parts are left out of the BOMs.
+Finally it checks that every footprint of the discrete board has a 3D model
+(`tools/check_models.py`).
+
+## 3D models
+
+Every part of the `discrete/` board has a 3D model; the Core2350B and Mini560
+modules of the other variants have none. Most models are KiCad's own
+(`${KICAD10_3DMODEL_DIR}`), so install the KiCad 3D library (with the flatpak:
+the `org.kicad.KiCad.Library.Packages3D` extension). Where KiCad has none:
+
+| Footprint | Model |
+|---|---|
+| DFN-8 3x3 (EP 1.6x2.56) | KiCad DFN-8 3x3 with EP 1.55x2.4 (same body) |
+| DRV8323 RHA0040B VQFN-40 | KiCad QFN-40 6x6 P0.5 (same body) |
+| RP2350B QFN-80, XT60PW-M, HRO TYPE-C-31-M-12, TS-1187A, phase wire pad | simplified models from `tools/gen_3d.py` in `lib/bldc_dual_driver.3dshapes/` |
+
+The generated models show body outline, height, pins and connector openings,
+not mechanical detail. The footprints reference them as
+`../bldc_dual_driver.3dshapes/...`, a path KiCad resolves against the footprint
+library folder, so they load in every variant project.
 
 Before ordering, see the *Verify before ordering* list in `docs/design-notes.md`.
 In particular, the Mini560 footprint is a placeholder that needs real measurements.

@@ -261,3 +261,9 @@ Mini560 module replaced by an on-board buck. The MCU sheet is the same as in
 - Put the thermal pads (DRV8323S EP, FET drain pads) on via arrays into inner/bottom
   copper.
 - Put the LM75Bs (U102, U202) next to each channel's MOSFETs.
+- 3D models (README, *3D models*): the RP2350B, XT60PW-M, USB-C, TS-1187A and
+  phase-wire models are simplified ones from `tools/gen_3d.py`. They have the
+  datasheet outline and height, so they are fine for placement and clearance
+  checks. Before an enclosure fit, check the XT60PW-M against the AMASS drawing.
+  The XT60 mating face sits at footprint y = -16.35 mm and must overhang or
+  meet the board edge.

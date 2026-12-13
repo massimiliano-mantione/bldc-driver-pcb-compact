@@ -40,3 +40,6 @@ check() {  # variant dir project
 check core . bldc_dual_driver
 check bare rp2350b-bare bldc_dual_driver_bare
 check discrete discrete bldc_dual_driver_discrete
+# every part of the discrete board has a 3D model (the other variants carry
+# the Core2350B / Mini560 modules, which have none)
+python3 tools/check_models.py discrete/build/bldc_dual_driver_discrete.net

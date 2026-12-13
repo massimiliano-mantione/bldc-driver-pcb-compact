@@ -31,11 +31,13 @@ import argparse
 import copy
 import json
 import os
+import re
 import sys
 import uuid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sexp import QStr, dumps, find, find_all, parse  # noqa: E402
+import gen_3d  # noqa: E402
 
 PROJECT = "bldc_dual_driver"
 LIB = "bldc_dual_driver"
@@ -615,12 +617,37 @@ def fp_mini560():
     return s
 
 
+# 3D models the stock footprints point at but KiCad's 3D library does not ship.
+# The nearest stock model where one fits; otherwise our own model from
+# tools/gen_3d.py in lib/bldc_dual_driver.3dshapes.  KiCad resolves a relative
+# model path against the footprint library folder, so "../<lib>.3dshapes/..."
+# works from every variant project.
+MODEL_SUBSTITUTES = {
+    # 1.6x2.56 vs 1.55x2.4 mm exposed pad: same package body
+    "DFN-8-1EP_3x3mm_P0.65mm_EP1.6x2.56mm_ThermalVias":
+        "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/DFN-8-1EP_3x3mm_P0.65mm_EP1.55x2.4mm.step",
+    # DRV8323 RHA0040B: 6x6 mm, 40 pins at 0.5 mm, 0.9 mm high
+    "Texas_RHA0040B_VQFN-40-1EP_6x6mm_P0.5mm_EP4.15x4.15mm_ThermalVias":
+        "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-40-1EP_6x6mm_P0.5mm_EP4.6x4.6mm.step",
+}
+
+
+def model_path(name):
+    if name in gen_3d.MODELS:
+        return "../%s.3dshapes/%s" % (LIB, gen_3d.MODELS[name][1])
+    return MODEL_SUBSTITUTES.get(name)
+
+
 def write_footprints(fp_dir, outdir):
     os.makedirs(outdir, exist_ok=True)
+    gen_3d.write_models(os.path.join(os.path.dirname(outdir), LIB + ".3dshapes"))
     for name, lib in STOCK_FOOTPRINTS.items():
         src = os.path.join(fp_dir, lib + ".pretty", name + ".kicad_mod")
         with open(src) as f:
             data = f.read()
+        if model_path(name):
+            data, n = re.subn(r'\(model "[^"]*"', lambda m: '(model "%s"' % model_path(name), data, count=1)
+            assert n == 1, name
         with open(os.path.join(outdir, name + ".kicad_mod"), "w") as f:
             f.write(data)
     with open(os.path.join(outdir, "Waveshare_Core2350B.kicad_mod"), "w") as f:

@@ -13,6 +13,8 @@
 #   KICAD_CLI_HOME    writable HOME for KiCad's config (default <project>/build/kicad-home)
 #   KICAD_CLI_BINDS   extra host directories to expose, space separated (the project
 #                     folder and the current directory are always exposed)
+#   KICAD_3D_DIR      KiCad's 3D model library (default: the flatpak Packages3D
+#                     extension); mounted as ${KICAD10_3DMODEL_DIR} for `pcb render`
 set -euo pipefail
 PROJ=$(cd "$(dirname "$0")/.." && pwd)
 FP=${FLATPAK_DIR:-$HOME/.local/share/flatpak}
@@ -21,11 +23,14 @@ RUNTIME_REF=$(sed -n 's/^runtime=//p' "$APP/metadata")        # e.g. org.gnome.S
 RT=$FP/runtime/${RUNTIME_REF%%/*}/x86_64/${RUNTIME_REF##*/}/active/files
 KHOME=${KICAD_CLI_HOME:-$PROJ/build/kicad-home}
 mkdir -p "$KHOME"
+M3D=${KICAD_3D_DIR:-$FP/runtime/org.kicad.KiCad.Library.Packages3D/x86_64/stable/active/files/3dmodels}
 
 binds=()
 for d in "$PROJ" "$PWD" ${KICAD_CLI_BINDS:-}; do
   binds+=(--bind "$d" "$d")
 done
+m3d=()
+[[ -d $M3D ]] && m3d=(--ro-bind "$M3D" /kicad3d --setenv KICAD10_3DMODEL_DIR /kicad3d)
 
 exec bwrap \
   --ro-bind "$RT" /usr --ro-bind "$APP/files" /app \
@@ -33,6 +38,7 @@ exec bwrap \
   --ro-bind /etc/passwd /etc/passwd \
   --proc /proc --dev /dev --tmpfs /tmp \
   "${binds[@]}" --bind "$KHOME" "$KHOME" \
+  "${m3d[@]}" \
   --setenv HOME "$KHOME" --setenv PATH /app/bin:/usr/bin --setenv LD_LIBRARY_PATH /app/lib \
   --chdir "$PWD" \
   /app/bin/kicad-cli "$@"
