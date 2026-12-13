@@ -110,7 +110,8 @@ def expectations(variant="core"):
         psu_in, psu_gnd = ("PS301", 1), [("PS301", 2), ("PS301", 4)]
         same("5V rail", ("PS301", 3), ("D302", 2), net="+5V")
     # PSU chain
-    same("battery +", ("J301", 2), ("SW301", 2), ("C301", 1), ("U101", DRV["VM"]), ("U201", DRV["VM"]),
+    same("battery + -> blade fuse", ("J301", 2), ("F302", 1), net="/Power/VBAT_IN")
+    same("battery +", ("F302", 2), ("SW301", 2), ("C301", 1), ("U101", DRV["VM"]), ("U201", DRV["VM"]),
          ("U101", DRV["VDRAIN"]), net="VBAT")
     same("5V out: polyfuse from +5V (before D302)", ("F301", 1), ("D302", 2), net="+5V")
     same("5V out: polyfuse -> Schottky anode", ("F301", 2), ("D303", 2))

@@ -106,19 +106,30 @@ Reference designators: root 1-99, motor 1 = 1xx, motor 2 = 2xx, power sheet = 3x
         sags below about 4.6 V. **On the main board, feed each C3-Zero 5V pin through
         its own Schottky**, or do not plug a C3-Zero into USB while the main board
         is powered.
-14. **Battery short protection: inline fuse in the battery lead (off-board).**
-    The board has no protection on VBAT itself. A shorted MOSFET, a failed bulk
-    capacitor or a short across the battery traces lets the LiPo dump hundreds of
-    amps. Protection is layered:
-    - **Inline fuse (required).** Use a 30 A mini blade fuse (ATM / APM) in an
-      inline holder.
-      - Put it on the battery + lead, as close to the battery as possible, before
-        the XT60, so it also protects the cable.
-      - Use 12 AWG (3.3 mm^2) wire or heavier, rated above the fuse.
+14. **Battery short protection: on-board 30 A Mini blade fuse F302.**
+    A shorted MOSFET, a failed bulk capacitor or a short across the battery
+    traces lets the LiPo dump hundreds of amps. Protection is layered:
+    - **F302, on-board fuse.** A 30 A Mini (ATM / APM) blade fuse sits right after
+      the XT60 battery +: J301 pin 2 -> VBAT_IN -> F302 -> VBAT. Everything on the
+      board, including the bulk capacitors, is downstream.
+      - Holder: Keystone 3568 (LCSC C5249699), through-hole, rated 30 A,
+        footprint `Fuseholder_Blade_Mini_Keystone_3568`.
+        - The fuse plugs in vertically: the blades go down into the holder and the
+          fuse body stands up. Plan for about 20 mm of height above the board (to
+          check: Keystone drawing), and leave room to pull the fuse out.
+        - Each blade has two pins: 4 holes, 1.78 mm drill, 9.92 x 3.4 mm grid.
+        - The fuse itself is not in the BOM. Buy 30 A Mini blade fuses (green)
+          separately.
+        - Colour variants: 3568-10/-15/-20 (C3205378 / C3205432 / C3206956).
+        - LCSC stock of the plain 3568 is low. Check stock before ordering.
+      - VBAT_IN is in the Power net class. Pour both sides of the holder, because
+        all 2 x 18 A peak current passes through four pins.
       - 30 A is above the normal load (2 x 18 A are short peaks, and a fuse is a
-        thermal device). A dead short clears it in milliseconds.
-      - If it blows during hard acceleration, use 40 A. Never go above the wire's
-        rating.
+        thermal device). A dead short clears it in milliseconds. Do not fit a
+        fuse above 30 A: that is the holder's rating. If 30 A blows during hard
+        acceleration, limit the current in firmware.
+    - **The battery lead is not protected by F302.** Keep it short, 12 AWG or
+      heavier. With a long lead, also put an inline fuse at the battery.
     - **Motor-side faults.** Phase-to-ground, phase-to-battery and phase-to-phase
       shorts are covered by the DRV8323S VDS overcurrent protection.
       - Configure it over SPI: OCP_MODE latched or retry, and VDS_LVL sized for
@@ -126,8 +137,8 @@ Reference designators: root 1-99, motor 1 = 1xx, motor 2 = 2xx, power sheet = 3x
       - The CSA sense overcurrent (SEN_LVL) adds a second trip on the shunts.
     - **Reverse polarity** relies on the keyed XT60. Check any hand-made battery
       lead before plugging it in.
-    - An on-board fuse or an electronic cut-off (hot-swap controller + MOSFETs)
-      was considered and not adopted, for now.
+    - An electronic cut-off (hot-swap controller + MOSFETs) was considered and
+      not adopted, for now.
 
 ## Verify before ordering (not checked against a drawing)
 

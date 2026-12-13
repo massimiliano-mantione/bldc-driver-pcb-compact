@@ -379,6 +379,7 @@ STOCK = {
                      "JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizontal", "", "SM06B-GHS-TB"),
     "Conn_5V_OUT": ("Connector_Generic", "Conn_01x02", "Molex_KK-254_AE-6410-02A_1x02_P2.54mm_Vertical",
                     "C225477", "A2541WV-2P"),
+    "Fuse_Blade_Mini": ("Device", "Fuse", "Fuseholder_Blade_Mini_Keystone_3568", "C5249699", "3568"),
     "Polyfuse": ("Device", "Polyfuse", "Fuse_1206_3216Metric", "C523825", "SMD1206P110TF/16"),
     "Conn_SWD": ("Connector_Generic", "Conn_01x03", "PinHeader_1x03_P2.54mm_Vertical", "", ""),
     "MountingHole": ("Mechanical", "MountingHole", "MountingHole_3.2mm_M3", "", ""),
@@ -427,6 +428,7 @@ STOCK_FOOTPRINTS = {
     "PinHeader_1x03_P2.54mm_Vertical": "Connector_PinHeader_2.54mm",
     "Molex_KK-254_AE-6410-02A_1x02_P2.54mm_Vertical": "Connector_Molex",
     "Fuse_1206_3216Metric": "Fuse",
+    "Fuseholder_Blade_Mini_Keystone_3568": "Fuse",
     "MountingHole_3.2mm_M3": "MountingHole",
     "QFN-80-1EP_10x10mm_P0.4mm_EP3.4x3.4mm_ThermalVias": "Package_DFN_QFN",
     "SOIC-8_5.3x5.3mm_P1.27mm": "Package_SO",
@@ -465,6 +467,10 @@ def build_library(sym_dir):
         if name == "Conn_XT60":
             set_prop(s, "Value", "XT60PW-M")
             set_prop(s, "Description", "AMASS XT60 PCB plug, right angle. Pin 1 = '-' (GND), pin 2 = '+'")
+        if name == "Fuse_Blade_Mini":
+            set_prop(s, "Value", "30A ATM")
+            set_prop(s, "Description", "PCB fuse holder for Mini (ATM/APM) blade fuses, 30 A, vertical entry "
+                                       "(Keystone 3568). Fit a 30 A Mini blade fuse (not in the BOM)")
         if name == "Polyfuse":
             set_prop(s, "Value", "1.1A PTC")
             set_prop(s, "Description", "PTC resettable fuse, 1.1 A hold / 2.2 A trip, 16 V, 1206 "
@@ -1138,14 +1144,15 @@ def power_sheet():
     sh = Sheet("power.kicad_sch", "Power input, 5V PSU and battery sense", "A4",
                [("/%s/%s" % (ROOT_UUID, SHEET_POWER), "3")])
     # battery input + bulk
-    sh.place("Conn_XT60", "J301", 33.02, 63.5, nets={"1": "GND", "2": "VBAT"}, value="XT60PW-M (BATT)")
-    sh.place("CP", "C301", 58.42, 63.5, nets={"1": "VBAT", "2": "GND"}, value="100uF/35V low-ESR")
-    sh.place("CP", "C302", 81.28, 63.5, nets={"1": "VBAT", "2": "GND"}, value="100uF/35V low-ESR")
-    sh.flag("VBAT", 114.3, 50.8)
-    sh.flag("GND", 134.62, 50.8)
+    sh.place("Conn_XT60", "J301", 33.02, 63.5, nets={"1": "GND", "2": "VBAT_IN"}, value="XT60PW-M (BATT)")
+    sh.place("Fuse_Blade_Mini", "F302", 71.12, 63.5, rot=90, nets={"1": "VBAT_IN", "2": "VBAT"})
+    sh.place("CP", "C301", 91.44, 63.5, nets={"1": "VBAT", "2": "GND"}, value="100uF/35V low-ESR")
+    sh.place("CP", "C302", 114.3, 63.5, nets={"1": "VBAT", "2": "GND"}, value="100uF/35V low-ESR")
+    sh.flag("VBAT", 134.62, 50.8)
+    sh.flag("GND", 152.4, 50.8)
     sh.text("4S LiPo input (12.8-16.8 V), up to 2 x 18 A peak.\n"
             "VBAT goes straight to both motor channels.\n"
-            "No on-board battery fuse: put a 30 A blade fuse in the battery lead (docs/design-notes.md).",
+            "F302: 30 A Mini (ATM/APM) blade fuse right after the battery + (Keystone 3568 holder).",
             25.4, 33.02)
 
     # PSU branch: switch -> Schottky -> cap -> Mini560
@@ -1503,6 +1510,7 @@ def write_project():
             "netclass_assignments": {},
             "netclass_patterns": [
                 {"netclass": "Power", "pattern": "VBAT"},
+                {"netclass": "Power", "pattern": "*/VBAT_IN"},
                 {"netclass": "Power", "pattern": "GND"},
                 {"netclass": "Power", "pattern": "/Motor*/SH?"},
                 {"netclass": "Power", "pattern": "/Motor*/SP?"},

@@ -1055,6 +1055,178 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "bldc_dual_driver:Fuse_Blade_Mini"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "F"
+				(at 2.032 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "30A ATM"
+				(at -1.905 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "bldc_dual_driver:Fuseholder_Blade_Mini_Keystone_3568"
+				(at -1.778 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "PCB fuse holder for Mini (ATM/APM) blade fuses, 30 A, vertical entry (Keystone 3568). Fit a 30 A Mini blade fuse (not in the BOM)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "fuse"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "*Fuse*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "LCSC" "C5249699"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "MPN" "3568"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Fuse_Blade_Mini_0_1"
+				(rectangle
+					(start -0.762 -2.54)
+					(end 0.762 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts (xy 0 2.54) (xy 0 -2.54))
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "Fuse_Blade_Mini_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "bldc_dual_driver:GND"
 			(power global)
 			(pin_numbers
@@ -2779,9 +2951,19 @@
 		)
 		(uuid "05335f19-c4fc-5c0e-84be-bd5843c6bc16")
 	)
+	(label "VBAT_IN"
+		(at 25.4 66.04 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "85f83be7-c748-569a-a83e-985f8e792357")
+	)
 	(symbol
-		(lib_id "bldc_dual_driver:VBAT")
-		(at 25.4 66.04 90)
+		(lib_id "bldc_dual_driver:Fuse_Blade_Mini")
+		(at 71.12 63.5 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2789,9 +2971,136 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "7d9e12c4-c00b-5e39-8d70-0be8be079424")
+		(uuid "2b175d41-8322-5e4f-ba0a-9fb010216b6b")
+		(property "Reference" "F302"
+			(at 71.12 59.69 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "30A ATM"
+			(at 71.12 67.31 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "bldc_dual_driver:Fuseholder_Blade_Mini_Keystone_3568"
+			(at 71.12 63.5 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 71.12 63.5 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "PCB fuse holder for Mini (ATM/APM) blade fuses, 30 A, vertical entry (Keystone 3568). Fit a 30 A Mini blade fuse (not in the BOM)"
+			(at 71.12 63.5 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C5249699"
+			(at 71.12 63.5 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "3568"
+			(at 71.12 63.5 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "393a73fc-805d-5d59-98a9-df483ce5754d")
+		)
+		(pin "2"
+			(uuid "7efb126f-512a-589a-ba4d-ef9223278647")
+		)
+		(instances
+			(project "bldc_dual_driver"
+				(path "/6327459f-a544-55bb-b6f0-9abfc4847cdf/c9232fe7-9d48-5df1-80e2-7282a4e805a3"
+					(reference "F302")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts (xy 67.31 63.5) (xy 64.77 63.5))
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "680a9755-bd11-5394-aa64-587e1b3707c2")
+	)
+	(label "VBAT_IN"
+		(at 64.77 63.5 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "dd376015-d7bf-5607-a5bd-aa366af4d6a5")
+	)
+	(wire
+		(pts (xy 74.93 63.5) (xy 77.47 63.5))
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a34508be-6460-5e63-832a-b3b14bba60e0")
+	)
+	(symbol
+		(lib_id "bldc_dual_driver:VBAT")
+		(at 77.47 63.5 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "2dc889d6-92ff-57dc-9f46-49010d3346b2")
 		(property "Reference" "#PWR302"
-			(at 27.94 64.77 0)
+			(at 80.01 62.23 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -2803,7 +3112,7 @@
 			)
 		)
 		(property "Value" "VBAT"
-			(at 27.94 67.31 0)
+			(at 80.01 64.77 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2814,7 +3123,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 25.4 66.04 0)
+			(at 77.47 63.5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -2825,7 +3134,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 25.4 66.04 0)
+			(at 77.47 63.5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -2836,7 +3145,7 @@
 			)
 		)
 		(property "Description" "Power symbol: battery bus (4S LiPo, 12.8-16.8 V)"
-			(at 25.4 66.04 0)
+			(at 77.47 63.5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -2847,7 +3156,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "37070ceb-c0c6-5bb5-b5bc-a13ec883a66a")
+			(uuid "b59bc361-a5a6-5c6c-8e98-8cc4d5af7049")
 		)
 		(instances
 			(project "bldc_dual_driver"
@@ -2860,7 +3169,7 @@
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:CP")
-		(at 58.42 63.5 0)
+		(at 91.44 63.5 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2868,9 +3177,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "63800404-216c-5c3a-80f5-257805006e96")
+		(uuid "b53babc4-2506-5f35-96b7-52b6553e1f32")
 		(property "Reference" "C301"
-			(at 60.96 62.23 0)
+			(at 93.98 62.23 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2881,7 +3190,7 @@
 			)
 		)
 		(property "Value" "100uF/35V low-ESR"
-			(at 60.96 64.77 0)
+			(at 93.98 64.77 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2892,7 +3201,7 @@
 			)
 		)
 		(property "Footprint" "bldc_dual_driver:CP_Elec_8x10.5"
-			(at 58.42 63.5 0)
+			(at 91.44 63.5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -2903,7 +3212,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 58.42 63.5 0)
+			(at 91.44 63.5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -2914,7 +3223,7 @@
 			)
 		)
 		(property "Description" "Polarized capacitor"
-			(at 58.42 63.5 0)
+			(at 91.44 63.5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -2925,7 +3234,7 @@
 			)
 		)
 		(property "LCSC" ""
-			(at 58.42 63.5 0)
+			(at 91.44 63.5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -2936,7 +3245,7 @@
 			)
 		)
 		(property "MPN" ""
-			(at 58.42 63.5 0)
+			(at 91.44 63.5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -2947,10 +3256,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "45904926-1ae2-5887-b0bf-e9d72dedb479")
+			(uuid "13cf0b13-a5e5-5aa0-9047-68febf506fd3")
 		)
 		(pin "2"
-			(uuid "ccfffe77-af9a-5d45-b995-5170140d06df")
+			(uuid "565ababc-b730-5c19-9234-181c82e1ac4f")
 		)
 		(instances
 			(project "bldc_dual_driver"
@@ -2962,16 +3271,16 @@
 		)
 	)
 	(wire
-		(pts (xy 58.42 59.69) (xy 58.42 57.15))
+		(pts (xy 91.44 59.69) (xy 91.44 57.15))
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "680a9755-bd11-5394-aa64-587e1b3707c2")
+		(uuid "0612d954-3622-5759-a3d3-cf43d62b7408")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:VBAT")
-		(at 58.42 57.15 0)
+		(at 91.44 57.15 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2979,9 +3288,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "8bdbb85c-0fe2-5f61-ba38-66245247c5bb")
+		(uuid "f57dc18e-7a99-5b79-983d-f5c23c29ed51")
 		(property "Reference" "#PWR303"
-			(at 60.96 55.88 0)
+			(at 93.98 55.88 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -2993,7 +3302,7 @@
 			)
 		)
 		(property "Value" "VBAT"
-			(at 60.96 58.42 0)
+			(at 93.98 58.42 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3004,7 +3313,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 58.42 57.15 0)
+			(at 91.44 57.15 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -3015,7 +3324,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 58.42 57.15 0)
+			(at 91.44 57.15 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -3026,7 +3335,7 @@
 			)
 		)
 		(property "Description" "Power symbol: battery bus (4S LiPo, 12.8-16.8 V)"
-			(at 58.42 57.15 0)
+			(at 91.44 57.15 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -3037,7 +3346,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "5ae46e80-61c6-5f5b-a9d1-681c754178d0")
+			(uuid "47267d28-d172-5dd4-a39c-b7f9280bf204")
 		)
 		(instances
 			(project "bldc_dual_driver"
@@ -3049,16 +3358,16 @@
 		)
 	)
 	(wire
-		(pts (xy 58.42 67.31) (xy 58.42 69.85))
+		(pts (xy 91.44 67.31) (xy 91.44 69.85))
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "a34508be-6460-5e63-832a-b3b14bba60e0")
+		(uuid "ccf41802-6807-526a-b046-db5b13f5a7fb")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:GND")
-		(at 58.42 69.85 0)
+		(at 91.44 69.85 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3066,9 +3375,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "b718e7e2-ebde-573e-b891-e9264a970cc9")
+		(uuid "85aa8a20-0769-5b8f-b487-293610baa146")
 		(property "Reference" "#PWR304"
-			(at 60.96 68.58 0)
+			(at 93.98 68.58 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -3080,7 +3389,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 60.96 71.12 0)
+			(at 93.98 71.12 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3091,7 +3400,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 58.42 69.85 0)
+			(at 91.44 69.85 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -3102,7 +3411,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 58.42 69.85 0)
+			(at 91.44 69.85 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -3113,7 +3422,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 58.42 69.85 0)
+			(at 91.44 69.85 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -3124,7 +3433,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "accd3d89-fd57-5a19-9487-194f232aeeac")
+			(uuid "04182291-534d-5c39-a7d8-c4851e274900")
 		)
 		(instances
 			(project "bldc_dual_driver"
@@ -3137,7 +3446,7 @@
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:CP")
-		(at 81.28 63.5 0)
+		(at 114.3 63.5 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3145,9 +3454,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "4d0d6369-fe58-5830-aa30-9f228b437df2")
+		(uuid "f764aa85-1202-5fa2-8bcd-4dd36f629a0d")
 		(property "Reference" "C302"
-			(at 83.82 62.23 0)
+			(at 116.84 62.23 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3158,7 +3467,7 @@
 			)
 		)
 		(property "Value" "100uF/35V low-ESR"
-			(at 83.82 64.77 0)
+			(at 116.84 64.77 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3169,7 +3478,7 @@
 			)
 		)
 		(property "Footprint" "bldc_dual_driver:CP_Elec_8x10.5"
-			(at 81.28 63.5 0)
+			(at 114.3 63.5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -3180,7 +3489,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 81.28 63.5 0)
+			(at 114.3 63.5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -3191,7 +3500,7 @@
 			)
 		)
 		(property "Description" "Polarized capacitor"
-			(at 81.28 63.5 0)
+			(at 114.3 63.5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -3202,7 +3511,7 @@
 			)
 		)
 		(property "LCSC" ""
-			(at 81.28 63.5 0)
+			(at 114.3 63.5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -3213,7 +3522,7 @@
 			)
 		)
 		(property "MPN" ""
-			(at 81.28 63.5 0)
+			(at 114.3 63.5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -3224,10 +3533,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "f1ae562c-d938-5fbd-b39a-1811980e7efe")
+			(uuid "a9aff405-d298-5b89-bf38-cea7fe2a75c7")
 		)
 		(pin "2"
-			(uuid "3953758e-58f8-56a8-8eb3-b67060c1f114")
+			(uuid "4fbcc162-40d8-5688-bf93-6d3e53a5824e")
 		)
 		(instances
 			(project "bldc_dual_driver"
@@ -3239,16 +3548,16 @@
 		)
 	)
 	(wire
-		(pts (xy 81.28 59.69) (xy 81.28 57.15))
+		(pts (xy 114.3 59.69) (xy 114.3 57.15))
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "0612d954-3622-5759-a3d3-cf43d62b7408")
+		(uuid "e57b3632-6392-5824-acfb-ef9ded2e7597")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:VBAT")
-		(at 81.28 57.15 0)
+		(at 114.3 57.15 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3256,9 +3565,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "1a3e2442-393a-5c81-9dc3-fc7ad2523efc")
+		(uuid "ca287838-187b-59ec-8b6a-c7cc310a0806")
 		(property "Reference" "#PWR305"
-			(at 83.82 55.88 0)
+			(at 116.84 55.88 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -3270,7 +3579,7 @@
 			)
 		)
 		(property "Value" "VBAT"
-			(at 83.82 58.42 0)
+			(at 116.84 58.42 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3281,7 +3590,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 81.28 57.15 0)
+			(at 114.3 57.15 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -3292,7 +3601,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 81.28 57.15 0)
+			(at 114.3 57.15 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -3303,7 +3612,7 @@
 			)
 		)
 		(property "Description" "Power symbol: battery bus (4S LiPo, 12.8-16.8 V)"
-			(at 81.28 57.15 0)
+			(at 114.3 57.15 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -3314,7 +3623,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "61c5b1b6-5229-5ab1-8e0a-7e9326fa377d")
+			(uuid "eee2c713-385f-5970-8eb8-78cb685ec59d")
 		)
 		(instances
 			(project "bldc_dual_driver"
@@ -3326,16 +3635,16 @@
 		)
 	)
 	(wire
-		(pts (xy 81.28 67.31) (xy 81.28 69.85))
+		(pts (xy 114.3 67.31) (xy 114.3 69.85))
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "ccf41802-6807-526a-b046-db5b13f5a7fb")
+		(uuid "cfe8d705-3691-5559-b058-c52f393f9b1b")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:GND")
-		(at 81.28 69.85 0)
+		(at 114.3 69.85 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3343,9 +3652,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "0aaca7e5-659e-5881-8296-eef7ee2b3589")
+		(uuid "688e35ba-57e1-508a-8158-799dfe92f29c")
 		(property "Reference" "#PWR306"
-			(at 83.82 68.58 0)
+			(at 116.84 68.58 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -3357,7 +3666,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 83.82 71.12 0)
+			(at 116.84 71.12 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3368,7 +3677,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 81.28 69.85 0)
+			(at 114.3 69.85 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -3379,7 +3688,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 81.28 69.85 0)
+			(at 114.3 69.85 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -3390,7 +3699,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 81.28 69.85 0)
+			(at 114.3 69.85 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -3401,178 +3710,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "e320a0e2-5802-5be8-8e8f-e6a033465872")
+			(uuid "e97c4a64-050a-5027-ab68-3858288ddc96")
 		)
 		(instances
 			(project "bldc_dual_driver"
 				(path "/6327459f-a544-55bb-b6f0-9abfc4847cdf/c9232fe7-9d48-5df1-80e2-7282a4e805a3"
 					(reference "#PWR306")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "bldc_dual_driver:PWR_FLAG")
-		(at 114.3 50.8 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "6922c274-f89d-55df-b5c4-24c26393fa4e")
-		(property "Reference" "#FLG307"
-			(at 116.84 49.53 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "PWR_FLAG"
-			(at 116.84 52.07 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 114.3 50.8 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 114.3 50.8 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 114.3 50.8 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "85c0c6e9-0e5c-50fd-acdc-02ecb0b058a6")
-		)
-		(instances
-			(project "bldc_dual_driver"
-				(path "/6327459f-a544-55bb-b6f0-9abfc4847cdf/c9232fe7-9d48-5df1-80e2-7282a4e805a3"
-					(reference "#FLG307")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts (xy 114.3 50.8) (xy 114.3 53.34))
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e57b3632-6392-5824-acfb-ef9ded2e7597")
-	)
-	(symbol
-		(lib_id "bldc_dual_driver:VBAT")
-		(at 114.3 53.34 180)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "1e718d45-33fc-53ba-9113-a138c1100dcc")
-		(property "Reference" "#PWR308"
-			(at 116.84 52.07 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "VBAT"
-			(at 116.84 54.61 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 114.3 53.34 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 114.3 53.34 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol: battery bus (4S LiPo, 12.8-16.8 V)"
-			(at 114.3 53.34 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "dcb54c9e-0b98-5558-8c93-e633af512a75")
-		)
-		(instances
-			(project "bldc_dual_driver"
-				(path "/6327459f-a544-55bb-b6f0-9abfc4847cdf/c9232fe7-9d48-5df1-80e2-7282a4e805a3"
-					(reference "#PWR308")
 					(unit 1)
 				)
 			)
@@ -3588,8 +3731,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "534c5fc0-a2ee-5665-93fa-40074d056531")
-		(property "Reference" "#FLG309"
+		(uuid "e9f46c0a-b7b4-5f3a-8aea-433545511719")
+		(property "Reference" "#FLG307"
 			(at 137.16 49.53 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3646,12 +3789,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "344220ae-923d-53c7-86fe-a3478c2102b2")
+			(uuid "02318f45-1df5-5044-a83d-8d5e385cffa5")
 		)
 		(instances
 			(project "bldc_dual_driver"
 				(path "/6327459f-a544-55bb-b6f0-9abfc4847cdf/c9232fe7-9d48-5df1-80e2-7282a4e805a3"
-					(reference "#FLG309")
+					(reference "#FLG307")
 					(unit 1)
 				)
 			)
@@ -3663,11 +3806,11 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "a05ef7e7-b2a0-5a12-8ba2-0c89bd56e7fa")
+		(uuid "106c081a-5c26-5cdc-9b4e-4deaf6b1cdcf")
 	)
 	(symbol
-		(lib_id "bldc_dual_driver:GND")
-		(at 134.62 53.34 0)
+		(lib_id "bldc_dual_driver:VBAT")
+		(at 134.62 53.34 180)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3675,8 +3818,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "057d1487-6de4-5770-afd2-c9e5a2705f21")
-		(property "Reference" "#PWR310"
+		(uuid "74a042fb-9203-5713-b838-f98d92a8ddcc")
+		(property "Reference" "#PWR308"
 			(at 137.16 52.07 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3688,7 +3831,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "GND"
+		(property "Value" "VBAT"
 			(at 137.16 54.61 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3721,7 +3864,7 @@
 				)
 			)
 		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+		(property "Description" "Power symbol: battery bus (4S LiPo, 12.8-16.8 V)"
 			(at 134.62 53.34 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3733,7 +3876,173 @@
 			)
 		)
 		(pin "1"
-			(uuid "14374d7f-38ef-5a9e-93f8-a0f5b3f87c7b")
+			(uuid "a90bccfe-40e6-5ff9-8773-5b58a61914d1")
+		)
+		(instances
+			(project "bldc_dual_driver"
+				(path "/6327459f-a544-55bb-b6f0-9abfc4847cdf/c9232fe7-9d48-5df1-80e2-7282a4e805a3"
+					(reference "#PWR308")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "bldc_dual_driver:PWR_FLAG")
+		(at 152.4 50.8 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "2a459e5a-ce2b-5d99-8eb0-cebd51099c4e")
+		(property "Reference" "#FLG309"
+			(at 154.94 49.53 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 154.94 52.07 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 152.4 50.8 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 152.4 50.8 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Special symbol for telling ERC where power comes from"
+			(at 152.4 50.8 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "a8eeb5c2-4b89-596c-8047-c2d2ab81a16f")
+		)
+		(instances
+			(project "bldc_dual_driver"
+				(path "/6327459f-a544-55bb-b6f0-9abfc4847cdf/c9232fe7-9d48-5df1-80e2-7282a4e805a3"
+					(reference "#FLG309")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts (xy 152.4 50.8) (xy 152.4 53.34))
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "55ea2468-588b-52dd-8c61-471f4fcc1b73")
+	)
+	(symbol
+		(lib_id "bldc_dual_driver:GND")
+		(at 152.4 53.34 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "24397383-5e1d-5655-b65c-7f592186f43a")
+		(property "Reference" "#PWR310"
+			(at 154.94 52.07 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "GND"
+			(at 154.94 54.61 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 152.4 53.34 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 152.4 53.34 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 152.4 53.34 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "3f64a1c5-f338-5071-b989-ce167578a3fd")
 		)
 		(instances
 			(project "bldc_dual_driver"
@@ -3744,7 +4053,7 @@
 			)
 		)
 	)
-	(text "4S LiPo input (12.8-16.8 V), up to 2 x 18 A peak.\nVBAT goes straight to both motor channels.\nNo on-board battery fuse: put a 30 A blade fuse in the battery lead (docs/design-notes.md)."
+	(text "4S LiPo input (12.8-16.8 V), up to 2 x 18 A peak.\nVBAT goes straight to both motor channels.\nF302: 30 A Mini (ATM/APM) blade fuse right after the battery + (Keystone 3568 holder)."
 		(exclude_from_sim no)
 		(at 25.4 33.02 0)
 		(effects
@@ -3753,7 +4062,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "16b15f92-50a7-5061-b9ba-34e81318cc01")
+		(uuid "ba5fb8ea-61ad-5c85-9b0d-f896ab623288")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:SW_SPDT")
@@ -3765,7 +4074,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "12dc8b42-707f-599a-88a0-621e0f05920b")
+		(uuid "a587df5a-f038-53fd-b22c-4e32c2f9347f")
 		(property "Reference" "SW301"
 			(at 38.1 106.68 0)
 			(show_name no)
@@ -3844,13 +4153,13 @@
 			)
 		)
 		(pin "1"
-			(uuid "a61b2502-3bc9-5ebc-9bd0-928c92969c3b")
+			(uuid "0cc64863-c412-5d4d-ae51-c5f6fd6f075d")
 		)
 		(pin "2"
-			(uuid "d8e36699-2550-5f52-9b6e-74e74fda21a6")
+			(uuid "f395ac58-269e-56f6-9142-bb99c5cf75d0")
 		)
 		(pin "3"
-			(uuid "a6e889c4-813e-5279-b9b6-c3cab0196622")
+			(uuid "2510b07e-a689-5210-8110-468c9f50aa98")
 		)
 		(instances
 			(project "bldc_dual_driver"
@@ -3867,7 +4176,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "a3ccd475-1f17-54d1-bb71-249354e51929")
+		(uuid "77cbf08c-1178-5f0c-ae2a-a5fdaff72393")
 	)
 	(label "VSW"
 		(at 48.26 111.76 0)
@@ -3877,7 +4186,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "dbe6359a-2094-57fa-bae1-3155e8cdc92d")
+		(uuid "f9d4375d-30b9-5b93-8285-bdf1d4c8ce3f")
 	)
 	(wire
 		(pts (xy 35.56 114.3) (xy 33.02 114.3))
@@ -3885,7 +4194,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "ccc09bc6-5c0a-50e2-97e6-d2f2e0ebd1ad")
+		(uuid "2f50dd01-0f32-5a15-9d87-73e942ecde77")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:VBAT")
@@ -3897,7 +4206,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "39176af2-fe8c-56d7-a586-d9f5acfd1d5e")
+		(uuid "e70fe362-793a-5b31-af77-3f09eaaa0502")
 		(property "Reference" "#PWR311"
 			(at 35.56 113.03 0)
 			(show_name no)
@@ -3955,7 +4264,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "2205c4b2-c2df-5268-9b5b-28b30bb29976")
+			(uuid "764d228d-f869-50f4-8549-af684186b968")
 		)
 		(instances
 			(project "bldc_dual_driver"
@@ -3968,7 +4277,7 @@
 	)
 	(no_connect
 		(at 45.72 116.84)
-		(uuid "a794a7b8-13b5-5925-a746-8af3965e0404")
+		(uuid "6808dae6-3d92-5b07-b72e-2390c9838808")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:SS34")
@@ -3980,7 +4289,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "213dd27e-c8be-57f4-a275-302abc69c1a7")
+		(uuid "39be5a44-5f6c-58c2-b67b-0628b20c0e78")
 		(property "Reference" "D301"
 			(at 66.04 110.49 0)
 			(show_name no)
@@ -4057,10 +4366,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "f9c3d154-fcf7-5af4-9f3c-b5435f8383fa")
+			(uuid "9d04c1a8-d49b-5a7c-9d6f-37e8611b1781")
 		)
 		(pin "2"
-			(uuid "5b928f74-6956-5cdc-8c4f-41af8d2ff388")
+			(uuid "36ca2d6e-fa18-5d12-a933-ce777c689594")
 		)
 		(instances
 			(project "bldc_dual_driver"
@@ -4077,7 +4386,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "1bf50ad7-5b5f-5a25-a4a0-cf76797529c0")
+		(uuid "dac8b68c-2e8b-550f-a3b6-dad3b43a9ddf")
 	)
 	(label "VPSU"
 		(at 72.39 114.3 0)
@@ -4087,7 +4396,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "e3033330-8ecd-5485-a262-2fa9da465ba5")
+		(uuid "6166fbf0-b5cf-57ce-b294-88e476ec1528")
 	)
 	(wire
 		(pts (xy 62.23 114.3) (xy 59.69 114.3))
@@ -4095,7 +4404,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "683c7c62-04f2-573b-902a-85a6a1abbaa1")
+		(uuid "535b39b9-c91d-51f6-8aef-674ecbd3354f")
 	)
 	(label "VSW"
 		(at 59.69 114.3 180)
@@ -4105,7 +4414,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "7faaf108-a568-5de5-9d9b-a90b9a865528")
+		(uuid "91a520da-054d-5cc6-a7c1-9542cb119a22")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:CP")
@@ -4117,7 +4426,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "87a6d672-b6be-56ed-86b4-a4d0bd73c286")
+		(uuid "96b4b109-d89b-5402-ab1b-7ca9993f805b")
 		(property "Reference" "C303"
 			(at 88.9 115.57 0)
 			(show_name no)
@@ -4196,10 +4505,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "7d0a2a0e-70d0-5470-9410-d8ca806a7fc3")
+			(uuid "fff1b041-d09d-5b16-b5d2-fdeb09609438")
 		)
 		(pin "2"
-			(uuid "596945b7-3891-537d-b2b2-6acf372c32d9")
+			(uuid "c8414d59-edab-5636-865d-220d19c57e10")
 		)
 		(instances
 			(project "bldc_dual_driver"
@@ -4216,7 +4525,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "dac8b68c-2e8b-550f-a3b6-dad3b43a9ddf")
+		(uuid "8a6f90e6-16ca-56fb-8f16-2d9f30bbe7a5")
 	)
 	(label "VPSU"
 		(at 86.36 110.49 90)
@@ -4226,7 +4535,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "6166fbf0-b5cf-57ce-b294-88e476ec1528")
+		(uuid "aea58055-7ad0-5259-8702-31eb618284af")
 	)
 	(wire
 		(pts (xy 86.36 120.65) (xy 86.36 123.19))
@@ -4234,7 +4543,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "535b39b9-c91d-51f6-8aef-674ecbd3354f")
+		(uuid "b63f6c44-4ecf-5bd6-98fa-3874b3900c2b")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:GND")
@@ -4246,7 +4555,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "ff540d9e-85b8-551d-80d3-324e3882f0a0")
+		(uuid "4ee566b2-e4d0-5289-90c1-33b04e292d4e")
 		(property "Reference" "#PWR312"
 			(at 88.9 121.92 0)
 			(show_name no)
@@ -4304,7 +4613,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "40dca4a4-dcb1-5e3d-8c93-eb40487a40a8")
+			(uuid "33d2f0c6-e27a-5a74-aa3a-0ba28b93802e")
 		)
 		(instances
 			(project "bldc_dual_driver"
@@ -4325,7 +4634,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "0c9ddf80-ebbd-57ac-987f-16dea5421fe7")
+		(uuid "21cb447b-7581-5bae-a6b7-d54046fada4d")
 		(property "Reference" "#FLG313"
 			(at 104.14 100.33 0)
 			(show_name no)
@@ -4383,7 +4692,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "1160fe5c-57b9-5709-b564-bf25aab73a45")
+			(uuid "3c782143-04aa-5d6e-ac3a-c094a9a44d47")
 		)
 		(instances
 			(project "bldc_dual_driver"
@@ -4400,7 +4709,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8a6f90e6-16ca-56fb-8f16-2d9f30bbe7a5")
+		(uuid "c7199472-ab78-5dd4-b47f-b92c0d3a0171")
 	)
 	(label "VPSU"
 		(at 101.6 104.14 270)
@@ -4410,7 +4719,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "aea58055-7ad0-5259-8702-31eb618284af")
+		(uuid "b3f61ba7-eed5-5d45-9672-19c21666b558")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:Mini560")
@@ -4422,7 +4731,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "1e6d701e-c0b6-5f89-97e9-df0b85436abc")
+		(uuid "8c3d51ca-ddef-5305-a383-64bdbba32fcd")
 		(property "Reference" "PS301"
 			(at 118.11 110.49 0)
 			(show_name no)
@@ -4501,16 +4810,16 @@
 			)
 		)
 		(pin "1"
-			(uuid "eb4124f4-9f26-5753-b84e-bdf39e19d000")
+			(uuid "2057dda1-4fdc-5532-a6e4-58959687063a")
 		)
 		(pin "2"
-			(uuid "8c231f80-aa26-5868-908a-966212a07f6c")
+			(uuid "7eaecdd3-c073-559f-9bdf-d2a5171ab5ad")
 		)
 		(pin "3"
-			(uuid "445e0589-e5df-5627-a044-139ed82af828")
+			(uuid "0b7989a4-c274-5099-b31a-228aa4c0361e")
 		)
 		(pin "4"
-			(uuid "2d1ec58c-0f2d-55ad-a463-980115b814fc")
+			(uuid "bf6b91f5-afc5-5aba-9c5e-556171a5612d")
 		)
 		(instances
 			(project "bldc_dual_driver"
@@ -4527,7 +4836,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0755dc9f-5d91-5043-bcf8-7aff87931328")
+		(uuid "e0cb315f-5bcd-5fc5-b482-98c530b9f81e")
 	)
 	(label "VPSU"
 		(at 113.03 115.57 180)
@@ -4537,7 +4846,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "1b004f9a-bc38-5c55-96f3-60606e9d7256")
+		(uuid "3658513a-62eb-5765-b4a8-0774a81ed66b")
 	)
 	(wire
 		(pts (xy 115.57 118.11) (xy 113.03 118.11))
@@ -4545,7 +4854,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c7199472-ab78-5dd4-b47f-b92c0d3a0171")
+		(uuid "bdebbcb6-5659-5657-b67a-5fb3e5fc5e0d")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:GND")
@@ -4557,7 +4866,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "30480256-396e-5e99-8e56-1c0d7720bef6")
+		(uuid "ee20c97b-b687-5f45-bdb7-0eb952154e0d")
 		(property "Reference" "#PWR314"
 			(at 115.57 116.84 0)
 			(show_name no)
@@ -4615,7 +4924,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "d5decfb1-c749-5524-aa81-5b481fafdd29")
+			(uuid "3f237fae-a61d-5186-8d77-2167a4d58d3a")
 		)
 		(instances
 			(project "bldc_dual_driver"
@@ -4632,7 +4941,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "1ca1bc36-f7fc-57c9-8354-51ecf7ac2ed4")
+		(uuid "a527a630-5d1a-5ad0-ad9d-317685cee838")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:+5V")
@@ -4644,7 +4953,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "13d4a189-dc11-537a-b0fb-7fcfbdb30eb6")
+		(uuid "02f8a167-8436-52be-9913-ca7926f6e37a")
 		(property "Reference" "#PWR315"
 			(at 138.43 114.3 0)
 			(show_name no)
@@ -4702,7 +5011,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "0c725466-c34c-5e49-94bb-24505c17d952")
+			(uuid "3b164fb7-3335-5188-877e-487f8993b274")
 		)
 		(instances
 			(project "bldc_dual_driver"
@@ -4719,7 +5028,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "188a3c3a-491e-55a0-8254-9fd1c9a35a38")
+		(uuid "aa2dbc5b-6e2e-5bf0-84ae-f4b0d3a2faa7")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:GND")
@@ -4731,7 +5040,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "98db1639-f3eb-5c2a-ac17-ce97cce38dc4")
+		(uuid "ec900cde-9bca-53ed-9b29-5e8f10dad2f6")
 		(property "Reference" "#PWR316"
 			(at 138.43 116.84 0)
 			(show_name no)
@@ -4789,7 +5098,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "9f379c01-6a93-5606-8292-304defd33150")
+			(uuid "a1f9af5d-f754-5f01-b627-d0160d7543c5")
 		)
 		(instances
 			(project "bldc_dual_driver"
@@ -4810,7 +5119,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "839f73c5-cfab-5931-8614-c2c9e0aab303")
+		(uuid "30922648-583b-5fdd-b3d1-727aad606f17")
 		(property "Reference" "D302"
 			(at 165.1 110.49 0)
 			(show_name no)
@@ -4887,10 +5196,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "d91288ef-0099-54d3-89f1-ab1ff0d85eb2")
+			(uuid "e3c3f447-6c60-5a07-b453-81c8418d1b18")
 		)
 		(pin "2"
-			(uuid "1b01cbee-b0b2-57ff-b4b3-8759dbf15166")
+			(uuid "95c61fbc-4227-5780-aa37-edcb44af9788")
 		)
 		(instances
 			(project "bldc_dual_driver"
@@ -4907,7 +5216,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "a527a630-5d1a-5ad0-ad9d-317685cee838")
+		(uuid "667ccc4f-51a7-5ede-be82-31afd35f7f7b")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:VBUS")
@@ -4919,7 +5228,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "47eefdf3-c222-5fac-aef7-b6fec1e9d732")
+		(uuid "90784fd3-d427-5ac9-8ad1-92815e45a110")
 		(property "Reference" "#PWR317"
 			(at 173.99 113.03 0)
 			(show_name no)
@@ -4977,7 +5286,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "6c3b2bb2-bd92-52be-b462-feee02e7e913")
+			(uuid "97848f3a-6e2e-53bd-b466-f0a03377f7d3")
 		)
 		(instances
 			(project "bldc_dual_driver"
@@ -4994,7 +5303,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "aa2dbc5b-6e2e-5bf0-84ae-f4b0d3a2faa7")
+		(uuid "de0d2643-e908-525b-82a1-a67d37309ee3")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:+5V")
@@ -5006,7 +5315,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "bb3131c4-9ba0-5050-8880-aff7e1d3c67f")
+		(uuid "62f0921d-0217-571b-9543-9564c1aa2562")
 		(property "Reference" "#PWR318"
 			(at 161.29 113.03 0)
 			(show_name no)
@@ -5064,7 +5373,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "6403f1c6-18c4-5be9-aea3-02dadd63e2e7")
+			(uuid "7388559f-578e-520b-b4b6-4c5d861014d3")
 		)
 		(instances
 			(project "bldc_dual_driver"
@@ -5085,7 +5394,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "095b4255-9c2c-5eaa-ad49-a8fac49bcbe1")
+		(uuid "04a03137-71c3-5f25-9de2-c7539afbc17c")
 		(property "Reference" "#FLG319"
 			(at 185.42 100.33 0)
 			(show_name no)
@@ -5143,7 +5452,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "b2db6fa8-a53c-57ce-a8cf-8f24b44cc25b")
+			(uuid "0eacb194-9643-50f7-bb28-0d62d3c76120")
 		)
 		(instances
 			(project "bldc_dual_driver"
@@ -5160,7 +5469,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "667ccc4f-51a7-5ede-be82-31afd35f7f7b")
+		(uuid "2afe5052-22ee-563d-83e6-44dc17b4865f")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:VBUS")
@@ -5172,7 +5481,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "234b0366-b29c-521a-9d33-4b1519a8e6a2")
+		(uuid "b89cd034-cb51-5a17-a586-0ca47ed725e0")
 		(property "Reference" "#PWR320"
 			(at 185.42 102.87 0)
 			(show_name no)
@@ -5230,7 +5539,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "4e64e323-017f-5bd5-8b00-5549cab85189")
+			(uuid "6c5da6f9-59ee-50e8-91c3-f23f87b103b2")
 		)
 		(instances
 			(project "bldc_dual_driver"
@@ -5250,7 +5559,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "d34cd638-bf7b-5079-8162-ee7498b8ae04")
+		(uuid "4dcfdcfe-b17b-59ca-a6de-9b1c97f7c1a0")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:Polyfuse")
@@ -5262,7 +5571,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "63929adf-10e0-559f-81b8-8a0812727728")
+		(uuid "3b076300-19d4-5440-a8c5-d28dbf530081")
 		(property "Reference" "F301"
 			(at 193.04 52.07 0)
 			(show_name no)
@@ -5341,10 +5650,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "a53c43df-6938-56ef-bb8b-2cfbc4173225")
+			(uuid "3579ff2c-8951-57ed-8063-f59c87ee5d53")
 		)
 		(pin "2"
-			(uuid "70dea65b-9526-5188-966a-1e6ff788140e")
+			(uuid "74405c3b-44c4-5c0d-bc49-24b00ec18f11")
 		)
 		(instances
 			(project "bldc_dual_driver"
@@ -5361,7 +5670,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "a6c976d3-9d9e-5bd3-a3fb-fb27b0af1aca")
+		(uuid "146fb648-3c00-5689-9e61-89d663e12d9d")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:+5V")
@@ -5373,7 +5682,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "e7150418-d396-50f7-aeaa-7b8e8e985af6")
+		(uuid "7fdefce0-e9eb-5c20-a5e8-f04aa42d558e")
 		(property "Reference" "#PWR321"
 			(at 193.04 45.72 0)
 			(show_name no)
@@ -5431,7 +5740,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "c3e6e609-6c05-53d8-9921-a9b2291763cd")
+			(uuid "70c195fa-e22c-5113-96ab-3dbc216997e8")
 		)
 		(instances
 			(project "bldc_dual_driver"
@@ -5448,7 +5757,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "6b503a4c-ef43-50d1-9e4c-19b763c42592")
+		(uuid "9a6758c6-a6e5-5a03-bc0e-fd12fa28adc3")
 	)
 	(label "5V_OUT_F"
 		(at 190.5 59.69 270)
@@ -5458,7 +5767,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "d3be390b-2d93-555c-b7a9-15c1444915a8")
+		(uuid "55c0d578-6541-5613-b66f-7b425f7f7015")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:SS34")
@@ -5470,7 +5779,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "3338e2e6-9aba-5344-af97-9c4ad23b7378")
+		(uuid "ac9ea198-fac7-5bfc-8941-22b077fef349")
 		(property "Reference" "D303"
 			(at 208.28 52.07 0)
 			(show_name no)
@@ -5549,10 +5858,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "b90cc631-2deb-5281-8eea-d2fea0036080")
+			(uuid "054eaa5c-bd18-55a8-8984-57937d5bfed2")
 		)
 		(pin "2"
-			(uuid "1865a743-e6a8-53cc-ade7-eabbb2034308")
+			(uuid "44f0c1aa-c713-513d-95ca-1e6a5ad80343")
 		)
 		(instances
 			(project "bldc_dual_driver"
@@ -5569,7 +5878,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "146fb648-3c00-5689-9e61-89d663e12d9d")
+		(uuid "ce91d698-4ccc-57d4-943f-c3664dd99638")
 	)
 	(label "5V_OUT"
 		(at 205.74 59.69 270)
@@ -5579,7 +5888,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "4b2b4c6e-cc82-5694-b4a3-3f22086d8395")
+		(uuid "154a8e8e-e84b-52c3-849a-40fec831c1f6")
 	)
 	(wire
 		(pts (xy 205.74 49.53) (xy 205.74 46.99))
@@ -5587,7 +5896,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "9a6758c6-a6e5-5a03-bc0e-fd12fa28adc3")
+		(uuid "5b54060a-f699-513d-9799-fad71c809d4b")
 	)
 	(label "5V_OUT_F"
 		(at 205.74 46.99 90)
@@ -5597,7 +5906,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "55c0d578-6541-5613-b66f-7b425f7f7015")
+		(uuid "cafb4a6d-8fc1-5e82-b17a-121c431a9130")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:Conn_5V_OUT")
@@ -5609,7 +5918,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "ab144a72-410a-5063-8ecf-395f8c9fa75f")
+		(uuid "3bbf4703-f4a9-5198-9a13-52c95a378d6b")
 		(property "Reference" "J302"
 			(at 236.22 49.53 0)
 			(show_name no)
@@ -5688,10 +5997,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "c3b9c8e5-b103-568b-817d-70ca7f01689e")
+			(uuid "e3739bba-5257-504f-9c62-8413218c43ce")
 		)
 		(pin "2"
-			(uuid "3b0dce6d-d3a5-5088-bc87-4ccf375ed492")
+			(uuid "9ae7c7a0-da7f-514d-a4d4-192129ff9419")
 		)
 		(instances
 			(project "bldc_dual_driver"
@@ -5708,7 +6017,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "ce91d698-4ccc-57d4-943f-c3664dd99638")
+		(uuid "ae14550c-0abe-5392-a07f-a1907644036f")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:GND")
@@ -5720,7 +6029,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "9b0cecb7-8572-5976-a68c-ec0c58aa6677")
+		(uuid "24796da2-3b8c-5a50-86f5-faf1b002724b")
 		(property "Reference" "#PWR322"
 			(at 228.6 49.53 0)
 			(show_name no)
@@ -5778,7 +6087,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "3c82a920-ba14-5ad4-a609-ef6c08fd14a5")
+			(uuid "6b947668-8796-5237-9bd2-93abc7ad4686")
 		)
 		(instances
 			(project "bldc_dual_driver"
@@ -5795,7 +6104,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "5b54060a-f699-513d-9799-fad71c809d4b")
+		(uuid "be4cd22e-615f-5676-a900-f3b4ec9aa8db")
 	)
 	(label "5V_OUT"
 		(at 226.06 53.34 180)
@@ -5805,7 +6114,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "e38cce99-33c1-5278-b938-6f2a53c84798")
+		(uuid "6280ba58-498a-5ee4-87f9-4553f9949a08")
 	)
 	(text "J302: 5 V to the main MCU board (KK 254 type, polarized). 1 = GND, 2 = 5V_OUT.\nF301 1.1 A hold / 2.2 A trip polyfuse, D303 blocks current back from the main\nboards' USB. 5V_OUT is about 4.6 V at 1 A. Max ~1 A continuous (F301 hold)."
 		(exclude_from_sim no)
@@ -5816,7 +6125,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "2a2297af-735e-51f1-b4bc-13778609e206")
+		(uuid "8a062261-d5db-55b4-83a4-6be6cf009c68")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:R")
@@ -5828,7 +6137,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "4e3bf2b1-3f47-5ef3-ae26-7c6efe9970f9")
+		(uuid "ba78d184-0db0-574d-899f-20210e3ae09e")
 		(property "Reference" "R301"
 			(at 213.36 105.41 0)
 			(show_name no)
@@ -5907,10 +6216,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "9dda4de2-f2a7-57d2-b967-f07fac070c06")
+			(uuid "a99a5a1c-dce6-5f56-b902-be7a26866e88")
 		)
 		(pin "2"
-			(uuid "8c5c9abb-bd6b-51ce-b19b-377c7233ac3e")
+			(uuid "d8464ff7-6048-555c-a964-6499bfc6b33b")
 		)
 		(instances
 			(project "bldc_dual_driver"
@@ -5927,7 +6236,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "7f509895-5ac1-5969-89f9-e7078ae46df5")
+		(uuid "29ac549e-2bd3-501d-8333-6fa7eec465da")
 	)
 	(label "VPSU"
 		(at 210.82 100.33 90)
@@ -5937,7 +6246,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "7b91ecc3-58f4-5ff0-a992-0a9dcde11ea3")
+		(uuid "8046ed36-6aa5-5e47-9635-7f8062ce1014")
 	)
 	(wire
 		(pts (xy 210.82 110.49) (xy 210.82 113.03))
@@ -5945,7 +6254,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "2237f787-eaa2-552b-8804-6c346b92f172")
+		(uuid "3c2d810a-fd7e-5697-aada-fc1d2006b543")
 	)
 	(label "VBAT_SENSE"
 		(at 210.82 113.03 270)
@@ -5955,7 +6264,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "b4731c95-bdcf-5617-8f77-84175f73cdb5")
+		(uuid "1eee5d15-4e65-5226-a094-e76cb35edfbf")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:R")
@@ -5967,7 +6276,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "424a881c-c5c4-594b-820b-67be15c86af6")
+		(uuid "d382cee7-35bf-5024-af7b-3b268ccab000")
 		(property "Reference" "R302"
 			(at 213.36 130.81 0)
 			(show_name no)
@@ -6046,10 +6355,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "77a95dfc-71da-5fff-8d2a-c89814e08996")
+			(uuid "025f47f2-6591-58cf-a0e8-3d97f6aca3a8")
 		)
 		(pin "2"
-			(uuid "136b6b98-cbde-5590-a41c-b2039df33ec8")
+			(uuid "aeb04804-cfc3-5dad-a18f-643bf9b8c0d7")
 		)
 		(instances
 			(project "bldc_dual_driver"
@@ -6066,7 +6375,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "29ac549e-2bd3-501d-8333-6fa7eec465da")
+		(uuid "6750011a-f344-5879-9e86-0f199717d834")
 	)
 	(label "VBAT_SENSE"
 		(at 210.82 125.73 90)
@@ -6076,7 +6385,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "6d858a12-bb5a-56b6-8b88-fb83113c4bbb")
+		(uuid "0d134b2d-b151-5df7-91d7-15b02e5a4da6")
 	)
 	(wire
 		(pts (xy 210.82 135.89) (xy 210.82 138.43))
@@ -6084,7 +6393,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "3c2d810a-fd7e-5697-aada-fc1d2006b543")
+		(uuid "745aa8bf-15a4-599e-bd27-7fe4e242c347")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:GND")
@@ -6096,7 +6405,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "514bec31-0a7a-5e4b-934c-2f286486fe16")
+		(uuid "24c98494-3120-52f9-8230-54d6f60d1d27")
 		(property "Reference" "#PWR323"
 			(at 213.36 137.16 0)
 			(show_name no)
@@ -6154,7 +6463,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "a633ff4d-18b6-5bde-b78e-64d4ac11bca6")
+			(uuid "e2ef3e0e-f537-5d3d-8265-542201ddb893")
 		)
 		(instances
 			(project "bldc_dual_driver"
@@ -6175,7 +6484,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "07d56d5e-8a59-501e-8d5a-3e321425d67b")
+		(uuid "debcd193-85fc-5647-8bba-795b41223401")
 		(property "Reference" "C304"
 			(at 226.06 130.81 0)
 			(show_name no)
@@ -6254,10 +6563,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "71f11dde-6238-52fe-b9c2-c3e8180909e5")
+			(uuid "c6144ea5-4042-5893-b6c0-c43da70ca02e")
 		)
 		(pin "2"
-			(uuid "17135762-5f98-5420-bf8b-4c32ed8c47f2")
+			(uuid "7735d21f-2487-5c4d-b6d4-983f4371b61e")
 		)
 		(instances
 			(project "bldc_dual_driver"
@@ -6274,7 +6583,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "6750011a-f344-5879-9e86-0f199717d834")
+		(uuid "47f3efe4-e440-5244-b7ac-ee9298e2e21d")
 	)
 	(label "VBAT_SENSE"
 		(at 223.52 125.73 90)
@@ -6284,7 +6593,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "0d134b2d-b151-5df7-91d7-15b02e5a4da6")
+		(uuid "1debdbb5-5b0d-5731-a55d-671d393d0a26")
 	)
 	(wire
 		(pts (xy 223.52 135.89) (xy 223.52 138.43))
@@ -6292,7 +6601,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "745aa8bf-15a4-599e-bd27-7fe4e242c347")
+		(uuid "6ee245a0-8583-5578-8c07-1b66464a67de")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:GND")
@@ -6304,7 +6613,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "5a510bf4-a372-5c41-96a4-c53642d11c9b")
+		(uuid "7cb54d87-c5b8-56b8-8566-a4f474836479")
 		(property "Reference" "#PWR324"
 			(at 226.06 137.16 0)
 			(show_name no)
@@ -6362,7 +6671,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "76f65f88-da43-5a42-b222-5241723c1da8")
+			(uuid "89a89c0b-4aa4-5cc5-9f3c-a14fcdd6fb23")
 		)
 		(instances
 			(project "bldc_dual_driver"
@@ -6382,7 +6691,7 @@
 			)
 			(justify right)
 		)
-		(uuid "259e2277-848d-5e87-b12a-148699e8a3e2")
+		(uuid "eb930e62-4b07-55cc-8a98-a99c0a7e6ad3")
 	)
 	(wire
 		(pts (xy 236.22 101.6) (xy 248.92 101.6))
@@ -6390,7 +6699,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "47f3efe4-e440-5244-b7ac-ee9298e2e21d")
+		(uuid "595173b9-1750-5c86-8c9d-0f9e47afbe24")
 	)
 	(label "VBAT_SENSE"
 		(at 248.92 101.6 0)
@@ -6400,7 +6709,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "1debdbb5-5b0d-5731-a55d-671d393d0a26")
+		(uuid "d0c34451-6a44-50f2-b318-24e06ace6401")
 	)
 	(text "VBAT_SENSE = VPSU x 12k/112k\n16.8 V - 0.4 V diode -> 1.76 V\n(full scale 3.3 V = 30.8 V)"
 		(exclude_from_sim no)
@@ -6411,7 +6720,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "68581eeb-d8fc-5339-bca1-10743e473a1d")
+		(uuid "ebd69f87-81f4-5ff8-a722-464c91ebafa6")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:MountingHole")
@@ -6423,7 +6732,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "ed5164ea-215c-54e3-8851-e52537e8a30c")
+		(uuid "81243506-a7ea-5d24-a433-65cbd51205c7")
 		(property "Reference" "H301"
 			(at 43.18 170.18 0)
 			(show_name no)
@@ -6520,7 +6829,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "ccdb1807-52b1-5391-8865-333fbafe3a7f")
+		(uuid "59c36f4f-11c9-5601-8d32-d5bfb7ae9390")
 		(property "Reference" "H302"
 			(at 58.42 170.18 0)
 			(show_name no)
@@ -6617,7 +6926,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "e796d038-97b0-5a22-8d1f-e19862df7764")
+		(uuid "4d6b6bc5-1c7d-5ab4-bc68-476503b5370a")
 		(property "Reference" "H303"
 			(at 73.66 170.18 0)
 			(show_name no)
@@ -6714,7 +7023,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "519464c6-f38b-557e-9999-9ea6d287dea9")
+		(uuid "8b8af29f-85dc-5189-8811-4826a0b1db3c")
 		(property "Reference" "H304"
 			(at 88.9 170.18 0)
 			(show_name no)

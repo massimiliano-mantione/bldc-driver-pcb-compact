@@ -12,6 +12,7 @@
 "SS34","D301,D303","bldc_dual_driver:D_SMA","C8678"
 "B5819W","D302,D401","bldc_dual_driver:D_SOD-123","C8598"
 "1.1A PTC","F301","bldc_dual_driver:Fuse_1206_3216Metric","C523825"
+"30A ATM","F302","bldc_dual_driver:Fuseholder_Blade_Mini_Keystone_3568","C5249699"
 "CAN A","J1","bldc_dual_driver:JST_GH_SM03B-GHS-TB_1x03-1MP_P1.25mm_Horizontal",""
 "CAN B","J2","bldc_dual_driver:JST_GH_SM03B-GHS-TB_1x03-1MP_P1.25mm_Horizontal",""
 "ENC1 (SPI bus 1)","J3","bldc_dual_driver:JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizontal",""
