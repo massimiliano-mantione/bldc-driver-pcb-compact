@@ -435,6 +435,54 @@ To do before routing:
   - SWD as test pads;
   - a smaller PSU switch.
 
+## Routing, first attempt (`tools/route_board.py` + Freerouting)
+
+What the script lays down (see its docstring):
+
+- F.Cu: per half bridge, solid zones for VBAT (bridge 10 uF + HS drain, 3
+  vias to In2), the phase node (HS source + LS drain + phase pad) and SP (LS
+  source + shunt), plus 2 GND vias at each shunt's GND end; the BATT+ ->
+  fuse run (also on B.Cu); fuse pin 2 -> C301 + with 4 vias to In2; GND
+  fill elsewhere.
+- In1.Cu: solid GND plane. Freerouting only drops vias to it.
+- In2.Cu: VBAT plane under the power stage (y 16.6-34.6 across the bar),
+  signal routing elsewhere; +3V3 is routed as tracks.
+- B.Cu: routing and GND fill.
+- C301 is now turned 180 degrees in `gen_layout.py`, so its + pad sits
+  right above fuse pin 2.
+
+Result of the last run (20 passes, about 10 minutes):
+
+- 1,746 tracks and vias, 56 connections left unrouted, no clearance errors
+  from the router. Three routing layers did barely better than two (58
+  unrouted with In2 as a +3V3 plane).
+- Where the leftovers are:
+  - Each DRV8323S's bottom pins to its power stage: GHx/SHx/GLx to the gate
+    resistors and FET source zones, SPx/SNx to the shunts and Kelvin
+    filters. These are the loops to route by hand anyway: GH next to SH, GL
+    next to its return, short.
+  - MCU -> DRV signals (PWM, SOx, CS, nFAULT, ENABLE, SPI): they must cross
+    the power band between the stem and the top half of the bar, where
+    In1 is GND, In2 is VBAT and F.Cu has the power zones, so only B.Cu (and
+    gaps on F.Cu) are left.
+  - A few local ones: +3V3 at the DRVs, +1V1 / VREG_AVDD at the RP2350B,
+    QSPI_SS, SWCLK, SW301's VBAT, GND top-bottom stitching.
+- Problems to fix by hand:
+  - Router tracks cross the BATT+ run on B.Cu and split its fill: keep the
+    run clear (it carries the battery current).
+  - 7 tracks are 0.15-0.3 mm from the board edge (the router's edge rule is
+    looser than JLCPCB's 0.3 mm).
+  - Many vias and long detours; the post-route optimizer was off (`-mt 0`)
+    to finish in time.
+- Ideas for the next round:
+  - Route the gate drive and the sense lines by hand first, lock them, then
+    autoroute the rest.
+  - Move the gate resistors closer to the DRVs (below them, on the way to
+    the FETs), so the gate loops get shorter and the caps row less crowded.
+  - Leave a signal channel through the power band: for example, end the In2
+    VBAT plane short of the centre on one side, or narrow the BATT+ run on
+    B.Cu.
+
 ## Layout notes (for the PCB step)
 
 - Net classes are in the project file:

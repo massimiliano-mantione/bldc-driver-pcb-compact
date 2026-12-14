@@ -55,7 +55,7 @@ Finally it checks that every footprint of the discrete board has a 3D model
 
 ## PCB (discrete board)
 
-`discrete/bldc_dual_driver_discrete.kicad_pcb` holds an initial placement, not routed,
+`discrete/bldc_dual_driver_discrete.kicad_pcb` holds the placement
 from `tools/gen_layout.py` (see *Discrete board placement* in
 `docs/design-notes.md`). The script runs under KiCad's Python and reads the
 netlist that `validate.sh` writes:
@@ -72,6 +72,23 @@ before routing anyway, to fill in the fields the script does not set.
 Board design rules live in the `.kicad_pro`, which `gen_project.py`
 rewrites. If you change rules in KiCad, port them to `BOARD_RULES` in the
 generator, or stop regenerating.
+
+### Routing (first attempt, autorouted)
+
+The board now also carries a first autorouted pass. It is a starting point
+to review and finish by hand, not a finished layout (see *Routing, first
+attempt* in `docs/design-notes.md`). To redo it from the placement:
+
+```
+tools/kicad-cli-bwrap.sh --python tools/gen_layout.py --force   # placement only
+tools/kicad-cli-bwrap.sh --python tools/route_board.py prep     # zones, stitching, route.dsn
+build/fr-sandbox.sh -de route.dsn -do route.ses -mp 20 -mt 0 --gui.enabled=false
+tools/kicad-cli-bwrap.sh --python tools/route_board.py import   # route.ses, refill
+```
+
+`build/fr-sandbox.sh` runs Freerouting (the Linux build with its bundled
+Java runtime, unpacked under `$FREEROUTING_DIR/linux/`) in a bubblewrap
+sandbox with no network. A run takes about 10 minutes.
 
 ## 3D models
 

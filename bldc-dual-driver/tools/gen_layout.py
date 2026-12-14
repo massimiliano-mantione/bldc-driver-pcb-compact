@@ -134,7 +134,7 @@ def place_center():
     put("H303", cx - 12.0, 29.6)             # clear of the zip tie's path
     put("H304", cx + 12.0, 29.6)
     # bulk (damping) capacitor right above the fuse, between the two bridges
-    put("C301", cx, 22.45)
+    put("C301", cx, 22.45, 180)               # + pad right, above fuse pin 2 (VBAT)
     # 5 V buck: input cap, regulator, inductor, output caps
     put("C303", cx - 2.5, 14.0, 90)           # PSU input ceramic
     put("U301", cx + 3.5, 15.6, 0)
