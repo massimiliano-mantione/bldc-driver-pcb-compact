@@ -52,13 +52,19 @@ def put(ref, x, y, rot=0):
 
 
 def put_motor(m, parts):
-    """parts: [(suffix, x, y, rot)] for motor 1 (left half).  Motor 2 is the
-    mirror image about the board's vertical centre line (rotation mirrored
-    too, which keeps two-pin parts and the symmetric packages lined up)."""
-    for ref, x, y, rot in parts:
+    """parts: [(suffix, x, y, rot[, flip])] for motor 1 (left half).  Motor 2 is
+    the mirror image about the board's vertical centre line.  Rotations are
+    mirrored too, which keeps two-pin parts and the symmetric packages lined
+    up; flip=True instead turns the part by 180 degrees (rot 180 -> 0), for
+    parts whose pin sides must swap left/right (the low-side FETs)."""
+    for p in parts:
+        ref, x, y, rot = p[:4]
+        flip = len(p) > 4 and p[4]
         r = "%s%d%s" % (ref[0], m, ref[1])
         if m == 1:
             put(r, x, y, rot)
+        elif flip:
+            put(r, W - x, y, rot + 180)
         else:
             put(r, W - x, y, 180 - rot if rot % 180 else rot)
 
@@ -67,65 +73,77 @@ def put_motor(m, parts):
 # Placement
 # ---------------------------------------------------------------------------
 
+DRV_X, DRV_Y = 19.8, 8.0        # DRV8323S centre (motor 1)
+ENC_X, ENC_Y = 3.6, 11.6        # encoder connector J3 (motor 1)
+PLUG_KEEPOUT = (6.85, 5.6, 11.6, 17.6)   # x0, y0, x1, y1 in front of J3
+
+
 def place_motor(m):
     parts = []
     # --- power stage: three half-bridge columns along the bottom edge ---------
-    # column: caps + gate resistors / high-side FET / low-side FET / shunt,
-    # with the phase pad beside the FETs (on the switch node).
+    # column, top to bottom: caps + gate resistors / high-side FET / low-side
+    # FET with the shunt beside it / phase wire pad on the bottom edge.
     for i, x0 in enumerate((0.2, 10.3, 20.4)):          # phases A, B, C
         hs, ls = 1 + 2 * i, 2 + 2 * i
         parts += [
-            (("C", "%02d" % (21 + 2 * i)), x0 + 2.6, 19.4, 0),    # 10 uF VBAT-GND
-            (("C", "%02d" % (20 + 2 * i)), x0 + 6.3, 19.4, 0),    # 100 nF VBAT-GND
-            (("R", "%02d" % hs), x0 + 8.6, 19.4, 90),             # HS gate resistor
-            (("R", "%02d" % ls), x0 + 9.8, 19.4, 90),             # LS gate resistor
-            (("Q", "%02d" % hs), x0 + 2.6, 23.2, 90),             # HS: drain up (VBAT)
-            (("Q", "%02d" % ls), x0 + 2.6, 27.8, 90),             # LS: source down (shunt)
-            (("RS", "%02d" % (1 + i)), x0 + 5.0, 32.6, 0),        # shunt, GND end right
-            (("J", "%02d" % (1 + i)), x0 + 7.6, 25.6, 0),         # phase wire pad
-            (("NT", "%02d" % (1 + i)), x0 + 9.6, 29.6, 0),        # Kelvin GND tie
+            (("C", "%02d" % (21 + 2 * i)), x0 + 2.6, 19.1, 0),    # 10 uF 1206 VBAT-GND
+            (("C", "%02d" % (20 + 2 * i)), x0 + 6.5, 19.1, 0),    # 100 nF VBAT-GND
+            (("R", "%02d" % hs), x0 + 8.6, 19.1, 90),             # HS gate resistor
+            (("R", "%02d" % ls), x0 + 9.8, 19.1, 90),             # LS gate resistor
+            # HS: drain (VBAT) up, source (phase) down
+            (("Q", "%02d" % hs), x0 + 2.6, 22.7, 90),
+            # LS: drain (phase) on the outer side, down to the pad; source on
+            # the inner side, into the shunt
+            (("Q", "%02d" % ls), x0 + 2.6, 27.1, 180, True),
+            # shunt, vertical: SP end at the bottom next to the LS source,
+            # GND end at the top with the Kelvin net tie
+            (("RS", "%02d" % (1 + i)), x0 + 7.4, 24.7, 90),
+            (("NT", "%02d" % (1 + i)), x0 + 9.75, 20.4, 0),
+            # phase wire pad on the bottom edge (copper 0.45 mm from the edge)
+            (("J", "%02d" % (1 + i)), x0 + 3.0, 32.55, 0),
         ]
     # --- DRV8323S and its local parts --------------------------------------
-    dx, dy = 15.6, 8.0
+    dx, dy = DRV_X, DRV_Y
     parts += [
         (("U", "01"), dx, dy, 0),
         (("C", "01"), dx - 4.7, dy - 2.0, 90),    # CPH-CPL
         (("C", "02"), dx - 6.3, dy - 2.0, 90),    # VCP
         (("C", "03"), dx - 4.7, dy + 1.8, 90),    # VM 100 nF
-        (("C", "04"), dx - 6.5, dy + 1.9, 90),    # VM 10 uF
+        (("C", "04"), dx - 6.9, dy + 1.9, 90),    # VM 10 uF (1206)
         (("C", "06"), dx - 1.6, dy - 4.6, 0),     # DVDD
         (("C", "05"), dx + 1.4, dy - 4.6, 0),     # +3V3
         (("C", "30"), dx + 3.5, dy - 4.6, 0),     # +3V3
         (("C", "10"), dx - 2.2, dy + 4.6, 0),     # Kelvin filters
         (("C", "11"), dx + 0.0, dy + 4.6, 0),
         (("C", "12"), dx + 2.2, dy + 4.6, 0),
-        (("U", "02"), 26.0, 15.3, 0),             # LM75B right above the VBAT feed
+        # LM75B on the VBAT feed into the bridges, beside C301
+        (("U", "02"), 34.8, 22.5, 90),
     ]
     put_motor(m, parts)
-    # encoder connector at the outer edge, below the mounting hole
-    jx, jy = 3.6, 11.8
-    put("J3" if m == 1 else "J4", jx if m == 1 else W - jx, jy, 270 if m == 1 else 90)
-    put("R2" if m == 1 else "R3", (dx + 5.0) if m == 1 else W - dx - 5.0, dy - 1.0, 90)
+    # encoder connector on the outer edge, opening inward (the plug and cable
+    # stay inside the board outline; PLUG_KEEPOUT keeps parts out of the way)
+    put("J3" if m == 1 else "J4", ENC_X if m == 1 else W - ENC_X, ENC_Y, 90 if m == 1 else 270)
+    put("R2" if m == 1 else "R3", (dx + 4.8) if m == 1 else W - dx - 4.8, dy + 2.0, 90)
 
 
 def place_center():
     cx = W / 2
-    # battery input: fuse at the bottom centre, battery pads on both sides of it
+    # battery fuse at the bottom centre; the battery pads are on the stem's
+    # sides (place_stem), the mounting holes on both sides of the fuse
     put("F302", cx - 4.96, 29.0, 0)           # pins 1 (x) and 2 (x + 9.92)
-    put("J301", cx - 11.4, 30.7)              # BATT+, next to fuse pin 1
-    put("J303", cx + 11.4, 30.7)              # BATT-
-    # bulk capacitors right above the fuse, feeding both bridges
-    put("C301", cx - 6.3, 22.45)
-    put("C302", cx + 6.3, 22.45)
+    put("H303", cx - 12.0, 29.6)             # clear of the zip tie's path
+    put("H304", cx + 12.0, 29.6)
+    # bulk (damping) capacitor right above the fuse, between the two bridges
+    put("C301", cx, 22.45)
     # 5 V buck: input cap, regulator, inductor, output caps
-    put("C303", cx - 6.4, 13.2)               # 220 uF PSU input
+    put("C303", cx - 2.5, 14.0, 90)           # PSU input ceramic
     put("U301", cx + 3.5, 15.6, 0)
     put("L301", cx + 9.0, 15.2)
     put("C305", cx + 3.5, 11.6, 0)
     put("C306", cx + 3.5, 9.4, 0)
     put("C307", cx + 7.0, 11.4, 0)
-    put("C308", cx + 12.5, 11.0, 0)
-    put("C309", cx + 12.5, 8.8, 0)
+    put("C308", cx + 12.2, 11.0, 0)
+    put("C309", cx + 9.0, 8.8, 0)
     # wires that go up (CAN x 2, 5 V out) along the top edge, in the middle
     put("J1", cx - 9.8, 3.4, 180)          # openings toward the front edge
     put("U2", cx - 1.25, 3.0, 0)
@@ -133,25 +151,33 @@ def place_center():
     put("R8", cx + 0.6, 7.2, 0)
     put("C3", cx + 2.6, 7.2, 0)
     put("J2", cx + 7.0, 3.4, 180)
-    put("J302", cx + 13.5, 3.7, 0)
-    put("F301", cx + 20.8, 2.0, 0)            # 5 V out: polyfuse + Schottky
-    put("D303", cx + 20.0, 7.4, 90)
+    put("J302", cx + 16.0, 5.0, 180)        # opening toward the front edge, like J1/J2
+    put("F301", cx + 16.6, 11.6, 0)           # 5 V out: polyfuse + Schottky
+    put("D303", cx + 16.6, 15.3, 0)
     # left of the centre: PSU input diode, 3.3 V LDO, VBUS OR-ing, VBAT sense
-    put("D301", 26.0, 2.4, 0)
-    put("U403", 24.0, 7.0, 0)
-    put("C421", 27.8, 7.0, 90)
-    put("C422", 29.95, 7.6, 90)
-    put("D302", 24.0, 10.6, 0)
-    put("R301", 28.4, 10.4, 0)
-    put("R302", 28.4, 11.6, 0)
-    put("C304", 30.5, 11.0, 90)
+    put("D301", 27.5, 4.5, 90)
+    put("U403", 27.5, 10.6, 0)
+    put("C421", 31.0, 10.6, 90)
+    put("C422", 33.2, 10.6, 90)
+    put("D302", 27.8, 14.4, 0)
+    put("R301", 32.4, 13.6, 0)
+    put("R302", 32.4, 14.8, 0)
+    put("C304", 34.4, 14.2, 90)
+    # 3V3 bulk, DRV SDO pull-up, enable/CAL pull-downs, I2C pull-ups
+    put("C1", 36.5, 9.0, 90)
+    put("C2", 38.6, 9.0, 90)
+    for i, r in enumerate(("R1", "R4", "R5", "R6", "R7")):
+        put(r, 35.6 + 1.2 * i, 16.3, 90)
 
 
 def place_stem():
     cx = W / 2
     y0 = H                                    # stem top
+    # battery wire pads in the stem's upper corners, on the side edges
+    put("J301", SX0 + 2.55, y0 + 3.6)         # BATT+ (to fuse pin 1, above)
+    put("J303", SX0 + STEM_W - 2.55, y0 + 3.6)   # BATT-
     # RP2350B: decoupling ring, flash on the right, core regulator on the left
-    ux, uy = cx, y0 + 7.4
+    ux, uy = cx, y0 + 10.5
     put("U401", ux, uy, 0)
     for i, c in enumerate(["C401", "C402", "C403", "C404", "C405", "C406", "C407"]):
         put(c, ux - 6.0 + 2.0 * i, uy - 6.6, 0)
@@ -159,40 +185,57 @@ def place_stem():
         put(c, ux - 6.7, uy - 4.6 + 1.6 * i, 0)
     for i, c in enumerate(["C412", "C413", "C414", "C420"]):
         put(c, ux + 6.7, uy - 4.6 + 1.6 * i, 0)
-    put("U402", cx + 10.7, y0 + 4.4, 90)
-    put("C416", 35.9, y0 + 1.6, 90)
-    put("L401", 35.9, y0 + 5.0, 90)
-    put("C415", 35.9, y0 + 8.5, 90)
-    put("C417", 33.4, y0 + 2.6, 90)
-    put("R405", 33.4, y0 + 5.6, 90)
-    put("C1", 33.4, y0 + 8.6, 90)
-    put("C2", 31.2, y0 + 3.4, 90)
-    for i, r in enumerate(("R1", "R4", "R5", "R6", "R7")):   # pull-ups / pull-downs
-        put(r, 32.8 + 1.3 * i, y0 + 11.8, 90)
+    put("U402", 57.0, y0 + 11.6, 90)
+    put("C416", 36.0, y0 + 7.7, 90)
+    put("L401", 36.0, y0 + 11.0, 90)
+    put("C415", 36.0, y0 + 14.4, 90)
+    put("C417", 34.3, y0 + 8.0, 90)
+    put("R405", 34.3, y0 + 11.0, 90)
+    put("J402", 31.7, y0 + 9.4, 0)            # SWD, along the left edge
     # crystal under the RP2350B
-    put("Y401", cx, y0 + 15.6, 0)
-    put("C418", cx - 3.4, y0 + 15.6, 90)
-    put("C419", cx + 3.4, y0 + 15.6, 90)
-    put("R406", cx + 4.8, y0 + 15.6, 90)
+    put("Y401", cx, y0 + 18.0, 0)
+    put("C418", cx - 3.4, y0 + 18.0, 90)
+    put("C419", cx + 3.4, y0 + 18.0, 90)
+    put("R406", cx + 4.8, y0 + 18.0, 90)
     # rear edge: power switch, USB-C, RESET / BOOT
     put("SW301", 36.0, y0 + STEM_L - 5.65, 0)   # front face on the rear edge, lever out
-    put("J401", cx + 2.3, y0 + 26.4, 0)
-    put("R401", cx - 1.6, y0 + 19.0, 90)
-    put("R402", cx - 0.4, y0 + 19.0, 90)
-    put("R403", cx + 5.0, y0 + 19.0, 90)
-    put("R404", cx + 6.2, y0 + 19.0, 90)
-    put("D401", 38.5, y0 + 16.2, 0)
-    put("SW401", 56.95, y0 + 18.0, 90)        # RESET
-    put("SW402", 56.95, y0 + 25.7, 90)        # BOOT
-    put("R408", 52.1, y0 + 15.2, 90)
-    put("R409", 50.9, y0 + 15.2, 90)
-    put("R407", 53.3, y0 + 15.2, 90)
-    put("J402", 32.1, y0 + 21.35, 90)          # SWD pads (no header)
-    # mounting holes: upper corners of the bar, sides of the stem
+    put("J401", cx + 1.6, y0 + 26.4, 0)
+    put("R401", cx - 2.6, y0 + 20.5, 0)
+    put("R402", cx - 0.6, y0 + 20.5, 0)
+    put("R403", cx + 3.6, y0 + 20.5, 0)
+    put("R404", cx + 5.6, y0 + 20.5, 0)
+    put("SW401", 34.6, y0 + 20.0, 0)          # RESET
+    put("R408", 39.6, y0 + 20.3, 90)
+    put("R409", 40.8, y0 + 20.3, 90)
+    put("SW402", 56.95, y0 + 25.0, 90)        # BOOT
+    put("D401", 58.4, y0 + 18.75, 90)
+    put("R407", 55.2, y0 + 18.7, 90)
+    # mounting holes: upper corners of the bar (H303/H304 beside the fuse)
     put("H301", 2.8, 2.8)
     put("H302", W - 2.8, 2.8)
-    put("H303", 32.8, y0 + 17.0)
-    put("H304", 57.2, y0 + 11.6)
+
+
+# Zip-tie slots for the battery leads: a pair in front of each battery pad
+# (toward the bar, where the cells are), 4.8 mm apart, so a tie through them
+# wraps the lead under the board 3-6 mm from its solder joint and takes the
+# pull of plugging the battery off the joint.  1.2 x 2.8 mm, for 2.5 mm ties.
+TIE_SLOT_W, TIE_SLOT_L, TIE_SLOT_Y = 1.2, 2.8, 33.0
+TIE_SLOT_X = (SX0 - 0.4, SX0 + 5.6)       # left pad; the right one is mirrored
+
+
+def tie_slots():
+    out = []
+    for x in TIE_SLOT_X:
+        out += [(x, TIE_SLOT_Y, TIE_SLOT_W, TIE_SLOT_L),
+                (W - x, TIE_SLOT_Y, TIE_SLOT_W, TIE_SLOT_L)]
+    return out
+
+
+def keepouts():
+    """Rule areas (x0, y0, x1, y1, name): no footprints in front of the
+    encoder connectors, where the plug and its cable go."""
+    x0, y0, x1, y1 = PLUG_KEEPOUT
+    return [(x0, y0, x1, y1, "J3 plug"), (W - x1, y0, W - x0, y1, "J4 plug")]
 
 
 def build_placement():
@@ -249,6 +292,46 @@ def add_outline(board):
         seg.SetLayer(pcbnew.Edge_Cuts)
         seg.SetWidth(pcbnew.FromMM(0.1))
         board.Add(seg)
+
+
+def edge_item(board, shape):
+    item = pcbnew.PCB_SHAPE(board)
+    item.SetShape(shape)
+    item.SetLayer(pcbnew.Edge_Cuts)
+    item.SetWidth(pcbnew.FromMM(0.1))
+    board.Add(item)
+    return item
+
+
+def add_slot(board, cx, cy, w, l):
+    """Oval cutout on Edge.Cuts, long side along y."""
+    r = w / 2
+    y0, y1 = cy - l / 2 + r, cy + l / 2 - r
+    for x in (cx - r, cx + r):
+        seg = edge_item(board, pcbnew.SHAPE_T_SEGMENT)
+        seg.SetStart(mm(x, y0))
+        seg.SetEnd(mm(x, y1))
+    for yc, sign in ((y0, -1), (y1, 1)):
+        arc = edge_item(board, pcbnew.SHAPE_T_ARC)
+        arc.SetArcGeometry(mm(cx - r, yc), mm(cx, yc + sign * r), mm(cx + r, yc))
+
+
+def add_keepouts(board):
+    for x0, y0, x1, y1, name in keepouts():
+        z = pcbnew.ZONE(board)
+        z.SetIsRuleArea(True)
+        z.SetZoneName(name)
+        z.SetLayer(pcbnew.F_Cu)
+        z.SetDoNotAllowFootprints(True)
+        z.SetDoNotAllowTracks(False)
+        z.SetDoNotAllowVias(False)
+        z.SetDoNotAllowPads(False)
+        z.SetDoNotAllowZoneFills(False)
+        ol = z.Outline()
+        ol.NewOutline()
+        for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)):
+            ol.Append(mm(x, y))
+        board.Add(z)
 
 
 def sgn(v):
@@ -329,6 +412,9 @@ def main():
 
     stale = sorted(set(PLACE) - {c["ref"] for c in comps})
     add_outline(board)
+    add_keepouts(board)
+    for slot in tie_slots():
+        add_slot(board, *slot)
     pcbnew.SaveBoard(a.out, board)
     print("wrote %s: %d footprints, %d nets, board %gx%g mm + stem %gx%g mm"
           % (os.path.relpath(a.out, ROOT), len(comps), len(nets), W, H, STEM_W, STEM_L))

@@ -5313,7 +5313,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10uF/25V"
+		(property "Value" "10uF/50V X7R"
 			(at 175.26 223.52 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5324,7 +5324,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "bldc_dual_driver:C_0805_2012Metric"
+		(property "Footprint" "bldc_dual_driver:C_1206_3216Metric"
 			(at 172.72 222.25 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5357,7 +5357,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C15850"
+		(property "LCSC" "C89632"
 			(at 172.72 222.25 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7763,7 +7763,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10uF/25V"
+		(property "Value" "10uF/50V X7R"
 			(at 287.02 49.53 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7774,7 +7774,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "bldc_dual_driver:C_0805_2012Metric"
+		(property "Footprint" "bldc_dual_driver:C_1206_3216Metric"
 			(at 284.48 48.26 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7807,7 +7807,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C15850"
+		(property "LCSC" "C89632"
 			(at 284.48 48.26 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7818,7 +7818,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "CL31B106KBHNNNE"
 			(at 284.48 48.26 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9697,7 +9697,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10uF/25V"
+		(property "Value" "10uF/50V X7R"
 			(at 337.82 49.53 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9708,7 +9708,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "bldc_dual_driver:C_0805_2012Metric"
+		(property "Footprint" "bldc_dual_driver:C_1206_3216Metric"
 			(at 335.28 48.26 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9741,7 +9741,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C15850"
+		(property "LCSC" "C89632"
 			(at 335.28 48.26 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9752,7 +9752,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "CL31B106KBHNNNE"
 			(at 335.28 48.26 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11631,7 +11631,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10uF/25V"
+		(property "Value" "10uF/50V X7R"
 			(at 388.62 49.53 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11642,7 +11642,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "bldc_dual_driver:C_0805_2012Metric"
+		(property "Footprint" "bldc_dual_driver:C_1206_3216Metric"
 			(at 386.08 48.26 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11675,7 +11675,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C15850"
+		(property "LCSC" "C89632"
 			(at 386.08 48.26 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11686,7 +11686,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "CL31B106KBHNNNE"
 			(at 386.08 48.26 0)
 			(show_name no)
 			(do_not_autoplace no)

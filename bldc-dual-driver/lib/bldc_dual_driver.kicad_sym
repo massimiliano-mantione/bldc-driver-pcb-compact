@@ -1615,16 +1615,17 @@
 			)
 		)
 		(property "Value" "5V OUT"
-			(at 0 -5.08 0)
+			(at 1.27 -5.08 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Footprint" "bldc_dual_driver:Molex_KK-254_AE-6410-02A_1x02_P2.54mm_Vertical"
+		(property "Footprint" "bldc_dual_driver:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1646,7 +1647,7 @@
 				)
 			)
 		)
-		(property "Description" "5 V output for the main MCU board. 2.54 mm polarized wafer header, Molex KK 254 compatible (CJT A2541WV-2P; mates with KK 254 / A2541H housings). Pin 1 = GND, pin 2 = 5 V (fused, reverse-blocked)"
+		(property "Description" "5 V output for the main MCU board. JST PH 2 mm, side entry, SMD, 2 A (S2B-PH-SM4-TB; mates with a PHR-2 housing). Pin 1 = GND, pin 2 = 5 V (fused, reverse-blocked)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1668,7 +1669,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Connector*:*_1x??_*"
+		(property "ki_fp_filters" "Connector*:*_1x??-1MP*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1679,7 +1680,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C225477"
+		(property "LCSC" "C295747"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1690,7 +1691,7 @@
 				)
 			)
 		)
-		(property "MPN" "A2541WV-2P"
+		(property "MPN" "S2B-PH-SM4-TB(LF)(SN)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1735,6 +1736,24 @@
 					(type none)
 				)
 			)
+			(polyline
+				(pts (xy -1.016 -4.572) (xy 1.016 -4.572))
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "Mounting"
+				(at 0 -4.191 0)
+				(effects
+					(font
+						(size 0.381 0.381)
+					)
+				)
+			)
 			(pin passive line
 				(at -5.08 0 0)
 				(length 3.81)
@@ -1764,6 +1783,24 @@
 					)
 				)
 				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 3.048)
+				(name "MountPin"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "MP"
 					(effects
 						(font
 							(size 1.27 1.27)

@@ -386,8 +386,8 @@ STOCK = {
                      "JST_GH_SM03B-GHS-TB_1x03-1MP_P1.25mm_Horizontal", "", "SM03B-GHS-TB"),
     "Conn_SPI_GH6": ("Connector_Generic_MountingPin", "Conn_01x06_MountingPin",
                      "JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizontal", "", "SM06B-GHS-TB"),
-    "Conn_5V_OUT": ("Connector_Generic", "Conn_01x02", "Molex_KK-254_AE-6410-02A_1x02_P2.54mm_Vertical",
-                    "C225477", "A2541WV-2P"),
+    "Conn_5V_OUT": ("Connector_Generic_MountingPin", "Conn_01x02_MountingPin", "JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal",
+                    "C295747", "S2B-PH-SM4-TB(LF)(SN)"),
     "Fuse_Blade_Mini": ("Device", "Fuse", "Fuseholder_Blade_Mini_Keystone_3568", "C5249699", "3568"),
     "Polyfuse": ("Device", "Polyfuse", "Fuse_1206_3216Metric", "C523825", "SMD1206P110TF/16"),
     "Conn_SWD": ("Connector_Generic", "Conn_01x03", "PinHeader_1x03_P2.54mm_Vertical", "", ""),
@@ -423,6 +423,7 @@ STOCK_FOOTPRINTS = {
     "C_0402_1005Metric": "Capacitor_SMD",
     "C_0603_1608Metric": "Capacitor_SMD",
     "C_0805_2012Metric": "Capacitor_SMD",
+    "C_1206_3216Metric": "Capacitor_SMD",
     "CP_Elec_8x10.5": "Capacitor_SMD",
     "D_SMA": "Diode_SMD",
     "D_SOD-123": "Diode_SMD",
@@ -436,7 +437,7 @@ STOCK_FOOTPRINTS = {
     "JST_GH_SM03B-GHS-TB_1x03-1MP_P1.25mm_Horizontal": "Connector_JST",
     "JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizontal": "Connector_JST",
     "PinHeader_1x03_P2.54mm_Vertical": "Connector_PinHeader_2.54mm",
-    "Molex_KK-254_AE-6410-02A_1x02_P2.54mm_Vertical": "Connector_Molex",
+    "JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal": "Connector_JST",
     "Fuse_1206_3216Metric": "Fuse",
     "Fuseholder_Blade_Mini_Keystone_3568": "Fuse",
     "MountingHole_3.2mm_M3": "MountingHole",
@@ -489,8 +490,8 @@ def build_library(sym_dir):
                                        "(PTTC SMD1206P110TF/16)")
         if name == "Conn_5V_OUT":
             set_prop(s, "Value", "5V OUT")
-            set_prop(s, "Description", "5 V output for the main MCU board. 2.54 mm polarized wafer header, Molex KK 254 "
-                                       "compatible (CJT A2541WV-2P; mates with KK 254 / A2541H housings). "
+            set_prop(s, "Description", "5 V output for the main MCU board. JST PH 2 mm, side entry, SMD, 2 A "
+                                       "(S2B-PH-SM4-TB; mates with a PHR-2 housing). "
                                        "Pin 1 = GND, pin 2 = 5 V (fused, reverse-blocked)")
         if name == "Conn_BattPad":
             set_prop(s, "Value", "BATT")
@@ -1104,7 +1105,7 @@ def motor_sheet():
         ("C@01", "CPH", "CPL", "47nF/50V", "C_0603_1608Metric", ""),
         ("C@02", "VBAT", "VCP", "1uF/25V", "C_0603_1608Metric", "C15849"),
         ("C@03", "VBAT", "GND", "100nF/50V", "C_0603_1608Metric", "C14663"),
-        ("C@04", "VBAT", "GND", "10uF/25V", "C_0805_2012Metric", "C15850"),
+        ("C@04", "VBAT", "GND", "10uF/50V X7R", "C_1206_3216Metric", "C89632"),
         ("C@05", "+3V3", "GND", "100nF", "C_0402_1005Metric", "C1525"),
         ("C@06", "DVDD", "GND", "1uF/25V", "C_0603_1608Metric", "C15849"),
     ]
@@ -1157,8 +1158,10 @@ def motor_sheet():
         # bridge decoupling
         sh.place("C", "C@%02d" % (20 + 2 * i), xp + 12.7, 48.26, nets={"1": "VBAT", "2": "GND"},
                  value="100nF/50V", footprint="C_0603_1608Metric", props={"LCSC": "C14663"})
+        # 50 V X7R 1206: keeps ~60 % of its capacitance at 16.8 V (a 25 V 0805 keeps 30-40 %)
         sh.place("C", "C@%02d" % (21 + 2 * i), xp + 27.94, 48.26, nets={"1": "VBAT", "2": "GND"},
-                 value="10uF/25V", footprint="C_0805_2012Metric", props={"LCSC": "C15850"})
+                 value="10uF/50V X7R", footprint="C_1206_3216Metric",
+                 props={"LCSC": "C89632", "MPN": "CL31B106KBHNNNE"})
     sh.text("Each half bridge: high side Q (odd), low side Q (even), 10R gate resistors,\n"
             "2 mOhm low-side shunt with Kelvin sense (SPx at the FET source pad, SNx via the\n"
             "net tie at the shunt GND pad), 1 nF C0G across SPx/SNx, local 100n + 10u bypass.",
@@ -1209,20 +1212,25 @@ def power_sheet():
     else:
         sh.place("Conn_XT60", "J301", 33.02, 63.5, nets={"1": "GND", "2": "VBAT_IN"}, value="XT60PW-M (BATT)")
     sh.place("Fuse_Blade_Mini", "F302", 71.12, 63.5, rot=90, nets={"1": "VBAT_IN", "2": "VBAT"})
-    sh.place("CP", "C301", 91.44, 63.5, nets={"1": "VBAT", "2": "GND"}, value="100uF/35V low-ESR")
-    sh.place("CP", "C302", 114.3, 63.5, nets={"1": "VBAT", "2": "GND"}, value="100uF/35V low-ESR")
+    # one bulk electrolytic: its ESR damps the battery-lead inductance against the bridges'
+    # ceramics (hot plug, braking), which the 30 V MOSFETs need; the ripple current is
+    # carried by the ceramics at each half bridge
+    sh.place("CP", "C301", 91.44, 63.5, nets={"1": "VBAT", "2": "GND"}, value="220uF/35V low-ESR",
+             props={"LCSC": "C2162971", "MPN": "35TKV220M8X10.5"})
     sh.flag("VBAT", 134.62, 50.8)
     sh.flag("GND", 152.4, 50.8)
     sh.text("4S LiPo input (12.8-16.8 V), up to 2 x 18 A peak.\n"
             "VBAT goes straight to both motor channels.\n"
-            "F302: 30 A Mini (ATM/APM) blade fuse right after the battery + (Keystone 3568 holder).",
+            "F302: 30 A Mini (ATM/APM) blade fuse right after the battery + (Keystone 3568 holder).\n"
+            "C301: bus damping (ESR ~80 mOhm vs ~60 uF of bridge ceramics); ripple is on the ceramics.",
             25.4, 33.02)
 
     # PSU branch: switch -> Schottky -> cap -> Mini560
     sh.place("SW_SPDT", "SW301", 40.64, 114.3, nets={"2": "VBAT", "1": "VSW", "3": "NC"},
              value="PSU ON/OFF")
     sh.place("SS34", "D301", 66.04, 114.3, rot=180, nets={"2": "VSW", "1": "VPSU"})
-    sh.place("CP", "C303", 86.36, 116.84, nets={"1": "VPSU", "2": "GND"}, value="220uF/35V low-ESR")
+    sh.place("C", "C303", 86.36, 116.84, nets={"1": "VPSU", "2": "GND"}, value="10uF/50V X7R",
+             footprint="C_1206_3216Metric", props={"LCSC": "C89632", "MPN": "CL31B106KBHNNNE"})
     sh.flag("VPSU", 101.6, 101.6)
     if onboard_psu():
         onboard_buck(sh)
@@ -1240,7 +1248,7 @@ def power_sheet():
                      "USB can be plugged in while the board is powered, and neither back-feeds the other.\n"
                      % psu_name())
     sh.text("Switch only cuts the 5 V PSU (logic); the motor bus stays on VBAT.\n" + vbus_note +
-            "SW301 must be rated >= 0.5 A at >= 30 VDC (C303 inrush): G-Switch SS-12D37-G030, DC 250 V 0.5 A." +
+            "SW301: G-Switch SS-12D37-G030, DC 250 V 0.5 A (>= 0.5 A at >= 30 VDC for the PSU input caps)." +
             ("\nU301 AP63205 (fixed 5 V, 2 A, 35 V max in) replaces the Mini560: datasheet Fig. 1 / Table 3\n"
              "values (10 uF in, 100 nF BST, 4.7 uH, 2 x 22 uF out). EN tied to VIN; FB is the 5 V sense.\n"
              "Layout: C305/C306 at VIN-GND, short SW node, C308/C309 return next to U301 GND."
@@ -1253,8 +1261,8 @@ def power_sheet():
     # this board's 5 V rail.
     sh.place("Polyfuse", "F301", 190.5, 53.34, nets={"1": "+5V", "2": "5V_OUT_F"})
     sh.place("SS34", "D303", 205.74, 53.34, rot=90, nets={"2": "5V_OUT_F", "1": "5V_OUT"})
-    sh.place("Conn_5V_OUT", "J302", 233.68, 50.8, nets={"1": "GND", "2": "5V_OUT"})
-    sh.text("J302: 5 V to the main MCU board (KK 254 type, polarized). 1 = GND, 2 = 5V_OUT.\n"
+    sh.place("Conn_5V_OUT", "J302", 233.68, 50.8, nets={"1": "GND", "2": "5V_OUT", "MP": "NC"})
+    sh.text("J302: 5 V to the main MCU board (JST PH, side entry, 2 A). 1 = GND, 2 = 5V_OUT.\n"
             "F301 1.1 A hold / 2.2 A trip polyfuse, D303 blocks current back from the main\n"
             "boards' USB. 5V_OUT is about 4.6 V at 1 A. Max ~1 A continuous (F301 hold).",
             167.64, 25.4)

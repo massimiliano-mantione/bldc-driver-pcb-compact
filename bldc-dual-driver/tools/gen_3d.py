@@ -26,6 +26,7 @@ GOLD = (0.86, 0.69, 0.27)
 YELLOW = (0.93, 0.76, 0.12)
 COPPER = (0.80, 0.47, 0.25)
 WHITE = (0.92, 0.92, 0.92)
+IVORY = (0.93, 0.91, 0.84)
 
 
 def qfn80():
@@ -107,12 +108,32 @@ def usb_c_hro_31_m_12():
     return m
 
 
+def jst_ph_s2b_sm4():
+    """JST S2B-PH-SM4-TB, 2-pin PH (2 mm) side-entry SMD header.  Body 6.0 mm
+    wide, footprint y -1.6..4.4 (model y = -footprint y), opening at footprint
+    y = +4.4.  Height 5.5 mm, the JLCPCB listing's figure (check the drawing)."""
+    m = Model("JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal")
+    h = 5.5
+    m.box(-3.0, -4.4, 0.0, 3.0, 1.6, h, IVORY)
+    m.box(-2.3, -4.45, 0.9, 2.3, -4.35, h - 0.9, BLACK)          # mating opening
+    for x in (-1.0, 1.0):                                        # signal pins, out the back
+        m.box(x - 0.25, 1.6, 0.0, x + 0.25, 4.3, 0.2, TIN)
+        m.box(x - 0.25, 1.6, 0.0, x + 0.25, 1.8, 1.5, TIN)
+    for sx in (-1, 1):                                           # retention tabs
+        m.box(sx * 2.75, -4.2, 0.0, sx * 3.95, -1.6, 0.2, TIN)    # foot on the MP pad
+        m.box(sx * 3.0, -4.2, 0.0, sx * 3.2, -1.6, 3.0, TIN)      # plate up the side
+    return m
+
+
 def solder_wire(name, core_d, od):
-    """Wire soldered upright into a pad: bare conductor, then the insulation."""
+    """Wire inserted from the bottom (nothing sticks up in the camera's view):
+    solder fillet on top, bare conductor through the board, then the
+    insulation hanging below it (the board's bottom face is at z = -1.6)."""
     def build():
         m = Model(name)
-        m.cyl(0, 0, core_d / 2, -1.6, 2.0, COPPER, n=20)
-        m.cyl(0, 0, od / 2, 2.0, 12.0, BLACK, n=28)
+        m.cyl(0, 0, core_d / 2 + 0.3, 0.0, 0.4, COPPER, n=20)       # fillet
+        m.cyl(0, 0, core_d / 2, -3.6, 0.4, COPPER, n=20)
+        m.cyl(0, 0, od / 2, -13.6, -3.6, BLACK, n=28)
         return m
     return build
 
@@ -138,6 +159,8 @@ MODELS = {
     "AMASS_XT60PW-M_1x02_P7.20mm_Horizontal": (xt60pw_m, "AMASS_XT60PW-M_1x02_P7.20mm_Horizontal.step"),
     "SW_Push_1P1T_XKB_TS-1187A": (ts1187a, "SW_Push_1P1T_XKB_TS-1187A.step"),
     "USB_C_Receptacle_HRO_TYPE-C-31-M-12": (usb_c_hro_31_m_12, "USB_C_Receptacle_HRO_TYPE-C-31-M-12.step"),
+    "JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal": (jst_ph_s2b_sm4,
+                                                         "JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal.step"),
     "SW_Slide_SPDT_Angled_GSwitch_SS-12D37-G030": (ss12d37, "SW_Slide_SPDT_Angled_GSwitch_SS-12D37-G030.step"),
     # phase wire, 1.5 mm^2: 1.7 mm conductor, 3.9 mm insulation
     "SolderWire-1.5sqmm_1x01_D1.7mm_OD3.9mm": (solder_wire("SolderWire-1.5sqmm_D1.7mm_OD3.9mm", 1.7, 3.9),

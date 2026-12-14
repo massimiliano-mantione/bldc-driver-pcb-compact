@@ -9,7 +9,7 @@ bare-RP2350B copy in `rp2350b-bare/`, and `discrete/`, with no external boards a
 | Sheet | File | Content |
 |---|---|---|
 | Root | `bldc_dual_driver.kicad_sch` | Core2350B, pull-ups/downs, CAN (SN65HVD230 + 2x JST-GH), angle-sensor ports, SWD header |
-| Power | `power.kicad_sch` | XT60 battery input, bulk caps, PSU switch, SS34, 220 uF, Mini560 (on-board buck in `discrete/`), VBUS diode, J302 5 V output, VBAT divider, mounting holes |
+| Power | `power.kicad_sch` | battery input (XT60, pads in `discrete/`), fuse, bulk cap, PSU switch, SS34, Mini560 (on-board buck in `discrete/`), VBUS diode, J302 5 V output, VBAT divider, mounting holes |
 | Motor 1 / Motor 2 | `motor_driver.kicad_sch` (used twice) | DRV8323S, 6x AON7544, 3x 2 mOhm shunts, decoupling, phase pads, LM75B |
 
 Reference designators: root 1-99, motor 1 = 1xx, motor 2 = 2xx, power sheet = 3xx.
@@ -74,13 +74,19 @@ Reference designators: root 1-99, motor 1 = 1xx, motor 2 = 2xx, power sheet = 3x
     (DO-214AC) part. The footprint is D_SMA.
 13. **5 V output for the main MCU board (J302, all variants).** The path is
     +5V -> F301 -> D303 -> J302 pin 2.
-    - J302 is a 2-pin 2.54 mm polarized wafer header, Molex KK 254 compatible: CJT
-      A2541WV-2P, LCSC C225477, footprint
-      `Molex_KK-254_AE-6410-02A_1x02_P2.54mm_Vertical`. The polarizing wall and
-      friction ramp only let the plug go in one way round.
+    - J302 is a JST PH 2-pin (2 mm pitch) side-entry SMD header:
+      S2B-PH-SM4-TB(LF)(SN), LCSC C295747 (JLCPCB extended part), footprint
+      `JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal`. Rated 2 A per
+      contact, which covers F301's 1.1 A hold (more flows only briefly,
+      until F301 trips). A JST GH like the CAN sockets is rated only 1 A. It is polarized and
+      latching, and about 5.5 mm high (JLCPCB listing; check the JST drawing).
+      On the discrete board it opens toward the front edge, like J1/J2. It
+      replaced a vertical KK 254 header, which stood about 12 mm plus the
+      plug in the camera's view. KiCad ships no 3D model for it; the one in
+      `lib/bldc_dual_driver.3dshapes` is from `tools/gen_3d.py`.
     - Pinout: pin 1 = GND, pin 2 = 5V_OUT. This is the same convention as the XT60
-      (pin 1 = minus). Cable side: a KK 254 2-pin crimp housing (Molex 22-01-3027)
-      or the CJT A2541H-2P equivalent.
+      (pin 1 = minus). Cable side: a JST PHR-2 housing with SPH-002T-P0.5S
+      crimps (24-32 AWG; use 24 AWG for 1 A).
     - **F301** is a PTC fuse, 1.1 A hold / 2.2 A trip, 16 V, 1206: PTTC
       SMD1206P110TF/16, LCSC C523825. A short on the cable trips F301 before the
       5 V regulator reaches its limit, so this board keeps running. The fuse resets
@@ -159,10 +165,46 @@ Reference designators: root 1-99, motor 1 = 1xx, motor 2 = 2xx, power sheet = 3x
   larger drain pad.
 - **MOSFET voltage margin.** The 30 V parts on a 16.8 V bus leave about 13 V for
   ringing. Keep the bridge loops tight, or move to 40 V parts.
-- **Capacitor ratings.**
-  - 10 uF/25 V X5R in 0805 keeps only about 30-40 % of its capacitance at 16.8 V.
-    Consider 1206 / 35-50 V for the bridge and VM bulk.
-  - 100 uF / 220 uF electrolytics: pick low-ESR 35 V SMD parts in stock at JLCPCB.
+- **To decide later: bus TVS and 40 V MOSFETs.** C301 damps the hot-plug and
+  braking ringing, but nothing limits the bus if the motors regenerate while
+  the battery is disconnected (fuse blown, connector pulled while the robot
+  is pushed or coasting). The bus capacitors alone then charge up past 30 V.
+  - TVS across VBAT-GND, next to C301 on the fuse output: SMBJ/SMCJ with
+    about 20 V standoff (for example SMCJ20A: clamps around 32 V at its
+    rated pulse current; check the clamp voltage at the expected current
+    against the FET rating). It costs one SMB/SMC footprint near C301.
+  - 40 V MOSFETs in the same DFN 3x3 footprint as the AON7544 (compare
+    R_DS(on), Qg and JLCPCB stock). This would give the margin the 60 V
+    parts give the BeagleConnect QuadESC.
+  - Firmware: limit regenerative braking current, and stop driving when
+    VBAT sense (R301/R302) rises above a threshold.
+  - The options combine; a TVS plus 40 V FETs is the robust choice.
+- **Bus capacitors: ceramics at the bridges, one damping electrolytic.**
+  - Each half bridge (Cx21/Cx23/Cx25) and each DRV8323S VM pin (Cx04) has a
+    10 uF/50 V X7R 1206 (Samsung CL31B106KBHNNNE, C89632) plus 100 nF. A 50 V
+    1206 keeps about 60 % of its capacitance at 16.8 V; the earlier 25 V 0805
+    kept 30-40 %. These ceramics carry the PWM ripple current: tens of amps,
+    which no electrolytic of this size can take.
+  - C301 is a single 220 uF/35 V low-ESR electrolytic at the fuse output
+    (Rubycon 35TKV220M8X10.5, C2162971, 80 mOhm at 100 kHz). Its job is
+    damping, not ripple:
+    - The battery-lead inductance and roughly 60 uF of effective ceramic
+      capacitance form an almost lossless LC circuit.
+    - On hot plug, or when the current reverses during braking, that circuit
+      can ring to about twice the battery voltage, about 34 V, which is above
+      the AON7544's 30 V.
+    - About 4x the ceramic capacitance, with an ESR of a few tens of mOhm,
+      damps it. Keep C301 even on the minisumo.
+  - This follows the BeagleConnect QuadESC: 2.2 uF per half bridge plus
+    10 uF per motor on the board, with a 1000 uF electrolytic fitted on the
+    battery leads. That board has 60 V MOSFETs.
+  - C303, the PSU input after SW301 and D301, is a 10 uF/50 V ceramic.
+    - The 220 uF electrolytic it replaces only gave ride-through. That is not
+      needed on 4S: the AP63205 runs down to 3.8 V.
+    - SW301's contact resistance and D301 damp the charging of the input
+      ceramics when the switch closes.
+    - To check on the first build: VPSU with a scope as SW301 closes. The
+      AP63205 VIN absolute maximum is 35 V.
 - **SW301** is now the G-Switch SS-12D37-G030 (C2848913, DC 250 V 0.5 A, right
   angle) with a footprint drawn from its datasheet. Check that footprint against
   a sample before ordering (see *Discrete board placement*).
@@ -238,7 +280,7 @@ Mini560 module replaced by an on-board buck. The MCU sheet is the same as in
 |---|---|---|---|
 | U301 AP63205WU-7 | 5 V fixed, 2 A, 1.1 MHz, TSOT-23-6 | C2071056 | 3.8-32 V in, 35 V abs max: plenty of margin on 4S (16.8 V) |
 | L301 SWPA4030S4R7MT | 4.7 uH, 2 A, 4x4 mm | C57269 | Datasheet Table 3 value |
-| C305 + C306 | 10 uF/25 V 0805 + 100 nF/50 V | C15850, C14663 | VIN bypass, right at U301 (C303 220 uF stays as bulk) |
+| C305 + C306 | 10 uF/25 V 0805 + 100 nF/50 V | C15850, C14663 | VIN bypass, right at U301 (with C303 10 uF/50 V 1206 on VPSU) |
 | C307 | 100 nF | C1525 | BST-SW bootstrap |
 | C308, C309 | 2 x 22 uF/25 V 0805 | C45783 | Output, datasheet Table 3 |
 
@@ -275,37 +317,56 @@ below it, and the logic boards are above it, near the camera. So:
   - The parts' courtyards alone add up to about 2,700 mm^2, so the bar alone
     could not hold them.
 - **High current stays along the bottom edge of the bar.**
-  - Battery pads J301 (+) and J303 (-) sit on both sides of the F302 fuse
-    holder, at the bottom centre.
-  - The C301/C302 bulk capacitors sit right above the fuse.
-  - From there VBAT and GND run left and right to the bridges.
+  - The F302 fuse holder sits at the bottom centre, with the C301 bulk
+    (damping) electrolytic right above it. From there VBAT and GND run left
+    and right to the bridges.
   - Each motor has three half-bridge columns. Top to bottom, each column has:
     - the 10 uF + 100 nF bridge capacitors and the two gate resistors;
-    - the high-side FET (drain up, to VBAT), then the low-side FET;
-    - the shunt along the bottom edge, with its Kelvin net tie.
-  - The phase pad sits beside the FETs, on the switch node.
+    - the high-side FET (drain up, to VBAT, source down);
+    - the low-side FET, turned so its drain (the phase) faces the outer side
+      and its source faces the shunt. On motor 2 it is turned 180 degrees
+      instead of mirrored, so its gate pin ends up next to the shunt's SP
+      pad: take that gate trace out downward or through a via;
+    - the phase wire pad, on the bottom edge (copper 0.45 mm from the edge).
+  - The shunt stands vertically beside the low-side FET: SP at the bottom,
+    next to the source pins; GND at the top, with the Kelvin net tie.
+  - The LM75Bs (U102/U202) sit beside C301, on the VBAT feed into each
+    motor's bridges.
+- **Battery wire pads** J301 (+) and J303 (-) are in the stem's upper
+  corners, on its side edges, clear of the cells under the bar.
+  - VBAT_IN runs from J301 to fuse pin 1 above the RP2350B's decoupling row
+    (keep about 3 mm free there, and double it on an inner layer: the full
+    battery current flows through it). J303 goes straight into the GND
+    planes.
+  - Strain relief: see *Battery wires and connector* below.
 - **Upper row, outside in:**
-  - SPI encoder connector (J3/J4, opening at the side edge);
+  - SPI encoder connector (J3/J4) on the side edge, opening inward, so the
+    plug and cable stay inside the board outline. A rule area (no
+    footprints, F.Cu) keeps 4.7 x 12 mm free in front of each for the plug
+    and the cable bend;
   - DRV8323S with its local capacitors;
-  - LM75B right above the VBAT feed into its bridges;
   - the centre.
 - **Centre (tall parts allowed): PSU and the wires that go up.**
-  - C303 and the AP63205 buck sit above the bulk capacitors.
+  - The AP63205 buck and its input ceramic C303 sit above C301.
   - CAN (J1, U2, J2) and the 5 V out (J302, with F301/D303) sit on the top
     edge. These are the only wires that go up to the logic boards.
   - Left of the centre: D301, the 3.3 V LDO (U403, which also powers the
-    DRVs, CAN and LM75Bs), D302 and the VBAT sense divider.
+    DRVs, CAN and LM75Bs), D302 and the VBAT sense divider; then C1/C2
+    (3V3 bulk) and R1, R4-R7 (DRV SDO pull-up, enable/CAL pull-downs, I2C
+    pull-ups). Right of the centre: F301/D303 for the 5 V out.
 - **Stem (low parts only):**
   - the RP2350B, with its flash, crystal and core regulator;
   - the pull-ups;
-  - SWD pads;
+  - SWD (J402) along the left edge;
   - along the rear edge: USB-C, BOOT/RESET and the PSU switch, reachable
     from behind the robot.
-- **Mounting.** 4 x M2: two at the bar's upper corners and two on the stem's
-  sides. The stem's rear corners are taken by USB-C, the switch and the buttons.
+- **Mounting.** 4 x M2: two at the bar's upper corners and two on both sides
+  of the fuse (H303/H304), symmetric about the centre line, just above the
+  zip-tie slots (clear of the ties for an M2 head up to 3.8 mm).
 - **Heights.**
-  - Tallest are the centre parts: 8x10.5 mm electrolytics, the KK header and
-    the Mini fuse, which stands about 20 mm with the fuse fitted (to check).
+  - Tallest are the centre parts: the 8x10.5 mm C301 and the Mini fuse,
+    which stands about 20 mm with the fuse fitted (to check). The 5 V and
+    CAN sockets on the front edge are side-entry, 4.3-5.5 mm high.
   - The sides are at most the JST GH connectors (about 4.3 mm).
   - Insert the phase and battery wires from the bottom, so nothing sticks up
     at the sides in the camera's view.
@@ -316,6 +377,30 @@ below it, and the logic boards are above it, near the camera. So:
   - The Power net class clearance is 0.2 mm, so it fits the DRV8323S and
     RP2350B pin gaps.
 
+### Battery wires and connector
+
+The battery leads are thick, and the battery connector takes force to plug
+and unplug. Keep that force off the solder joints:
+
+- The leads enter from the bottom (the pads are at the stem's edges). Each
+  battery pad has a pair of zip-tie slots in front of it, toward the bar
+  where the cells are (1.2 x 2.8 mm Edge.Cuts slots, 4.8 mm apart, from
+  `TIE_SLOT_*` in `gen_layout.py`). Run the lead forward under the board and
+  tie it through the pair: the tie grips the insulation 3-6 mm from the
+  joint. Use 2.5 mm ties. A dab of hot glue or adhesive-lined heat-shrink
+  over the joint adds to it.
+- The connector does not go on the board: make a short pigtail (about
+  4-8 cm, 14 AWG silicone) from the pads to an XT30 (15 A continuous, 30 A
+  burst, 10 x 5 x 16 mm) or XT60. Fix the mating half to the chassis, so
+  that the force of unplugging goes into the chassis:
+  - beside the cells, in the gap under the stem, between the wheels;
+  - or on the robot's rear wall, reachable from outside, which also makes it
+    the power disconnect.
+- Board-mount alternative: an AMASS XT30PW-M (right angle, through-hole)
+  at the stem's rear edge would take the place of the solder pads. It adds
+  about 5 mm of height in the stem and its own mounting force; it needs the
+  stem's rear edge, now taken by USB-C, the switch and BOOT.
+
 To do before routing:
 
 - **SW301 power switch: option A, chosen.** A rated slide switch on the stem's
@@ -324,8 +409,8 @@ To do before routing:
     through-hole assembly). It is a right-angle SPDT slide switch rated
     DC 250 V, 0.5 A.
     - It replaces the C&K OS102011MA1Q, which was rated only 100 mA at 12 V DC.
-    - The 0.5 A rating meets the >= 0.5 A at >= 30 V needed for the C303
-      inrush.
+    - The 0.5 A rating meets the >= 0.5 A at >= 30 V needed for the PSU
+      input inrush.
   - Footprint `SW_Slide_SPDT_Angled_GSwitch_SS-12D37-G030` is generated by
     `gen_project.py`, from the drawing "SS-12D37-VGXXX", 2016-05-29.
     - Three Ø0.8 mm holes at 2 mm pitch; the common is the middle pin, pin 2.
@@ -343,7 +428,8 @@ To do before routing:
 - Silkscreen: the stock reference designators overlap. Shrink them or move them
   to the fab layer.
 - Size levers, if the bar must shrink towards 80 x 30:
-  - smaller bulk capacitors (6.3 mm) or polymer ones;
+  - the centre has room left since C302/C303 went (left of the buck, beside
+    C301);
   - 1 mm^2 phase wire pads;
   - LM75B in TSSOP-8;
   - SWD as test pads;
@@ -362,7 +448,8 @@ To do before routing:
   copper.
 - Put the LM75Bs (U102, U202) next to each channel's MOSFETs.
 - 3D models (README, *3D models*): the RP2350B, XT60PW-M, USB-C, TS-1187A and
-  phase-wire models are simplified ones from `tools/gen_3d.py`. They have the
+  wire models (inserted from the bottom: insulation below the board) are
+  simplified ones from `tools/gen_3d.py`. They have the
   datasheet outline and height, so they are fine for placement and clearance
   checks. Before an enclosure fit, check the XT60PW-M against the AMASS drawing.
   The XT60 mating face sits at footprint y = -16.35 mm and must overhang or
