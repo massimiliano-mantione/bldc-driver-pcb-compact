@@ -118,7 +118,16 @@ def col_xy(m, x0, u, y):
     return (x if m == 1 else L.W - x), y
 
 
+# Zone shapes above are for the first placement (T shape, RP2350B in the
+# stem).  The second placement (gen_layout.py: bar + short stem, 8.4 mm
+# columns, motor 2 translated) needs new ones.
+LAYOUT_VERSION = 1
+
+
 def prep(board):
+    if LAYOUT_VERSION != 2:
+        sys.exit("route_board.py: zone shapes are for the first placement; redo them for the "
+                 "current gen_layout.py before running prep")
     if list(board.Zones()) and any(not z.GetIsRuleArea() for z in board.Zones()) or len(board.GetTracks()):
         sys.exit("board already has zones or tracks: run gen_layout.py --force first")
     n = nets(board)

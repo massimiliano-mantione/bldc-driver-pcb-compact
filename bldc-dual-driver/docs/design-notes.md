@@ -272,9 +272,39 @@ Verify before ordering (bare variant):
 ## Discrete variant (`discrete/`)
 
 This variant needs no external boards. It is the bare RP2350B variant with the
-Mini560 module replaced by an on-board buck. The MCU sheet is the same as in
-`rp2350b-bare/`. Only the PSU block of the power sheet changes: switch, SS34,
-220 uF and the VBAT divider are kept as they are.
+Mini560 module replaced by an on-board buck. The PSU switch, SS34 and the
+VBAT divider are kept as they are. It also differs from `rp2350b-bare/` in
+three ways, to save board area:
+
+- **Programming port instead of USB-C, buttons and SWD pads.**
+  - J401 is a JST GH 8-pin (SM08B-GHS-TB), side entry, on the forward edge,
+    opening outward: 1 VBUS, 2 D-, 3 D+, 4 GND, 5 SWCLK, 6 SWDIO, 7 RUN,
+    8 BOOT.
+  - These go to a small adapter board (or a breadboard) with:
+    - the USB connector (with 5.1k CC pull-downs, for a USB-C one);
+    - a BOOT button from BOOT to GND;
+    - a RESET button from RUN through 1k to GND;
+    - the SWD header.
+  - These stay on this board, because they protect the RP2350 rather than
+    serve the programmer:
+    - R401 / R402 (27R), next to the RP2350;
+    - R407 (1k), so the cable never hangs directly on QSPI_SS;
+    - R409 (RUN pull-up), plus the new C423 100 nF from RUN to GND, against
+      noise on a RUN wire near the bridges;
+    - D401, so USB VBUS and the buck never back-feed each other.
+  - Gone: J401 USB-C, R403 / R404, SW401 / SW402, R408, J402.
+  - Keep the cable short: USB full speed (12 Mbit/s) does not mind a few cm
+    of unshielded wire.
+- **Battery input: one footprint for an XT60PW-M, an XT30PW-M or wires**,
+  on the bottom side. The fuse holder is on the bottom side too. See
+  *Battery connector*.
+- **Bus electrolytics: one per motor instead of one at the input.**
+  - C107 and C207 are 100 uF / 35 V, 6.3 x 7.7 mm (Panasonic EEE-FK1V101P
+    or equivalent; LCSC number still to choose). They sit at each motor's
+    bridges and replace the single 220 uF C301.
+  - Their ESR damps the battery-lead inductance against the bridge ceramics.
+    Next to the bridges, both motors get the same damping.
+- **Three mounting holes** (H301-H303) instead of four.
 
 | Part | Value | LCSC | Notes |
 |---|---|---|---|
@@ -302,140 +332,144 @@ Mini560 module replaced by an on-board buck. The MCU sheet is the same as in
 - The Mini560 placeholder footprint is no longer used here, so the
   *Mini560 footprint* item below applies only to the other two variants.
 
-## Discrete board placement (`discrete/*.kicad_pcb`, initial)
+## Discrete board placement (`discrete/*.kicad_pcb`, second version)
 
 Target: the line follower and a minisumo (100 x 100 mm robot). In the
 minisumo the board sits under a downward camera with a >180 degree view, 50 mm
-above the floor, between the front blade and the wheels. The battery cells are
-below it, and the logic boards are above it, near the camera. So:
+above the floor, between the front blade and the wheels. The battery runs
+under the board from the right, about 8 cm long, with its leads on the left,
+so the left 2 cm under the board are free. The logic boards sit above.
 
-- **Shape.** T-shaped, 4 layers, top-side assembly only.
-  - Main bar: 90 x 35 mm, the upper limit. The top edge (y = 0) faces the front
-    of the robot.
-  - Stem: 30 x 30 mm, centred under the bar. It fits between the wheels and
-    must stay low.
-  - The parts' courtyards alone add up to about 2,700 mm^2, so the bar alone
-    could not hold them.
-- **High current stays along the bottom edge of the bar.**
-  - The F302 fuse holder sits at the bottom centre, with the C301 bulk
-    (damping) electrolytic right above it. From there VBAT and GND run left
-    and right to the bridges.
-  - Each motor has three half-bridge columns. Top to bottom, each column has:
-    - the 10 uF + 100 nF bridge capacitors and the two gate resistors;
-    - the high-side FET (drain up, to VBAT, source down);
-    - the low-side FET, turned so its drain (the phase) faces the outer side
-      and its source faces the shunt. On motor 2 it is turned 180 degrees
-      instead of mirrored, so its gate pin ends up next to the shunt's SP
-      pad: take that gate trace out downward or through a via;
-    - the phase wire pad, on the bottom edge (copper 0.45 mm from the edge).
-  - The shunt stands vertically beside the low-side FET: SP at the bottom,
-    next to the source pins; GND at the top, with the Kelvin net tie.
-  - The LM75Bs (U102/U202) sit beside C301, on the VBAT feed into each
-    motor's bridges.
-- **Battery wire pads** J301 (+) and J303 (-) are in the stem's upper
-  corners, on its side edges, clear of the cells under the bar.
-  - VBAT_IN runs from J301 to fuse pin 1 above the RP2350B's decoupling row
-    (keep about 3 mm free there, and double it on an inner layer: the full
-    battery current flows through it). J303 goes straight into the GND
-    planes.
-  - Strain relief: see *Battery wires and connector* below.
-- **Upper row, outside in:**
-  - SPI encoder connector (J3/J4) on the side edge, opening inward, so the
-    plug and cable stay inside the board outline. A rule area (no
-    footprints, F.Cu) keeps 4.7 x 12 mm free in front of each for the plug
-    and the cable bend;
-  - DRV8323S with its local capacitors;
-  - the centre.
-- **Centre (tall parts allowed): PSU and the wires that go up.**
-  - The AP63205 buck and its input ceramic C303 sit above C301.
-  - CAN (J1, U2, J2) and the 5 V out (J302, with F301/D303) sit on the top
-    edge. These are the only wires that go up to the logic boards.
-  - Left of the centre: D301, the 3.3 V LDO (U403, which also powers the
-    DRVs, CAN and LM75Bs), D302 and the VBAT sense divider; then C1/C2
-    (3V3 bulk) and R1, R4-R7 (DRV SDO pull-up, enable/CAL pull-downs, I2C
-    pull-ups). Right of the centre: F301/D303 for the 5 V out.
-- **Stem (low parts only):**
-  - the RP2350B, with its flash, crystal and core regulator;
-  - the pull-ups;
-  - SWD (J402) along the left edge;
-  - along the rear edge: USB-C, BOOT/RESET and the PSU switch, reachable
-    from behind the robot.
-- **Mounting.** 4 x M2: two at the bar's upper corners and two on both sides
-  of the fuse (H303/H304), symmetric about the centre line, just above the
-  zip-tie slots (clear of the ties for an M2 head up to 3.8 mm).
+Why a second version: in the first one (a T with the RP2350B in a 30 x 30 mm
+stem) the power stage ran across the board between the RP2350B and the
+drivers and connectors. On F.Cu, In1 and In2 the power copper blocked every
+MCU -> driver signal, so only B.Cu was left for them (see *Routing, first
+attempt*). Now the RP2350B sits on the same side of the power stage as the
+drivers and the connectors.
+
+Names: **forward** is the connector edge (y = 0), **rear** the opposite edge,
+**left** / **right** as seen from the top.
+
+- **Shape.** A 90 x 35 mm bar with a short stem, 17.6 x 8 mm, in the middle
+  of the rear edge. A plain rectangle did not fit:
+  - the XT60's pins sit 16.35 mm in from its mating face, so the power zone
+    is 19 mm wide;
+  - the six half-bridge columns at 8.4 mm pitch take another 50 mm;
+  - the RP2350B zone takes 21 mm;
+  - that left no room for the bus electrolytics, the 5 V out connector and
+    its protection.
+  The stem holds the two middle columns (motor 1 phase C, motor 2 phase A),
+  so the rear edge, and the bridge band with it, steps back by 8 mm there,
+  and the middle of the board gains 8 mm of depth.
+- **Left: power.**
+  - Bottom side, through-hole, hand-soldered: J301 battery input and the
+    F302 fuse holder.
+    - J301's mating face is on the left edge; '-' is forward, '+' toward the
+      rear. One footprint takes an XT60PW-M, an XT30PW-M or plain wires (see
+      *Battery connector* below).
+    - F302 runs along the rear edge; pin 1 is next to J301 '+'. Pin 2
+      (VBAT) goes straight into the In2 VBAT copper next to motor 1.
+  - Top side: SW301 on the left edge, behind the battery connector. The
+    AP63205 buck (U301, L301 and their caps) sits forward of it, between
+    the battery pins. D301 sits between the battery '+' and the fuse.
+- **Rear: the six half bridges.** From left to right: motor 1 phases A, B, C,
+  then motor 2 phases A, B, C.
+  - Motor 2 is a copy of motor 1 moved right by three columns, not a mirror
+    image. Both DRV8323S see their phases A, B, C left to right in the same
+    order, and the two channels route the same way.
+  - Each column, from forward to rear:
+    - the two gate resistors, now next to the driver instead of in the
+      column;
+    - the 10 uF + 100 nF bridge caps;
+    - the high-side FET;
+    - the low-side FET;
+    - the phase wire pad on the rear edge.
+  - The shunt stands beside the two FETs, with the Kelvin net tie at its
+    GND end.
+  - The column pitch is 8.4 mm, against 10.1 mm before: the FET and shunt
+    courtyards touch.
+- **Middle (forward of the bridges).**
+  - The two DRV8323S, each in front of its own three columns, with the
+    LM75Bs at the outer sides (U102 left, U202 right).
+  - Between the drivers, in front of the stem:
+    - the two bus electrolytics C107 / C207 (100 uF / 35 V, 6.3 x 7.7 mm),
+      one per motor;
+    - D303 / F301, the 5 V out protection, right behind J302.
+- **Right: RP2350B.**
+  - U401 is turned so that:
+    - QSPI, USB and the core regulator face the right edge, with the flash,
+      the 27R and the VREG parts there;
+    - GPIO16-21 face forward;
+    - GPIO22-32 (PWM, CAN, SPI2) face the drivers;
+    - GPIO33-47 (SPI1, I2C, ADC) face the rear.
+  - The crystal is on the driver side, by XIN / XOUT.
+  - Forward of the RP2350B: the pulls, the 3V3 bulk, the RUN parts and
+    D401.
+  - Rear of it: the 3.3 V LDO, D302 and the VBAT sense divider.
+- **Forward edge, left to right.**
+  - ENC1 (J3) and ENC2 (J4) at the two ends. They open inward (rearward),
+    with a no-footprint area behind each for the plug and its cable.
+  - CAN A (J1), the SN65HVD230, CAN B (J2), 5 V out (J302) and PROG (J401,
+    GH 8-pin). These open outward.
+  - The CAN termination (JP1, R8) is between J302 and J401.
+- **Mounting.** Three M2 holes: the two forward corners and the rear-right
+  corner. There is none at the rear-left: the fuse holder is under it, and a
+  screw head or standoff would hit it.
+- **Copper plan for routing (next step).**
+  - F.Cu: only the power stage copper in the rear band.
+  - In1: GND plane.
+  - In2: VBAT along the rear band, from F302 pin 2 to both motors; signal
+    routing elsewhere.
+  - B.Cu: VBAT again under the rear band only; free for routing elsewhere.
+  - Order 1 oz inner copper: at 0.5 oz the VBAT strip would drop about
+    0.15 V and heat about 2 W at 2 x 18 A.
 - **Heights.**
-  - Tallest are the centre parts: the 8x10.5 mm C301 and the Mini fuse,
-    which stands about 20 mm with the fuse fitted (to check). The 5 V and
-    CAN sockets on the front edge are side-entry, 4.3-5.5 mm high.
-  - The sides are at most the JST GH connectors (about 4.3 mm).
-  - Insert the phase and battery wires from the bottom, so nothing sticks up
-    at the sides in the camera's view.
-- **Design rules** (`board.design_settings` in the project file, from
-  `gen_project.py`):
-  - JLCPCB 4-layer: 0.1 mm track/space, 0.2 mm minimum drill (the footprints'
-    thermal vias), 0.3 mm to the board edge.
-  - The Power net class clearance is 0.2 mm, so it fits the DRV8323S and
-    RP2350B pin gaps.
+  - Bottom: the XT60 is 8.1 mm; the fuse holder is about 20 mm with a fuse
+    in. Both are inside the left 2 cm, beside the battery.
+  - Top: the tallest parts are C107 / C207 (7.7 mm) and the side-entry
+    connectors (4.3-5.5 mm).
+- **Design rules**: unchanged (JLCPCB 4-layer, 0.1 mm track/space, 0.3 mm
+  to the edge), in the project file from `gen_project.py`.
 
-### Battery wires and connector
+Known compromises, to check:
 
-The battery leads are thick, and the battery connector takes force to plug
-and unplug. Keep that force off the solder joints:
+- **XT30 support pegs under the PSU switch.** The left XT30 peg hole lies under
+  SW301's body. If the XT30's pegs stick out through the board, trim them.
+- **SW301 pin 3 and F302 pin 2.** These pins are 2.9 mm apart, centre to
+  centre. That is fine for soldering, but solder one before fitting the
+  other.
+- **5 V power travels across the board.** +5V runs from the buck (left) to
+  F301 (middle) and to D302 / the LDO (right), and VPSU runs from D301
+  (left) to the VBAT divider (right). These are DC and low current: route
+  them on In2 outside the rear band, 0.5-1 mm wide.
 
-- The leads enter from the bottom (the pads are at the stem's edges). Each
-  battery pad has a pair of zip-tie slots in front of it, toward the bar
-  where the cells are (1.2 x 2.8 mm Edge.Cuts slots, 4.8 mm apart, from
-  `TIE_SLOT_*` in `gen_layout.py`). Run the lead forward under the board and
-  tie it through the pair: the tie grips the insulation 3-6 mm from the
-  joint. Use 2.5 mm ties. A dab of hot glue or adhesive-lined heat-shrink
-  over the joint adds to it.
-- The connector does not go on the board: make a short pigtail (about
-  4-8 cm, 14 AWG silicone) from the pads to an XT30 (15 A continuous, 30 A
-  burst, 10 x 5 x 16 mm) or XT60. Fix the mating half to the chassis, so
-  that the force of unplugging goes into the chassis:
-  - beside the cells, in the gap under the stem, between the wheels;
-  - or on the robot's rear wall, reachable from outside, which also makes it
-    the power disconnect.
-- Board-mount alternative: an AMASS XT30PW-M (right angle, through-hole)
-  at the stem's rear edge would take the place of the solder pads. It adds
-  about 5 mm of height in the stem and its own mounting force; it needs the
-  stem's rear edge, now taken by USB-C, the switch and BOOT.
+### Battery connector
 
-To do before routing:
+J301 is one footprint, `Battery_AMASS_XT60PW-M_XT30PW-M_Wire` (generated by
+`gen_project.py`), on the bottom side. Pad 1 is '-', pad 2 is '+'.
 
-- **SW301 power switch: option A, chosen.** A rated slide switch on the stem's
-  rear edge, next to USB-C and BOOT/RESET, reachable from behind the robot.
-  - Part: G-Switch SS-12D37-G030 (LCSC / JLCPCB C2848913, extended part,
-    through-hole assembly). It is a right-angle SPDT slide switch rated
-    DC 250 V, 0.5 A.
-    - It replaces the C&K OS102011MA1Q, which was rated only 100 mA at 12 V DC.
-    - The 0.5 A rating meets the >= 0.5 A at >= 30 V needed for the PSU
-      input inrush.
-  - Footprint `SW_Slide_SPDT_Angled_GSwitch_SS-12D37-G030` is generated by
-    `gen_project.py`, from the drawing "SS-12D37-VGXXX", 2016-05-29.
-    - Three Ø0.8 mm holes at 2 mm pitch; the common is the middle pin, pin 2.
-    - Two 0.7 x 1.7 mm leg slots, 8.3 mm apart and 3.3 mm in front of the
-      pins.
-    - The body's front face is 5.65 mm in front of the pin row and goes on the
-      board edge, marked on Dwgs.User. The 2 x 2 mm lever overhangs by 3 mm.
-  - Before ordering, check against a sample or the EasyEDA footprint of
-    C2848913:
-    - the front-face distance, which is read off the drawing;
-    - which way the lever comes out, since the drawing's views are ambiguous;
-    - the stock at JLCPCB.
-  - The VBAT -> switch -> D301 run goes through the stem. It carries only the
-    PSU current (< 1 A): 0.3-0.5 mm tracks are enough.
-- Silkscreen: the stock reference designators overlap. Shrink them or move them
-  to the fab layer.
-- Size levers, if the bar must shrink towards 80 x 30:
-  - the centre has room left since C302/C303 went (left of the buck, beside
-    C301);
-  - 1 mm^2 phase wire pads;
-  - LM75B in TSSOP-8;
-  - SWD as test pads;
-  - a smaller PSU switch.
+- **XT60PW-M** (30 A continuous, line follower): pins 7.2 mm apart, 2.7 mm
+  holes, mating face on the board edge.
+- **XT30PW-M** (15 A continuous, minisumo): pins 5 mm apart, 1.9 mm holes, in
+  a second row 3.25 mm further in. Its face also lands on the board edge: the
+  female housing wraps around the male, so neither connector may sit back
+  from the edge. Its two support pegs have their own holes.
+- **Wires** (12-14 AWG): in the XT60 holes. There are no zip-tie slots on
+  this board (the holes are surrounded by the PSU), so glue the joint or
+  cover it with adhesive heat-shrink, or prefer a connector.
+- **Polarity: CHECK before soldering a connector.** The footprint assumes the
+  same pole on the same side for both connectors (same housing shape,
+  mounted the same way up), with '-' forward, as in KiCad's XT60PW-M pin
+  numbering. KiCad's own XT30PW-M footprint numbers its pins the other way
+  round, so check one real XT30 and one XT60 against the silkscreen '+' / '-'.
+- Fuse: the holder is rated 30 A. Fit a 30 A Mini fuse for the line follower
+  (2 x 18 A peaks + 6 A of fans) and 20-25 A for the minisumo.
 
 ## Routing, first attempt (`tools/route_board.py` + Freerouting)
+
+**This applies to the first placement (T shape, RP2350B in the stem).** The
+zone shapes in `route_board.py` still describe that layout; the script
+refuses to run on the second one until they are redone.
 
 What the script lays down (see its docstring):
 

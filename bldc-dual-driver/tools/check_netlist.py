@@ -98,7 +98,7 @@ def expectations(variant="core"):
     else:
         core = lambda g: ("U401", RPB[g][0])  # noqa: E731
         v33 = ("U403", 5)
-        bare_expectations(same)
+        bare_expectations(same, variant)
     if variant == "discrete":
         psu_in, psu_gnd = ("U301", BUCK["VIN"]), [("U301", BUCK["GND"])]
         same("5V rail", ("U301", BUCK["FB"]), ("L301", 2), ("C308", 1), ("C309", 1), ("D302", 2), net="+5V")
@@ -110,10 +110,13 @@ def expectations(variant="core"):
         psu_in, psu_gnd = ("PS301", 1), [("PS301", 2), ("PS301", 4)]
         same("5V rail", ("PS301", 3), ("D302", 2), net="+5V")
     # PSU chain
-    bat_p, bat_n = (("J301", 1), ("J303", 1)) if variant == "discrete" else (("J301", 2), ("J301", 1))
+    bat_p, bat_n = ("J301", 2), ("J301", 1)
     same("battery + -> blade fuse", bat_p, ("F302", 1), net="/Power/VBAT_IN")
-    same("battery +", ("F302", 2), ("SW301", 2), ("C301", 1), ("U101", DRV["VM"]), ("U201", DRV["VM"]),
+    # bus electrolytic: one C301 at the input, or (discrete) one per motor channel
+    bulk = [("C107", 1), ("C207", 1)] if variant == "discrete" else [("C301", 1)]
+    same("battery +", ("F302", 2), ("SW301", 2), *bulk, ("U101", DRV["VM"]), ("U201", DRV["VM"]),
          ("U101", DRV["VDRAIN"]), net="VBAT")
+    same("bus electrolytic -", *[(r, 2) for r, _ in bulk], net="GND")
     same("5V out: polyfuse from +5V (before D302)", ("F301", 1), ("D302", 2), net="+5V")
     same("5V out: polyfuse -> Schottky anode", ("F301", 2), ("D303", 2))
     same("5V out: Schottky cathode -> J302 pin 2", ("D303", 1), ("J302", 2))
@@ -185,8 +188,10 @@ def expectations(variant="core"):
     return E
 
 
-def bare_expectations(same):
-    """RP2350B support circuit (RP2350 minimal design example + USB-C, LDO)."""
+def bare_expectations(same, variant="bare"):
+    """RP2350B support circuit (RP2350 minimal design example + USB-C, LDO).
+    discrete: an off-board programming adapter on J401 (GH 8p) instead of the
+    USB-C receptacle, the buttons and the SWD pads."""
     U = lambda nm: ("U401", RPB[nm][0])  # noqa: E731
     for nm in ("IOVDD", "ADC_AVDD", "USB_OTP_VDD", "QSPI_IOVDD", "VREG_VIN"):
         for p in RPB[nm]:
@@ -209,27 +214,38 @@ def bare_expectations(same):
         same("flash %s" % sig, U(sig), ("U402", FLASH[fp]))
     # BOOTSEL / RUN
     same("BOOTSEL resistor", U("QSPI_SS"), ("R407", 1))
+    same("RUN pull-up", ("R409", 1), net="+3V3")
+    same("USB_DP 27R", U("USB_DP"), ("R401", 2))
+    same("USB_DM 27R", U("USB_DM"), ("R402", 2))
+    same("VBUS = D401 + D302 cathodes -> LDO", ("D401", 1), ("D302", 1), ("U403", 1), ("U403", 3), ("C421", 1),
+         net="VBUS")
+    same("3V3 rail", ("U403", 5), ("C422", 1), ("U2", 3), ("J3", 1), ("J4", 1), net="+3V3")
+    if variant == "discrete":
+        # J401: 1 VBUS, 2 D-, 3 D+, 4 GND, 5 SWCLK, 6 SWDIO, 7 RUN, 8 BOOT
+        same("PROG VBUS -> D401", ("J401", 1), ("D401", 2))
+        same("PROG D-", ("J401", 2), ("R402", 1))
+        same("PROG D+", ("J401", 3), ("R401", 1))
+        same("PROG GND", ("J401", 4), net="GND")
+        same("PROG SWCLK", ("J401", 5), U("SWCLK"))
+        same("PROG SWDIO", ("J401", 6), U("SWDIO"))
+        same("PROG RUN", ("J401", 7), U("RUN"), ("R409", 2), ("C423", 1))
+        same("RUN cap GND", ("C423", 2), net="GND")
+        same("PROG BOOT -> 1k -> QSPI_SS", ("J401", 8), ("R407", 2))
+        return
     same("BOOT button", ("R407", 2), ("SW402", 1))
     same("BOOT button GND", ("SW402", 2), net="GND")
     same("RUN", U("RUN"), ("SW401", 1), ("R409", 2))
-    same("RUN pull-up", ("R409", 1), net="+3V3")
     same("RESET button", ("SW401", 2), ("R408", 1))
     same("RESET resistor GND", ("R408", 2), net="GND")
     # USB-C
     same("USB D+ (both rows)", ("J401", "A6"), ("J401", "B6"), ("R401", 1))
     same("USB D- (both rows)", ("J401", "A7"), ("J401", "B7"), ("R402", 1))
-    same("USB_DP 27R", U("USB_DP"), ("R401", 2))
-    same("USB_DM 27R", U("USB_DM"), ("R402", 2))
     same("CC1 pull-down", ("J401", "A5"), ("R403", 1))
     same("CC2 pull-down", ("J401", "B5"), ("R404", 1))
     same("CC resistors GND", ("R403", 2), ("R404", 2), net="GND")
     same("USB VBUS pins", ("J401", "A4"), ("J401", "A9"), ("J401", "B4"), ("J401", "B9"), ("D401", 2))
     same("USB GND + shield", ("J401", "A1"), ("J401", "A12"), ("J401", "B1"), ("J401", "B12"), ("J401", "SH"),
          net="GND")
-    # 5 V OR-ing and LDO
-    same("VBUS = D401 + D302 cathodes -> LDO", ("D401", 1), ("D302", 1), ("U403", 1), ("U403", 3), ("C421", 1),
-         net="VBUS")
-    same("3V3 rail", ("U403", 5), ("C422", 1), ("U2", 3), ("J3", 1), ("J4", 1), net="+3V3")
     # SWD pads
     same("SWCLK", U("SWCLK"), ("J402", 1))
     same("SWD GND", ("J402", 2), net="GND")

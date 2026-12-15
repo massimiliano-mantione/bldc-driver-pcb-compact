@@ -5,7 +5,7 @@
 	(uuid "01268117-6d8a-5f2a-a0f5-f9253995a820")
 	(paper "A3")
 	(title_block
-		(title "RP2350B MCU: flash, crystal, core regulator, USB-C, BOOT/RESET, SWD, 3.3 V LDO")
+		(title "RP2350B MCU: flash, crystal, core regulator, programming port, 3.3 V LDO")
 		(date "2026-12-12")
 		(rev "0.1")
 		(company "bldc-dual-driver")
@@ -633,7 +633,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "bldc_dual_driver:Conn_SWD"
+		(symbol "bldc_dual_driver:Conn_Prog_GH8"
 			(pin_names
 				(offset 1.016)
 				(hide yes)
@@ -644,7 +644,7 @@
 			(in_pos_files yes)
 			(duplicate_pin_numbers_are_jumpers no)
 			(property "Reference" "J"
-				(at 0 5.08 0)
+				(at 0 10.16 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(effects
@@ -653,17 +653,18 @@
 					)
 				)
 			)
-			(property "Value" "Conn_01x03"
-				(at 0 -5.08 0)
+			(property "Value" "PROG"
+				(at 1.27 -12.7 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
+					(justify left)
 				)
 			)
-			(property "Footprint" "bldc_dual_driver:PinHeader_1x03_P2.54mm_Vertical"
+			(property "Footprint" "bldc_dual_driver:JST_GH_SM08B-GHS-TB_1x08-1MP_P1.25mm_Horizontal"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -685,7 +686,7 @@
 					)
 				)
 			)
-			(property "Description" "Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(property "Description" "Programming / debug port to an off-board adapter (USB, SWD, BOOT, RUN). JST GH 1.25 mm, 8 pins, side entry, SMD"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -707,7 +708,7 @@
 					)
 				)
 			)
-			(property "ki_fp_filters" "Connector*:*_1x??_*"
+			(property "ki_fp_filters" "Connector*:*_1x??-1MP*"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -729,7 +730,7 @@
 					)
 				)
 			)
-			(property "MPN" ""
+			(property "MPN" "SM08B-GHS-TB"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -740,16 +741,38 @@
 					)
 				)
 			)
-			(symbol "Conn_SWD_1_1"
+			(symbol "Conn_Prog_GH8_1_1"
 				(rectangle
-					(start -1.27 3.81)
-					(end 1.27 -3.81)
+					(start -1.27 8.89)
+					(end 1.27 -11.43)
 					(stroke
 						(width 0.254)
 						(type default)
 					)
 					(fill
 						(type background)
+					)
+				)
+				(rectangle
+					(start -1.27 7.747)
+					(end 0 7.493)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 5.207)
+					(end 0 4.953)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
 					)
 				)
 				(rectangle
@@ -785,8 +808,59 @@
 						(type none)
 					)
 				)
+				(rectangle
+					(start -1.27 -4.953)
+					(end 0 -5.207)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -7.493)
+					(end 0 -7.747)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -10.033)
+					(end 0 -10.287)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts (xy -1.016 -12.192) (xy 1.016 -12.192))
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(text "Mounting"
+					(at 0 -11.811 0)
+					(effects
+						(font
+							(size 0.381 0.381)
+						)
+					)
+				)
 				(pin passive line
-					(at -5.08 2.54 0)
+					(at -5.08 7.62 0)
 					(length 3.81)
 					(name "Pin_1"
 						(effects
@@ -804,7 +878,7 @@
 					)
 				)
 				(pin passive line
-					(at -5.08 0 0)
+					(at -5.08 5.08 0)
 					(length 3.81)
 					(name "Pin_2"
 						(effects
@@ -822,7 +896,7 @@
 					)
 				)
 				(pin passive line
-					(at -5.08 -2.54 0)
+					(at -5.08 2.54 0)
 					(length 3.81)
 					(name "Pin_3"
 						(effects
@@ -832,6 +906,114 @@
 						)
 					)
 					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -5.08 0)
+					(length 3.81)
+					(name "Pin_6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -7.62 0)
+					(length 3.81)
+					(name "Pin_7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -10.16 0)
+					(length 3.81)
+					(name "Pin_8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -15.24 90)
+					(length 3.048)
+					(name "MountPin"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "MP"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -3540,911 +3722,6 @@
 						)
 					)
 					(number "81"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "bldc_dual_driver:SW_Push"
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 1.016)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "SW"
-				(at 1.27 2.54 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Value" "SW_Push"
-				(at 0 -1.524 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" "bldc_dual_driver:SW_Push_1P1T_XKB_TS-1187A"
-				(at 0 5.08 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 5.08 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "Tactile switch SPST-NO, 5.1x5.1 mm SMD (XKB TS-1187A-B-A-B)"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "switch normally-open pushbutton push-button"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "LCSC" "C318884"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "MPN" "TS-1187A-B-A-B"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "SW_Push_0_1"
-				(circle
-					(center -2.032 0)
-					(radius 0.508)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts (xy 0 1.27) (xy 0 3.048))
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(circle
-					(center 2.032 0)
-					(radius 0.508)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts (xy 2.54 1.27) (xy -2.54 1.27))
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(pin passive line
-					(at -5.08 0 0)
-					(length 2.54)
-					(name "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 5.08 0 180)
-					(length 2.54)
-					(name "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "bldc_dual_driver:USB_C_16P"
-			(pin_names
-				(offset 1.016)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "J"
-				(at 0 22.225 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "USB-C"
-				(at 0 19.685 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" "bldc_dual_driver:USB_C_Receptacle_HRO_TYPE-C-31-M-12"
-				(at 3.81 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" "https://www.usb.org/sites/default/files/documents/usb_type-c.zip"
-				(at 3.81 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "USB 2.0-only 16P Type-C Receptacle connector"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "usb universal serial bus type-C USB2.0"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "USB*C*Receptacle*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "LCSC" "C165948"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "MPN" "TYPE-C-31-M-12"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "USB_C_16P_0_0"
-				(rectangle
-					(start -0.254 -17.78)
-					(end 0.254 -16.764)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(rectangle
-					(start 10.16 15.494)
-					(end 9.144 14.986)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(rectangle
-					(start 10.16 10.414)
-					(end 9.144 9.906)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(rectangle
-					(start 10.16 7.874)
-					(end 9.144 7.366)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(rectangle
-					(start 10.16 2.794)
-					(end 9.144 2.286)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(rectangle
-					(start 10.16 0.254)
-					(end 9.144 -0.254)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(rectangle
-					(start 10.16 -2.286)
-					(end 9.144 -2.794)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(rectangle
-					(start 10.16 -4.826)
-					(end 9.144 -5.334)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(rectangle
-					(start 10.16 -12.446)
-					(end 9.144 -12.954)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(rectangle
-					(start 10.16 -14.986)
-					(end 9.144 -15.494)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "USB_C_16P_0_1"
-				(rectangle
-					(start -10.16 17.78)
-					(end 10.16 -17.78)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(polyline
-					(pts (xy -8.89 -3.81) (xy -8.89 3.81))
-					(stroke
-						(width 0.508)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(rectangle
-					(start -7.62 -3.81)
-					(end -6.35 3.81)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(arc
-					(start -7.62 3.81)
-					(mid -6.985 4.4423)
-					(end -6.35 3.81)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(arc
-					(start -7.62 3.81)
-					(mid -6.985 4.4423)
-					(end -6.35 3.81)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(arc
-					(start -8.89 3.81)
-					(mid -6.985 5.7067)
-					(end -5.08 3.81)
-					(stroke
-						(width 0.508)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(arc
-					(start -5.08 -3.81)
-					(mid -6.985 -5.7067)
-					(end -8.89 -3.81)
-					(stroke
-						(width 0.508)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(arc
-					(start -6.35 -3.81)
-					(mid -6.985 -4.4423)
-					(end -7.62 -3.81)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(arc
-					(start -6.35 -3.81)
-					(mid -6.985 -4.4423)
-					(end -7.62 -3.81)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(polyline
-					(pts (xy -5.08 3.81) (xy -5.08 -3.81))
-					(stroke
-						(width 0.508)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(circle
-					(center -2.54 1.143)
-					(radius 0.635)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(polyline
-					(pts (xy -1.27 4.318) (xy 0 6.858) (xy 1.27 4.318) (xy -1.27 4.318))
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(polyline
-					(pts (xy 0 -2.032) (xy 2.54 0.508) (xy 2.54 1.778))
-					(stroke
-						(width 0.508)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts (xy 0 -3.302) (xy -2.54 -0.762) (xy -2.54 0.508))
-					(stroke
-						(width 0.508)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts (xy 0 -5.842) (xy 0 4.318))
-					(stroke
-						(width 0.508)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(circle
-					(center 0 -5.842)
-					(radius 1.27)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(rectangle
-					(start 1.905 1.778)
-					(end 3.175 3.048)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-			)
-			(symbol "USB_C_16P_1_1"
-				(pin passive line
-					(at 0 -22.86 90)
-					(length 5.08)
-					(name "GND"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "A1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 15.24 15.24 180)
-					(length 5.08)
-					(name "VBUS"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "A4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 15.24 10.16 180)
-					(length 5.08)
-					(name "CC1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "A5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 15.24 -2.54 180)
-					(length 5.08)
-					(name "D+"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "A6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 15.24 2.54 180)
-					(length 5.08)
-					(name "D-"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "A7"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 15.24 -12.7 180)
-					(length 5.08)
-					(name "SBU1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "A8"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 15.24 15.24 180)
-					(length 5.08)
-					(hide yes)
-					(name "VBUS"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "A9"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -22.86 90)
-					(length 5.08)
-					(hide yes)
-					(name "GND"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "A12"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -22.86 90)
-					(length 5.08)
-					(hide yes)
-					(name "GND"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "B1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 15.24 15.24 180)
-					(length 5.08)
-					(hide yes)
-					(name "VBUS"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "B4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 15.24 7.62 180)
-					(length 5.08)
-					(name "CC2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "B5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 15.24 -5.08 180)
-					(length 5.08)
-					(name "D+"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "B6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 15.24 0 180)
-					(length 5.08)
-					(name "D-"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "B7"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 15.24 -15.24 180)
-					(length 5.08)
-					(name "SBU2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "B8"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 15.24 15.24 180)
-					(length 5.08)
-					(hide yes)
-					(name "VBUS"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "B9"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -22.86 90)
-					(length 5.08)
-					(hide yes)
-					(name "GND"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "B12"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -7.62 -22.86 90)
-					(length 5.08)
-					(name "SHIELD"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "SH"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -12744,7 +12021,7 @@
 		)
 		(uuid "852a192e-5232-5640-8802-6e539e48edcd")
 	)
-	(text "USB-C"
+	(text "Programming port"
 		(exclude_from_sim no)
 		(at 20.32 30.48 0)
 		(effects
@@ -12756,7 +12033,7 @@
 		(uuid "a0509f13-30a1-5338-b8cb-e6766220013f")
 	)
 	(symbol
-		(lib_id "bldc_dual_driver:USB_C_16P")
+		(lib_id "bldc_dual_driver:Conn_Prog_GH8")
 		(at 33.02 60.96 0)
 		(unit 1)
 		(body_style 1)
@@ -12767,7 +12044,7 @@
 		(dnp no)
 		(uuid "e1196f9c-5d8a-5161-bedf-36515b8409c1")
 		(property "Reference" "J401"
-			(at 27.94 40.64 0)
+			(at 30.48 48.26 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -12777,8 +12054,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "USB-C"
-			(at 27.94 88.9 0)
+		(property "Value" "PROG"
+			(at 30.48 81.28 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -12788,7 +12065,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "bldc_dual_driver:USB_C_Receptacle_HRO_TYPE-C-31-M-12"
+		(property "Footprint" "bldc_dual_driver:JST_GH_SM08B-GHS-TB_1x08-1MP_P1.25mm_Horizontal"
 			(at 33.02 60.96 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12799,7 +12076,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.usb.org/sites/default/files/documents/usb_type-c.zip"
+		(property "Datasheet" ""
 			(at 33.02 60.96 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12810,7 +12087,7 @@
 				)
 			)
 		)
-		(property "Description" "USB 2.0-only 16P Type-C Receptacle connector"
+		(property "Description" "Programming / debug port to an off-board adapter (USB, SWD, BOOT, RUN). JST GH 1.25 mm, 8 pins, side entry, SMD"
 			(at 33.02 60.96 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12821,7 +12098,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C165948"
+		(property "LCSC" ""
 			(at 33.02 60.96 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12832,7 +12109,7 @@
 				)
 			)
 		)
-		(property "MPN" "TYPE-C-31-M-12"
+		(property "MPN" "SM08B-GHS-TB"
 			(at 33.02 60.96 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12843,56 +12120,32 @@
 				)
 			)
 		)
-		(pin "A1"
-			(uuid "80514e79-bc58-5a18-9eb7-7505956b8853")
+		(pin "1"
+			(uuid "632e6fc1-28eb-5b51-8a89-c11474756b65")
 		)
-		(pin "A4"
-			(uuid "5466ebef-eaca-5e8a-8df8-72f7ef9d32b4")
+		(pin "2"
+			(uuid "e85d02ae-1aa1-5240-9164-900014f077cb")
 		)
-		(pin "A5"
-			(uuid "8447a86c-ff6f-5a79-b31a-cb2e17fd1a07")
+		(pin "3"
+			(uuid "4a4e116c-03a5-5d8e-829a-6befb93b182f")
 		)
-		(pin "A6"
-			(uuid "43eeea34-cd7f-52c0-ac9f-9a50cf7adc04")
+		(pin "4"
+			(uuid "a26f5cd7-275c-5605-8ddc-4feff4eea730")
 		)
-		(pin "A7"
-			(uuid "f512e106-2cef-56b2-aefe-8d0967961602")
+		(pin "5"
+			(uuid "10d04351-e863-57f4-be01-c411d54a9f90")
 		)
-		(pin "A8"
-			(uuid "0a3f3a2c-42aa-5df0-9f3e-4ba45f16d2e5")
+		(pin "6"
+			(uuid "e8af381f-23a7-584f-8826-60777108a69f")
 		)
-		(pin "A9"
-			(uuid "89444c2c-57e4-5828-b41d-fef098aac36c")
+		(pin "7"
+			(uuid "4274e3f5-c2d1-5034-b4e6-525ece397a04")
 		)
-		(pin "B1"
-			(uuid "0e25c3c7-0bd4-5e4b-bb78-8ed37ed1fc77")
+		(pin "8"
+			(uuid "8a6b495d-f567-5630-8aba-aa7d15d39082")
 		)
-		(pin "B4"
-			(uuid "dc820b2a-0d7a-5f43-b7ed-2bd011bd5a11")
-		)
-		(pin "B5"
-			(uuid "af6f158e-442f-55eb-aa7e-22f8d785c3eb")
-		)
-		(pin "B6"
-			(uuid "dc4e1da7-00c0-5cff-920d-299056744ddf")
-		)
-		(pin "B7"
-			(uuid "d7d8fc81-1f61-54b1-a698-d5c97f090f09")
-		)
-		(pin "B8"
-			(uuid "7fea5000-e8bb-5ab5-a4aa-8fea41fd3e90")
-		)
-		(pin "B9"
-			(uuid "62199221-0597-5692-bac8-ce02c0705f80")
-		)
-		(pin "SH"
-			(uuid "cb4c9e9c-b06a-5fb5-b78a-ebe59bdac219")
-		)
-		(pin "A12"
-			(uuid "0091cba2-e642-5d96-8089-367851122745")
-		)
-		(pin "B12"
-			(uuid "81848450-d372-5c4b-b6ee-a6da0e2a3dc7")
+		(pin "MP"
+			(uuid "45253b16-13e3-59d0-9a15-34ffa4ccf6a0")
 		)
 		(instances
 			(project "bldc_dual_driver_discrete"
@@ -12904,16 +12157,70 @@
 		)
 	)
 	(wire
-		(pts (xy 33.02 83.82) (xy 33.02 86.36))
+		(pts (xy 27.94 53.34) (xy 25.4 53.34))
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "9264c9ed-9491-5cce-8f59-a89b889d2f3f")
 	)
+	(label "USB_VBUS"
+		(at 25.4 53.34 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "aba50fde-68e6-5b0c-8bc7-126a231125a8")
+	)
+	(wire
+		(pts (xy 27.94 55.88) (xy 25.4 55.88))
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "badabe63-2375-52e2-9bc9-a3ebf22aeea7")
+	)
+	(label "USB_CONN_DM"
+		(at 25.4 55.88 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "716dbf2c-ed13-5d7f-ba33-db749e22ddc2")
+	)
+	(wire
+		(pts (xy 27.94 58.42) (xy 25.4 58.42))
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b8ca2442-ef99-51d0-9b90-457249129ded")
+	)
+	(label "USB_CONN_DP"
+		(at 25.4 58.42 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "7b0a4a2b-6f28-5bf6-b62b-6abbea9f321f")
+	)
+	(wire
+		(pts (xy 27.94 60.96) (xy 25.4 60.96))
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "130ae679-b523-54a7-bdb4-a66ad233025c")
+	)
 	(symbol
 		(lib_id "bldc_dual_driver:GND")
-		(at 33.02 86.36 0)
+		(at 25.4 60.96 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -12921,9 +12228,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "44e34884-b30c-51b4-bbee-68b65755ebd3")
+		(uuid "1700a106-716b-5980-959f-d34f96b5c68e")
 		(property "Reference" "#PWR442"
-			(at 35.56 85.09 0)
+			(at 27.94 59.69 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -12935,7 +12242,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 35.56 87.63 0)
+			(at 27.94 62.23 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -12946,7 +12253,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 33.02 86.36 0)
+			(at 25.4 60.96 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -12957,7 +12264,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 33.02 86.36 0)
+			(at 25.4 60.96 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -12968,7 +12275,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 33.02 86.36 0)
+			(at 25.4 60.96 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -12979,7 +12286,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "6553d020-c646-5346-be19-44979158afa5")
+			(uuid "94a4a77d-36ca-5650-b360-ef76345a01c2")
 		)
 		(instances
 			(project "bldc_dual_driver_discrete"
@@ -12991,641 +12298,91 @@
 		)
 	)
 	(wire
-		(pts (xy 48.26 45.72) (xy 50.8 45.72))
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "badabe63-2375-52e2-9bc9-a3ebf22aeea7")
-	)
-	(label "USB_VBUS"
-		(at 50.8 45.72 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "a57ba59f-6937-5086-a30d-ca1fda522963")
-	)
-	(wire
-		(pts (xy 48.26 50.8) (xy 50.8 50.8))
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "b8ca2442-ef99-51d0-9b90-457249129ded")
-	)
-	(label "CC1"
-		(at 50.8 50.8 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "cd6c6f52-3eeb-5f4a-9382-ed9bd1c9fcc9")
-	)
-	(wire
-		(pts (xy 48.26 63.5) (xy 50.8 63.5))
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "130ae679-b523-54a7-bdb4-a66ad233025c")
-	)
-	(label "USB_CONN_DP"
-		(at 50.8 63.5 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "b6197c40-5567-5d89-90d8-337d135ef01e")
-	)
-	(wire
-		(pts (xy 48.26 58.42) (xy 50.8 58.42))
+		(pts (xy 27.94 63.5) (xy 25.4 63.5))
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "e7f212cd-8892-5821-aadc-fe6a0f5c60bf")
 	)
-	(label "USB_CONN_DM"
-		(at 50.8 58.42 0)
+	(label "SWCLK"
+		(at 25.4 63.5 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify right bottom)
 		)
-		(uuid "025f3cb9-9eea-5e18-892d-c766060b5098")
+		(uuid "07fd0139-296f-5ea4-8df6-e0192f1fffe9")
+	)
+	(wire
+		(pts (xy 27.94 66.04) (xy 25.4 66.04))
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8c9b4f9a-bd1a-53fa-8152-ccfbf52071af")
+	)
+	(label "SWDIO"
+		(at 25.4 66.04 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "3fa45d19-e960-58a2-883f-b7f050f2a574")
+	)
+	(wire
+		(pts (xy 27.94 68.58) (xy 25.4 68.58))
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fcfb00eb-ef7a-56e2-9924-e520467b5a55")
+	)
+	(label "RUN"
+		(at 25.4 68.58 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "3f89dc4f-d794-55bb-a58f-a0dee5985cc9")
+	)
+	(wire
+		(pts (xy 27.94 71.12) (xy 25.4 71.12))
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9c6cb9a3-01d5-56c3-ac5e-33205aab6179")
+	)
+	(label "BOOT_R"
+		(at 25.4 71.12 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "061fa483-75af-5687-b6d4-db55fafe6c9f")
 	)
 	(no_connect
-		(at 48.26 73.66)
-		(uuid "aa4a2787-839f-5fa6-8f16-49a1e6f2e075")
+		(at 33.02 76.2)
+		(uuid "ce2d23fd-6358-59a3-bd8f-57f4df8a50c8")
 	)
-	(wire
-		(pts (xy 48.26 53.34) (xy 50.8 53.34))
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "212ea99e-17c5-54f1-9e39-78bcf5837893")
-	)
-	(label "CC2"
-		(at 50.8 53.34 0)
+	(text "J401 (JST GH 8p): 1 VBUS, 2 D-, 3 D+, 4 GND, 5 SWCLK, 6 SWDIO, 7 RUN, 8 BOOT.\nAdapter: USB connector (5.1k CC pull-downs for USB-C), BOOT button BOOT -> GND,\nRESET button RUN -> 1k -> GND, SWD header. Keep the cable short (USB full speed)."
+		(exclude_from_sim no)
+		(at 55.88 45.72 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify left top)
 		)
-		(uuid "ed991f3f-2721-55c8-9840-4393648014e3")
-	)
-	(wire
-		(pts (xy 48.26 66.04) (xy 50.8 66.04))
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "05f4e906-ac9e-537b-84fa-30987e1a89f6")
-	)
-	(label "USB_CONN_DP"
-		(at 50.8 66.04 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "320b27a5-ae72-5d10-9e1f-0a57cbe7cd9a")
-	)
-	(wire
-		(pts (xy 48.26 60.96) (xy 50.8 60.96))
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "98038f92-55d5-546e-9b12-26e37fd17ad2")
-	)
-	(label "USB_CONN_DM"
-		(at 50.8 60.96 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "2488ae7d-4809-5f3d-b56f-76db87d66173")
-	)
-	(no_connect
-		(at 48.26 76.2)
-		(uuid "46373141-bd09-55d6-b2cb-5d30582a1d71")
-	)
-	(wire
-		(pts (xy 25.4 83.82) (xy 25.4 86.36))
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "7b9cd231-c0c7-5b7a-a641-d106df81cf93")
-	)
-	(symbol
-		(lib_id "bldc_dual_driver:GND")
-		(at 25.4 86.36 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "530e5e26-8851-5efe-9615-e6760c43674e")
-		(property "Reference" "#PWR443"
-			(at 27.94 85.09 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "GND"
-			(at 27.94 87.63 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 25.4 86.36 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 25.4 86.36 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 25.4 86.36 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "165fa6b9-dd68-57a6-8611-2d3efd70b93a")
-		)
-		(instances
-			(project "bldc_dual_driver_discrete"
-				(path "/371297be-168b-5e80-ae39-17a5f0fabad6/2c97db19-44f0-56d6-a412-1caa6837250c"
-					(reference "#PWR443")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "bldc_dual_driver:R")
-		(at 25.4 101.6 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "dd1afe85-dd19-5fca-afd8-92dd1200568d")
-		(property "Reference" "R403"
-			(at 27.94 100.33 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "5.1k"
-			(at 27.94 102.87 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "bldc_dual_driver:R_0402_1005Metric"
-			(at 25.4 101.6 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 25.4 101.6 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 25.4 101.6 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C25905"
-			(at 25.4 101.6 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" ""
-			(at 25.4 101.6 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "5472f5be-f11b-55a3-9547-36c1c30ced0f")
-		)
-		(pin "2"
-			(uuid "1aa4744a-e701-56f1-970e-443a749bb0c1")
-		)
-		(instances
-			(project "bldc_dual_driver_discrete"
-				(path "/371297be-168b-5e80-ae39-17a5f0fabad6/2c97db19-44f0-56d6-a412-1caa6837250c"
-					(reference "R403")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts (xy 25.4 97.79) (xy 25.4 95.25))
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "7fb66634-0e0f-59d8-aca2-669e9236621d")
-	)
-	(label "CC1"
-		(at 25.4 95.25 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "f289611d-cb2d-5ebf-bc33-43a8c329f061")
-	)
-	(wire
-		(pts (xy 25.4 105.41) (xy 25.4 107.95))
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d5958923-ec25-5200-9b36-e61c2c0e6358")
-	)
-	(symbol
-		(lib_id "bldc_dual_driver:GND")
-		(at 25.4 107.95 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "1d4ab959-5497-518a-992d-95873736f06f")
-		(property "Reference" "#PWR444"
-			(at 27.94 106.68 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "GND"
-			(at 27.94 109.22 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 25.4 107.95 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 25.4 107.95 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 25.4 107.95 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "a2bd7291-f20e-5a11-95cb-8771407edaaa")
-		)
-		(instances
-			(project "bldc_dual_driver_discrete"
-				(path "/371297be-168b-5e80-ae39-17a5f0fabad6/2c97db19-44f0-56d6-a412-1caa6837250c"
-					(reference "#PWR444")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "bldc_dual_driver:R")
-		(at 38.1 101.6 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "42826584-54b9-5899-90fa-8823440bcb0a")
-		(property "Reference" "R404"
-			(at 40.64 100.33 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "5.1k"
-			(at 40.64 102.87 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "bldc_dual_driver:R_0402_1005Metric"
-			(at 38.1 101.6 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 38.1 101.6 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 38.1 101.6 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C25905"
-			(at 38.1 101.6 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" ""
-			(at 38.1 101.6 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "9a94b34f-15cf-5f83-b3f3-6e9e0fc0cbda")
-		)
-		(pin "2"
-			(uuid "74a46793-6e97-55ae-88fd-69ac68df2f38")
-		)
-		(instances
-			(project "bldc_dual_driver_discrete"
-				(path "/371297be-168b-5e80-ae39-17a5f0fabad6/2c97db19-44f0-56d6-a412-1caa6837250c"
-					(reference "R404")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts (xy 38.1 97.79) (xy 38.1 95.25))
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e18f0405-3cf5-5abe-ab44-ffc8ee6476c4")
-	)
-	(label "CC2"
-		(at 38.1 95.25 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "f2f28ee4-8560-59c0-969e-41699d4739e8")
-	)
-	(wire
-		(pts (xy 38.1 105.41) (xy 38.1 107.95))
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "9291a0e5-fc28-54ea-9b39-17bea0d45a3e")
-	)
-	(symbol
-		(lib_id "bldc_dual_driver:GND")
-		(at 38.1 107.95 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "ca579eb0-5b26-5df7-a651-e2d89016f10a")
-		(property "Reference" "#PWR445"
-			(at 40.64 106.68 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "GND"
-			(at 40.64 109.22 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 38.1 107.95 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 38.1 107.95 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 38.1 107.95 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "e62b53cd-d37a-5602-a93a-900ddc41d476")
-		)
-		(instances
-			(project "bldc_dual_driver_discrete"
-				(path "/371297be-168b-5e80-ae39-17a5f0fabad6/2c97db19-44f0-56d6-a412-1caa6837250c"
-					(reference "#PWR445")
-					(unit 1)
-				)
-			)
-		)
+		(uuid "9f57263c-9ae0-50ed-8e1c-08b4fd965ea4")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:R")
@@ -13637,7 +12394,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "a1dd8fd2-e66e-55df-996b-e789849df003")
+		(uuid "93de10a1-694c-57b9-854e-d3c0d26bcbf7")
 		(property "Reference" "R401"
 			(at 53.34 100.33 0)
 			(show_name no)
@@ -13716,10 +12473,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "6ae51b59-5f08-5a1b-acec-82358359177c")
+			(uuid "ea8e32dc-b5ee-5b30-b527-3762abdd0348")
 		)
 		(pin "2"
-			(uuid "ce19221c-f34f-5721-ba6f-d90e39540e1a")
+			(uuid "b2a192a8-f22c-5fea-aa79-9741aa9b47fc")
 		)
 		(instances
 			(project "bldc_dual_driver_discrete"
@@ -13736,7 +12493,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "9fdb50da-9ab7-5368-a8c6-289c4b1129f5")
+		(uuid "2f7138c1-b294-50af-84c7-5b542f8f7512")
 	)
 	(label "USB_CONN_DP"
 		(at 50.8 95.25 90)
@@ -13746,7 +12503,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "fa0dae24-cfe4-53b3-8860-e5ac82a52b66")
+		(uuid "ee3b1b9f-6676-535f-b5db-2c29e5bc6fcb")
 	)
 	(wire
 		(pts (xy 50.8 105.41) (xy 50.8 107.95))
@@ -13754,7 +12511,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "cd07fa2e-2b01-597f-98a1-925188cc9f29")
+		(uuid "7fb66634-0e0f-59d8-aca2-669e9236621d")
 	)
 	(label "USB_DP"
 		(at 50.8 107.95 270)
@@ -13764,7 +12521,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "4eef7862-8351-5819-b136-7ef73c9a10be")
+		(uuid "080e5dd6-d476-5dfc-a19d-a943be8c4e94")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:R")
@@ -13776,7 +12533,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "3e95feda-06ad-5d77-b740-dc6867a9e460")
+		(uuid "f22e6871-77e4-5b97-bd5d-529be97da0f0")
 		(property "Reference" "R402"
 			(at 66.04 100.33 0)
 			(show_name no)
@@ -13855,10 +12612,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "e66cf062-465d-52c9-ac69-22599cac6d0e")
+			(uuid "3ea32320-abc8-59d2-8754-d860a7fd7f90")
 		)
 		(pin "2"
-			(uuid "e9b7e98d-f0bb-570d-a0d6-fb44d4588f49")
+			(uuid "d2b3f138-cea1-57ae-992f-295f74691cde")
 		)
 		(instances
 			(project "bldc_dual_driver_discrete"
@@ -13875,7 +12632,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "e7e0bf8f-fd00-598b-97a7-5c69c3cda0c0")
+		(uuid "55668667-e86c-5b3f-88f3-558821e21028")
 	)
 	(label "USB_CONN_DM"
 		(at 63.5 95.25 90)
@@ -13885,7 +12642,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "5a608ca7-78f2-5e7e-8fb3-f46060b1496e")
+		(uuid "d834abdf-a518-5067-b20e-f07a84e8d34d")
 	)
 	(wire
 		(pts (xy 63.5 105.41) (xy 63.5 107.95))
@@ -13893,7 +12650,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8af2dc3a-8015-5773-a8e6-d6404ee07011")
+		(uuid "e18f0405-3cf5-5abe-ab44-ffc8ee6476c4")
 	)
 	(label "USB_DM"
 		(at 63.5 107.95 270)
@@ -13903,7 +12660,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "72de458f-f278-58f5-b1b5-24e3fa123090")
+		(uuid "60c0b737-6f46-503f-86d0-cc5ebf927ef8")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:B5819W")
@@ -13915,7 +12672,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "c0c9be71-2751-500c-bcdb-1ca2cd344364")
+		(uuid "3ba2c8c6-3e09-51e0-be1c-d6d2301a90c1")
 		(property "Reference" "D401"
 			(at 78.74 100.33 0)
 			(show_name no)
@@ -13994,10 +12751,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "ab5d7453-f7fa-5368-ac60-d5f35777d07a")
+			(uuid "7f6e5f44-1a89-5bf7-b503-50662846c059")
 		)
 		(pin "2"
-			(uuid "6d813fd5-ccff-5c60-9852-01bc2216453c")
+			(uuid "00d88b60-6c6d-5dc0-b29f-6afa9bbdfecd")
 		)
 		(instances
 			(project "bldc_dual_driver_discrete"
@@ -14014,7 +12771,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f1e381cd-bbb3-5ace-9459-26c51129524e")
+		(uuid "2b87fca9-7050-5997-8cf0-be57807b5c39")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:VBUS")
@@ -14026,8 +12783,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "995a7842-2d6e-5858-be24-810d77a38074")
-		(property "Reference" "#PWR446"
+		(uuid "c4bccb3c-1c63-5164-9e28-d9cfcd7083c1")
+		(property "Reference" "#PWR443"
 			(at 78.74 106.68 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14084,12 +12841,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "de7a8565-7742-5239-8883-47390758fa0e")
+			(uuid "d76e64cc-93d6-511c-8515-4d35e8c25d1d")
 		)
 		(instances
 			(project "bldc_dual_driver_discrete"
 				(path "/371297be-168b-5e80-ae39-17a5f0fabad6/2c97db19-44f0-56d6-a412-1caa6837250c"
-					(reference "#PWR446")
+					(reference "#PWR443")
 					(unit 1)
 				)
 			)
@@ -14101,7 +12858,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "4c4abcf8-3b34-5cca-96d5-93a7bf251cb3")
+		(uuid "9fdb50da-9ab7-5368-a8c6-289c4b1129f5")
 	)
 	(label "USB_VBUS"
 		(at 76.2 95.25 90)
@@ -14111,9 +12868,9 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "54a5eee6-b3f5-5a55-b0e8-a46e25cd1f3b")
+		(uuid "f28a191f-f917-5173-8530-856a998e41f6")
 	)
-	(text "R403/R404: 5.1k CC pull-downs (USB-C sink, 5 V only).\nR401/R402: 27R series, place next to the RP2350.\nD401: USB VBUS -> VBUS, ORed with the 5 V buck (U301) (D302)."
+	(text "R401/R402: 27R series, place next to the RP2350.\nD401: USB VBUS -> VBUS, ORed with the 5 V buck (U301) (D302)."
 		(exclude_from_sim no)
 		(at 20.32 116.84 0)
 		(effects
@@ -14122,7 +12879,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "45e6d897-c9b8-592e-9f0a-0bac5682f7b0")
+		(uuid "bde50311-4a2d-5c48-969a-05999f6df3e3")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:ME6217C33")
@@ -14134,7 +12891,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "f36fb3ee-4eea-55e2-af12-99868b2c6950")
+		(uuid "c76b12ea-19a3-5811-a3b1-2e8697ddd78a")
 		(property "Reference" "U403"
 			(at 101.6 93.98 0)
 			(show_name no)
@@ -14213,19 +12970,19 @@
 			)
 		)
 		(pin "1"
-			(uuid "31c9e800-3cc0-5784-aaf4-400b0e328cb3")
+			(uuid "f5cbed29-52e7-5f75-9315-6854d8c06276")
 		)
 		(pin "2"
-			(uuid "e893fb41-7f82-58d9-8629-e4eb924de3fb")
+			(uuid "2fa82b78-9c4c-5b28-bba2-6179717816d7")
 		)
 		(pin "3"
-			(uuid "d3aa33c1-ad89-5797-b9af-76f535354394")
+			(uuid "b517dc3b-a1a3-5698-a5e7-eab2bf1d0e9e")
 		)
 		(pin "4"
-			(uuid "84a83d11-10a7-5af3-a01f-d1499ff2c046")
+			(uuid "2fd11268-b8d5-5910-bcc6-01123efcb036")
 		)
 		(pin "5"
-			(uuid "81cfd058-12a2-5ff5-8c99-d52611b8551c")
+			(uuid "1367df54-830d-558c-be5e-6344c6acec46")
 		)
 		(instances
 			(project "bldc_dual_driver_discrete"
@@ -14242,7 +12999,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "2e7f209a-b492-5882-b0ef-841b3cfc5856")
+		(uuid "84f878d0-6419-55d4-81f1-c33f6cd6af12")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:GND")
@@ -14254,8 +13011,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "8d8bdb55-2402-575f-a46e-1caf1c28e3f0")
-		(property "Reference" "#PWR447"
+		(uuid "f6885384-bd45-5009-84d5-07c6532f6985")
+		(property "Reference" "#PWR444"
 			(at 109.22 110.49 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14312,12 +13069,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "b4829b20-d5b9-5b35-a276-809eb0876149")
+			(uuid "d5c8574a-1a0d-5dad-821b-3b551f0a565d")
 		)
 		(instances
 			(project "bldc_dual_driver_discrete"
 				(path "/371297be-168b-5e80-ae39-17a5f0fabad6/2c97db19-44f0-56d6-a412-1caa6837250c"
-					(reference "#PWR447")
+					(reference "#PWR444")
 					(unit 1)
 				)
 			)
@@ -14325,7 +13082,7 @@
 	)
 	(no_connect
 		(at 111.76 101.6)
-		(uuid "c3d131f4-6d12-5a43-adcc-640cdc921cee")
+		(uuid "688d680c-930c-5811-a9a5-abbf973e24a6")
 	)
 	(wire
 		(pts (xy 114.3 99.06) (xy 116.84 99.06))
@@ -14333,7 +13090,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "527bbaa7-3b69-53ab-b311-be1d5bf4f47c")
+		(uuid "8af2dc3a-8015-5773-a8e6-d6404ee07011")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:+3V3")
@@ -14345,8 +13102,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "53f800db-5ee8-588d-99b1-e801155272af")
-		(property "Reference" "#PWR448"
+		(uuid "673f9638-a8e0-5297-a626-13ce554d5bc8")
+		(property "Reference" "#PWR445"
 			(at 119.38 97.79 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14403,12 +13160,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "c56cb6a3-623e-5616-a2a9-fced4e24e717")
+			(uuid "9bc5eb35-19a1-5e31-873b-e4905b13f176")
 		)
 		(instances
 			(project "bldc_dual_driver_discrete"
 				(path "/371297be-168b-5e80-ae39-17a5f0fabad6/2c97db19-44f0-56d6-a412-1caa6837250c"
-					(reference "#PWR448")
+					(reference "#PWR445")
 					(unit 1)
 				)
 			)
@@ -14420,7 +13177,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c4b4e88b-3227-572e-be2c-eacc385eccb7")
+		(uuid "1719eccc-fe6e-5572-859a-57a512405e9f")
 	)
 	(wire
 		(pts (xy 99.06 101.6) (xy 96.52 101.6))
@@ -14428,7 +13185,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "e7d5bead-6b05-55e4-8ef2-99a155b5f0fe")
+		(uuid "f1e381cd-bbb3-5ace-9459-26c51129524e")
 	)
 	(wire
 		(pts (xy 96.52 99.06) (xy 96.52 101.6))
@@ -14436,7 +13193,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0d0826ce-854c-5652-a9b4-17a5ac56e6c2")
+		(uuid "c9f51851-f586-5207-a75f-3ca2c632f3d5")
 	)
 	(wire
 		(pts (xy 96.52 99.06) (xy 96.52 96.52))
@@ -14444,13 +13201,13 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "2d9d5c9b-6dea-5e1b-8efd-6843de7c4431")
+		(uuid "4c4abcf8-3b34-5cca-96d5-93a7bf251cb3")
 	)
 	(junction
 		(at 96.52 99.06)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "1e711bbc-ec7a-525d-921f-0797eeeffc61")
+		(uuid "cc6bd06c-abf8-54a0-b47a-fef433aa82b3")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:VBUS")
@@ -14462,8 +13219,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "4894e525-98ac-560f-91b9-fd2d651c185b")
-		(property "Reference" "#PWR449"
+		(uuid "cf6b558d-4628-524b-8b46-58c8d9f0bc4b")
+		(property "Reference" "#PWR446"
 			(at 99.06 95.25 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14520,12 +13277,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "237919ff-ded8-53f2-8299-efe48d2c8694")
+			(uuid "59e5a09b-226f-543b-82b6-da3c355c2961")
 		)
 		(instances
 			(project "bldc_dual_driver_discrete"
 				(path "/371297be-168b-5e80-ae39-17a5f0fabad6/2c97db19-44f0-56d6-a412-1caa6837250c"
-					(reference "#PWR449")
+					(reference "#PWR446")
 					(unit 1)
 				)
 			)
@@ -14541,7 +13298,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "ad6dc48f-5121-5463-b17b-21344f55b80e")
+		(uuid "03fc9a34-047a-5487-9fd1-5c0334413ac1")
 		(property "Reference" "C421"
 			(at 91.44 100.33 0)
 			(show_name no)
@@ -14620,10 +13377,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "98e0f68e-dd2f-5402-833e-a5780740bfd8")
+			(uuid "bb510578-4936-5681-a756-9db669d3c5cc")
 		)
 		(pin "2"
-			(uuid "9cb0199f-818f-551f-a0c8-611535cd1483")
+			(uuid "dfaafde9-9852-5e1c-baf9-47161fc38d51")
 		)
 		(instances
 			(project "bldc_dual_driver_discrete"
@@ -14640,7 +13397,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "cc3b04fe-f4f0-5314-ad90-75d1e1a134d4")
+		(uuid "2e7f209a-b492-5882-b0ef-841b3cfc5856")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:VBUS")
@@ -14652,8 +13409,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "74d58f1b-dd47-5d99-bc8a-976652910800")
-		(property "Reference" "#PWR450"
+		(uuid "8d8bdb55-2402-575f-a46e-1caf1c28e3f0")
+		(property "Reference" "#PWR447"
 			(at 91.44 93.98 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14710,12 +13467,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "bf68f92d-196a-5fa7-8abe-1abae1eece85")
+			(uuid "b4829b20-d5b9-5b35-a276-809eb0876149")
 		)
 		(instances
 			(project "bldc_dual_driver_discrete"
 				(path "/371297be-168b-5e80-ae39-17a5f0fabad6/2c97db19-44f0-56d6-a412-1caa6837250c"
-					(reference "#PWR450")
+					(reference "#PWR447")
 					(unit 1)
 				)
 			)
@@ -14727,7 +13484,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "390d19e5-0b30-5b45-8af9-ce39a8975daf")
+		(uuid "1161a911-7232-5064-887f-2d201f33cce0")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:GND")
@@ -14739,8 +13496,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "c415ebf9-8f1c-5a39-84a0-ff6f44ebcad4")
-		(property "Reference" "#PWR451"
+		(uuid "88e05297-07bf-5df5-91a0-3390701e00b9")
+		(property "Reference" "#PWR448"
 			(at 91.44 106.68 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14797,12 +13554,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "b2cc5bc1-fadb-5be7-b8e8-748eda21850b")
+			(uuid "6b3c61ad-1403-5095-aa0b-d6e7069a6912")
 		)
 		(instances
 			(project "bldc_dual_driver_discrete"
 				(path "/371297be-168b-5e80-ae39-17a5f0fabad6/2c97db19-44f0-56d6-a412-1caa6837250c"
-					(reference "#PWR451")
+					(reference "#PWR448")
 					(unit 1)
 				)
 			)
@@ -14818,7 +13575,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "adc3c449-6286-59ce-b76c-33e63a402ee6")
+		(uuid "f443cfc1-50f3-5b92-8d02-6bf06832b558")
 		(property "Reference" "C422"
 			(at 127 100.33 0)
 			(show_name no)
@@ -14897,10 +13654,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "4e986056-f4fa-5f15-b837-fc057abfce7a")
+			(uuid "b4e1f6b8-faba-535c-bb28-d80eae7ea0e4")
 		)
 		(pin "2"
-			(uuid "f33918c0-439b-5b55-afbe-db79c39e0736")
+			(uuid "10ee9a78-70be-5f1e-819e-42513654cda8")
 		)
 		(instances
 			(project "bldc_dual_driver_discrete"
@@ -14917,7 +13674,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "7dccea34-4ccb-56f3-85b5-592b169cb439")
+		(uuid "c4b4e88b-3227-572e-be2c-eacc385eccb7")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:+3V3")
@@ -14929,8 +13686,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "d7f620f6-7e91-5005-8d3c-45218e3a38d0")
-		(property "Reference" "#PWR452"
+		(uuid "107902b1-ab85-5c39-a8fe-3c2c84ad59d7")
+		(property "Reference" "#PWR449"
 			(at 127 93.98 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14987,12 +13744,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "342894e3-312f-5271-936d-15571902a1ad")
+			(uuid "dfea2c25-9f76-5789-8cf7-dc5f9a53923b")
 		)
 		(instances
 			(project "bldc_dual_driver_discrete"
 				(path "/371297be-168b-5e80-ae39-17a5f0fabad6/2c97db19-44f0-56d6-a412-1caa6837250c"
-					(reference "#PWR452")
+					(reference "#PWR449")
 					(unit 1)
 				)
 			)
@@ -15004,7 +13761,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c245e3e1-d209-5f76-a35d-92ec40ce45ee")
+		(uuid "0d0826ce-854c-5652-a9b4-17a5ac56e6c2")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:GND")
@@ -15016,8 +13773,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "8c3e194d-2d72-5d36-9445-25a372033c08")
-		(property "Reference" "#PWR453"
+		(uuid "9b088d3a-5f30-52d6-b81f-e68d5be5b9ae")
+		(property "Reference" "#PWR450"
 			(at 127 106.68 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15074,12 +13831,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "53fba076-064c-5409-b8a7-0a473ae2cf20")
+			(uuid "56a9ee2a-609e-528b-91d3-cb7ce9b9adff")
 		)
 		(instances
 			(project "bldc_dual_driver_discrete"
 				(path "/371297be-168b-5e80-ae39-17a5f0fabad6/2c97db19-44f0-56d6-a412-1caa6837250c"
-					(reference "#PWR453")
+					(reference "#PWR450")
 					(unit 1)
 				)
 			)
@@ -15094,7 +13851,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "7fafe9cb-ed6b-506b-b19c-be38553819fb")
+		(uuid "ab61df3c-9a0c-5700-a65c-d05c40c8cdcb")
 	)
 	(text "12 MHz crystal"
 		(exclude_from_sim no)
@@ -15105,7 +13862,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "48a5d4f4-99c5-5c31-b3dd-2eb5f69cf61d")
+		(uuid "a284c6f0-6bd5-5bbe-b9c6-5e57c6ef0b80")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:Crystal_GND24")
@@ -15117,7 +13874,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "3834e8e0-a2fc-5897-85ac-5418c9dbb2ae")
+		(uuid "a21f9783-833c-5c93-9169-c340c3dbf63b")
 		(property "Reference" "Y401"
 			(at 49.53 134.62 0)
 			(show_name no)
@@ -15196,16 +13953,16 @@
 			)
 		)
 		(pin "1"
-			(uuid "2a83765d-2ac0-5c92-ae7a-a3c5ac970e56")
+			(uuid "49196a17-20ab-5a0f-91d0-15ff19589607")
 		)
 		(pin "2"
-			(uuid "5eb33c22-f9bd-5748-9cb7-792abc8863ea")
+			(uuid "6fad9473-ed19-55f5-b572-d7398048a3eb")
 		)
 		(pin "3"
-			(uuid "ea96dbc2-bd49-5191-9508-3b3fc60bfc25")
+			(uuid "c807535f-f218-546f-85d3-123aab725864")
 		)
 		(pin "4"
-			(uuid "c6f48a87-48c5-5433-97a5-c65a04d75278")
+			(uuid "4097ec3b-880e-5dce-9e36-92b5bffd0e2c")
 		)
 		(instances
 			(project "bldc_dual_driver_discrete"
@@ -15222,7 +13979,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "cb2a8cbb-251b-5a5b-bebd-132e80655249")
+		(uuid "cc3b04fe-f4f0-5314-ad90-75d1e1a134d4")
 	)
 	(label "XIN"
 		(at 44.45 139.7 180)
@@ -15232,7 +13989,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "e3bcbedb-304c-50da-8741-2cac8d262bee")
+		(uuid "82014c5e-b785-56ea-acf1-50c04ce8aa07")
 	)
 	(wire
 		(pts (xy 50.8 144.78) (xy 50.8 147.32))
@@ -15240,7 +13997,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "983916e7-1de9-5921-bef1-dc9ad2b55039")
+		(uuid "390d19e5-0b30-5b45-8af9-ce39a8975daf")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:GND")
@@ -15252,8 +14009,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "d2a514cd-3549-5d39-b001-1aa4dd22e92a")
-		(property "Reference" "#PWR454"
+		(uuid "c415ebf9-8f1c-5a39-84a0-ff6f44ebcad4")
+		(property "Reference" "#PWR451"
 			(at 53.34 146.05 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15310,12 +14067,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "0826ae57-71a6-593f-8223-d5885432e6ab")
+			(uuid "b2cc5bc1-fadb-5be7-b8e8-748eda21850b")
 		)
 		(instances
 			(project "bldc_dual_driver_discrete"
 				(path "/371297be-168b-5e80-ae39-17a5f0fabad6/2c97db19-44f0-56d6-a412-1caa6837250c"
-					(reference "#PWR454")
+					(reference "#PWR451")
 					(unit 1)
 				)
 			)
@@ -15327,7 +14084,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "3eedbcc9-4d04-5044-9568-a5967b414d46")
+		(uuid "73e81942-da68-565d-8329-a857a0ed98a8")
 	)
 	(label "XTAL_OUT"
 		(at 57.15 139.7 0)
@@ -15337,7 +14094,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "e9fcbd58-97d6-523d-89a3-64a6d32c9ef8")
+		(uuid "140de150-3907-5f8b-95b3-d4bd2fa2f488")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:C")
@@ -15349,7 +14106,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "d9a1cf46-46b9-54c8-9fe8-8ec9ff541983")
+		(uuid "b563557f-ce90-55db-9641-30227a60f09f")
 		(property "Reference" "C418"
 			(at 78.74 138.43 0)
 			(show_name no)
@@ -15428,10 +14185,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "6af9e4d4-22ee-5ca3-bd37-430222a59727")
+			(uuid "1f106de2-93dd-5df2-aee0-3e6e37e84e61")
 		)
 		(pin "2"
-			(uuid "a94cd312-cac3-57e1-91fe-90e0956e99cc")
+			(uuid "8fc693c7-d837-5b33-ad37-dfa666e391e4")
 		)
 		(instances
 			(project "bldc_dual_driver_discrete"
@@ -15448,7 +14205,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "a3592815-a500-540b-b5bd-8ea7c267d9da")
+		(uuid "c245e3e1-d209-5f76-a35d-92ec40ce45ee")
 	)
 	(label "XIN"
 		(at 76.2 133.35 90)
@@ -15458,7 +14215,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "f3e9c49a-1fc9-5025-8b21-d8834f45cc94")
+		(uuid "e53e4119-8142-51f5-920b-dbe53ebedfd8")
 	)
 	(wire
 		(pts (xy 76.2 143.51) (xy 76.2 146.05))
@@ -15466,7 +14223,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "523974e9-fc47-5b96-ac81-938f054b7643")
+		(uuid "f1953fd3-41f2-56cc-a6cc-cd62c243983d")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:GND")
@@ -15478,8 +14235,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "be09a915-fa8f-54f8-87f9-a8c0fee33080")
-		(property "Reference" "#PWR455"
+		(uuid "22718318-fa16-52d5-9726-2aae95bd71b8")
+		(property "Reference" "#PWR452"
 			(at 78.74 144.78 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15536,12 +14293,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "f85593c1-3715-5186-aee6-6d3e7c2df5ad")
+			(uuid "867bd012-1da6-5cd4-a9dd-8b58d77b0eba")
 		)
 		(instances
 			(project "bldc_dual_driver_discrete"
 				(path "/371297be-168b-5e80-ae39-17a5f0fabad6/2c97db19-44f0-56d6-a412-1caa6837250c"
-					(reference "#PWR455")
+					(reference "#PWR452")
 					(unit 1)
 				)
 			)
@@ -15557,7 +14314,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "8e579516-17de-52b2-9c18-2beb4b833681")
+		(uuid "3c9bbb5e-ba29-5d44-8807-595ca324fbdf")
 		(property "Reference" "C419"
 			(at 91.44 138.43 0)
 			(show_name no)
@@ -15636,10 +14393,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "40c6f8b0-8f4d-5c3a-a2b4-56913cb08773")
+			(uuid "5477f557-0190-510e-849a-cbfa8d337c7b")
 		)
 		(pin "2"
-			(uuid "f3d793a3-4f27-55ae-b623-28e023c36a0e")
+			(uuid "88e27e72-49b3-5292-9108-546f9b8a144c")
 		)
 		(instances
 			(project "bldc_dual_driver_discrete"
@@ -15656,7 +14413,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "1d4975c5-6fff-5721-806a-020b6b4f9e41")
+		(uuid "cb2a8cbb-251b-5a5b-bebd-132e80655249")
 	)
 	(label "XTAL_OUT"
 		(at 88.9 133.35 90)
@@ -15666,7 +14423,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "933fe055-a5df-568b-af2f-c7d0f07528e2")
+		(uuid "abccf741-dd19-575d-8a90-670177fe9197")
 	)
 	(wire
 		(pts (xy 88.9 143.51) (xy 88.9 146.05))
@@ -15674,7 +14431,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "92a413f8-19eb-51af-9c10-92561df7f507")
+		(uuid "983916e7-1de9-5921-bef1-dc9ad2b55039")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:GND")
@@ -15686,8 +14443,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "c674774f-51f5-5597-b3a9-69aa2f43db24")
-		(property "Reference" "#PWR456"
+		(uuid "63d198ac-0274-5c1a-b83b-0b54af008f2c")
+		(property "Reference" "#PWR453"
 			(at 91.44 144.78 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15744,12 +14501,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "5fd3f753-c629-5302-94b9-79c0880229d6")
+			(uuid "809c0b3d-0068-5e6b-8a83-b58f075fcc6f")
 		)
 		(instances
 			(project "bldc_dual_driver_discrete"
 				(path "/371297be-168b-5e80-ae39-17a5f0fabad6/2c97db19-44f0-56d6-a412-1caa6837250c"
-					(reference "#PWR456")
+					(reference "#PWR453")
 					(unit 1)
 				)
 			)
@@ -15765,7 +14522,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "5da5098b-9cd3-538c-be12-acaef55c6b44")
+		(uuid "a6bb3524-f18a-5e47-98ff-dbc4a22dd183")
 		(property "Reference" "R406"
 			(at 104.14 138.43 0)
 			(show_name no)
@@ -15844,10 +14601,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "10144ea8-49b0-53dc-817f-24a7d0f46a4a")
+			(uuid "4ecb0b58-eb54-5a40-aab5-db278b3b2ed2")
 		)
 		(pin "2"
-			(uuid "e992f68f-cdfa-5d28-be12-0ccadd1b637f")
+			(uuid "69ffd423-dc3a-5e48-8a24-59eef8452f3f")
 		)
 		(instances
 			(project "bldc_dual_driver_discrete"
@@ -15864,7 +14621,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "682c1bf9-6ccb-5244-84d2-9f6e5fb03d11")
+		(uuid "df95b4a2-4244-56fc-a5ec-af342e0516f4")
 	)
 	(label "XTAL_OUT"
 		(at 101.6 133.35 90)
@@ -15874,7 +14631,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "da417f74-0a48-56d7-8b74-46b18db30356")
+		(uuid "5e2a2eb0-e303-5fa0-9d1c-1a1a266fcd9a")
 	)
 	(wire
 		(pts (xy 101.6 143.51) (xy 101.6 146.05))
@@ -15882,7 +14639,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "1f7282ee-905c-5c48-a599-69362b40ecd3")
+		(uuid "a3592815-a500-540b-b5bd-8ea7c267d9da")
 	)
 	(label "XOUT"
 		(at 101.6 146.05 270)
@@ -15892,7 +14649,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "daaf86e7-e0a5-53c8-8373-e9d668f5fab4")
+		(uuid "8e54d181-80fa-5614-a85e-7b502ace4a66")
 	)
 	(text "QSPI flash (16 MB)"
 		(exclude_from_sim no)
@@ -15903,7 +14660,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "dc10185e-1345-5c20-97b6-108d8bc8f655")
+		(uuid "73a35ff0-15e9-5aae-b359-a0f49b9a716a")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:W25Q128JVS")
@@ -15915,7 +14672,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "5177cd4f-dfea-594a-8960-a34b8c9b3986")
+		(uuid "6327bec2-7dc9-51cd-b295-091ba43d8cac")
 		(property "Reference" "U402"
 			(at 43.18 162.56 0)
 			(show_name no)
@@ -15994,28 +14751,28 @@
 			)
 		)
 		(pin "1"
-			(uuid "a73ab4e8-ebc1-5cda-ad2a-e9252132523a")
+			(uuid "8fc03222-38e7-5075-92cf-77f83bfa67e9")
 		)
 		(pin "2"
-			(uuid "7d60a28a-1e44-5287-85af-69d272a5b1e3")
+			(uuid "5d58be96-9d4e-5e66-8da5-9d7816ef879f")
 		)
 		(pin "3"
-			(uuid "663035e0-7256-51c6-b975-16ea8cb34d01")
+			(uuid "6ef5c38c-6982-5e19-aa82-de50a470e7f5")
 		)
 		(pin "4"
-			(uuid "7f40fd1a-f03e-5403-89bd-0b1eec9fa9a7")
+			(uuid "281e1a68-78e7-5fe7-a856-a9909a4026e0")
 		)
 		(pin "5"
-			(uuid "080e94b6-472c-5c3d-86ec-b96279343ed9")
+			(uuid "713c49d9-799a-5a64-9628-6479490c33c4")
 		)
 		(pin "6"
-			(uuid "651593ec-00c6-5637-889a-a453e9f457b1")
+			(uuid "1cb51165-4304-55be-8b28-278685789a90")
 		)
 		(pin "7"
-			(uuid "c08fe96d-62b2-57c3-900d-5424e4aa9dc9")
+			(uuid "45662f6d-14af-58a6-ac8c-a65372957b4b")
 		)
 		(pin "8"
-			(uuid "f4e6eb22-4bc9-50e6-a80a-5ffb38cda697")
+			(uuid "9b34cbb1-ea73-54f6-b6c6-2802f4aaa1eb")
 		)
 		(instances
 			(project "bldc_dual_driver_discrete"
@@ -16032,7 +14789,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8a097f58-58b1-504b-88b3-a40220953627")
+		(uuid "dff2253b-66a0-551a-9762-ddbb8d68a442")
 	)
 	(label "QSPI_SS"
 		(at 38.1 172.72 180)
@@ -16042,7 +14799,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "2f3d18a9-ff8a-54ff-b8f4-7bfdc288a3ad")
+		(uuid "9762ecd5-6023-5990-ab35-ba74758dae6f")
 	)
 	(wire
 		(pts (xy 40.64 180.34) (xy 38.1 180.34))
@@ -16050,7 +14807,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "7471b57c-9978-542f-9e22-c68b55847e27")
+		(uuid "ef23570e-8df2-5afc-9382-03da57a21b31")
 	)
 	(label "QSPI_SD1"
 		(at 38.1 180.34 180)
@@ -16060,7 +14817,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "9e5fd86f-8a18-5280-93ec-5f3662f24ab0")
+		(uuid "6b59bf90-0651-526b-8da0-892812a69826")
 	)
 	(wire
 		(pts (xy 40.64 182.88) (xy 38.1 182.88))
@@ -16068,7 +14825,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "2e13050b-b71b-5ecb-afe4-d9795b4a84d0")
+		(uuid "55e311da-1e97-575f-9b3a-3d858f78e852")
 	)
 	(label "QSPI_SD2"
 		(at 38.1 182.88 180)
@@ -16078,7 +14835,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "3a4bccbd-848b-5f56-864f-c1b778b72295")
+		(uuid "5952bffd-e15c-5061-b9ef-b392b934d534")
 	)
 	(wire
 		(pts (xy 50.8 193.04) (xy 50.8 195.58))
@@ -16086,7 +14843,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "532082d8-998d-59c6-b0b5-b390a94047a4")
+		(uuid "682c1bf9-6ccb-5244-84d2-9f6e5fb03d11")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:GND")
@@ -16098,8 +14855,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "0498ac8f-0916-58e9-82dc-c70f807c37a9")
-		(property "Reference" "#PWR457"
+		(uuid "ece34aeb-e71b-51d6-908b-954f946bea48")
+		(property "Reference" "#PWR454"
 			(at 53.34 194.31 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16156,12 +14913,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "18bf654d-3375-592d-9c07-2890a0f8ad4f")
+			(uuid "78bd9a11-4b4d-5b78-956c-3a717031e6e0")
 		)
 		(instances
 			(project "bldc_dual_driver_discrete"
 				(path "/371297be-168b-5e80-ae39-17a5f0fabad6/2c97db19-44f0-56d6-a412-1caa6837250c"
-					(reference "#PWR457")
+					(reference "#PWR454")
 					(unit 1)
 				)
 			)
@@ -16173,7 +14930,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "787f372d-75c7-5b18-85ee-52de1c0905c0")
+		(uuid "1f7282ee-905c-5c48-a599-69362b40ecd3")
 	)
 	(label "QSPI_SD0"
 		(at 38.1 177.8 180)
@@ -16183,7 +14940,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "b5bc00df-8f3c-5cdb-a6d1-b5ed9fee9c76")
+		(uuid "1d2cbf31-6d7d-5cf0-8d02-e4fb46d58344")
 	)
 	(wire
 		(pts (xy 40.64 175.26) (xy 38.1 175.26))
@@ -16191,7 +14948,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "9f009e43-8827-5f13-8846-7ca9ac175cfd")
+		(uuid "7a9a5724-01ac-563a-8fce-bcee61821913")
 	)
 	(label "QSPI_SCLK"
 		(at 38.1 175.26 180)
@@ -16201,7 +14958,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "dccf443c-cb4b-5ab3-937c-5a551a19790e")
+		(uuid "645ff5f0-7d14-5649-8638-0477a51763d5")
 	)
 	(wire
 		(pts (xy 40.64 185.42) (xy 38.1 185.42))
@@ -16209,7 +14966,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "50410ed0-0671-51db-b442-f0fc105947c2")
+		(uuid "8a097f58-58b1-504b-88b3-a40220953627")
 	)
 	(label "QSPI_SD3"
 		(at 38.1 185.42 180)
@@ -16219,7 +14976,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "a50b4a34-518a-5883-9f1d-9022802086a1")
+		(uuid "ffc6c7fe-f857-53e4-99b5-dd705a53897b")
 	)
 	(wire
 		(pts (xy 50.8 167.64) (xy 50.8 165.1))
@@ -16227,7 +14984,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "6f632348-c4cd-5125-a9a0-4e5f5f1f767d")
+		(uuid "7471b57c-9978-542f-9e22-c68b55847e27")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:+3V3")
@@ -16239,8 +14996,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "eb52c65a-2b9c-5878-b404-ce7deea0a054")
-		(property "Reference" "#PWR458"
+		(uuid "8904890f-1566-530a-818c-eca3bc6c77b2")
+		(property "Reference" "#PWR455"
 			(at 53.34 163.83 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16297,12 +15054,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "f75616df-172e-527e-912f-75358ae303bc")
+			(uuid "feafdde7-c8f8-5344-acce-2042f76ceeac")
 		)
 		(instances
 			(project "bldc_dual_driver_discrete"
 				(path "/371297be-168b-5e80-ae39-17a5f0fabad6/2c97db19-44f0-56d6-a412-1caa6837250c"
-					(reference "#PWR458")
+					(reference "#PWR455")
 					(unit 1)
 				)
 			)
@@ -16318,7 +15075,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "53b62f66-b151-589c-83b6-889375bf84e7")
+		(uuid "184e7fde-eec2-5910-8d40-dca04f0b448a")
 		(property "Reference" "C420"
 			(at 78.74 179.07 0)
 			(show_name no)
@@ -16397,10 +15154,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "3f62de8d-9cad-52d8-b7c2-daa9eb1b6357")
+			(uuid "b0116f9a-1378-52c8-89be-43a800ac4341")
 		)
 		(pin "2"
-			(uuid "a1e76d48-4f26-50b1-add9-7f7d9277c8ff")
+			(uuid "a5d64d52-c355-5e0c-accd-52f84bb5adb6")
 		)
 		(instances
 			(project "bldc_dual_driver_discrete"
@@ -16417,7 +15174,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8abd1ad0-efeb-56e6-b3d2-c5530c752093")
+		(uuid "ea06c8e8-cf86-534e-860c-eae83b635db1")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:+3V3")
@@ -16429,8 +15186,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "5f1bea56-b305-5fd6-afca-9a18277f5c12")
-		(property "Reference" "#PWR459"
+		(uuid "3e3862cd-fb8c-5599-a9ca-b3e951017811")
+		(property "Reference" "#PWR456"
 			(at 78.74 172.72 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16487,12 +15244,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "81475aa4-4f48-5bb8-b8c6-a62565764189")
+			(uuid "ad2082eb-8b8d-582e-b2c4-c36dde6a70d3")
 		)
 		(instances
 			(project "bldc_dual_driver_discrete"
 				(path "/371297be-168b-5e80-ae39-17a5f0fabad6/2c97db19-44f0-56d6-a412-1caa6837250c"
-					(reference "#PWR459")
+					(reference "#PWR456")
 					(unit 1)
 				)
 			)
@@ -16504,7 +15261,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "173d6da3-d2ac-5cde-9b01-2ce820b32489")
+		(uuid "a0bc19a8-f77b-51b0-8966-b01a03b2d092")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:GND")
@@ -16516,8 +15273,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "ed115975-820c-5a1b-adf5-e8f1a8bb8e19")
-		(property "Reference" "#PWR460"
+		(uuid "57c0c0f3-0e29-538e-b341-8178daca6d95")
+		(property "Reference" "#PWR457"
 			(at 78.74 185.42 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16574,12 +15331,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "25006fbd-4e5f-5557-94d7-07c7d5ab8d9d")
+			(uuid "2494578b-fde1-5a0e-8cfd-e8478d1da347")
 		)
 		(instances
 			(project "bldc_dual_driver_discrete"
 				(path "/371297be-168b-5e80-ae39-17a5f0fabad6/2c97db19-44f0-56d6-a412-1caa6837250c"
-					(reference "#PWR460")
+					(reference "#PWR457")
 					(unit 1)
 				)
 			)
@@ -16594,7 +15351,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "5808a520-e3d5-528a-90b8-0649e7ba54b0")
+		(uuid "ca368b54-0656-5c66-b3af-478b138d8e1a")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:R")
@@ -16606,7 +15363,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "30c54759-660d-564c-a0f5-46640c747845")
+		(uuid "5b1faffe-03a5-54c7-ba79-92aa381b6746")
 		(property "Reference" "R407"
 			(at 27.94 217.17 0)
 			(show_name no)
@@ -16685,10 +15442,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "a0dad780-735f-535f-ae1b-962fa4487105")
+			(uuid "8afa47d0-e5d7-554e-8ebc-041097139b15")
 		)
 		(pin "2"
-			(uuid "37c699be-90ac-569b-b07a-6500bcf5f2ca")
+			(uuid "b5d6b9e4-75c4-5fe1-b779-645c1ce6547a")
 		)
 		(instances
 			(project "bldc_dual_driver_discrete"
@@ -16705,7 +15462,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "ab04319a-0e57-50b8-9a9f-a5a0dccee399")
+		(uuid "07d4bc8d-8c54-5858-b03a-294071260381")
 	)
 	(label "QSPI_SS"
 		(at 25.4 212.09 90)
@@ -16715,7 +15472,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "38bf7ca0-6668-57fb-b300-dd900ef8966b")
+		(uuid "83430dfa-78e7-5ec7-879d-bfb14117a013")
 	)
 	(wire
 		(pts (xy 25.4 222.25) (xy 25.4 224.79))
@@ -16723,7 +15480,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "1b64cc7b-4e80-5634-92c5-5e8f24f1b3af")
+		(uuid "fdde0493-d4b4-5a4c-8cf2-07d42886721b")
 	)
 	(label "BOOT_R"
 		(at 25.4 224.79 270)
@@ -16733,213 +15490,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "23caf020-67c9-558b-b4c0-a1690084e525")
-	)
-	(symbol
-		(lib_id "bldc_dual_driver:SW_Push")
-		(at 45.72 218.44 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "820a2ad2-7c13-58b5-9961-794095618d0d")
-		(property "Reference" "SW402"
-			(at 45.72 214.63 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "BOOT"
-			(at 45.72 222.25 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "bldc_dual_driver:SW_Push_1P1T_XKB_TS-1187A"
-			(at 45.72 218.44 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 45.72 218.44 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Tactile switch SPST-NO, 5.1x5.1 mm SMD (XKB TS-1187A-B-A-B)"
-			(at 45.72 218.44 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C318884"
-			(at 45.72 218.44 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" "TS-1187A-B-A-B"
-			(at 45.72 218.44 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "7ba1a410-0769-531a-9c9f-e5e108007743")
-		)
-		(pin "2"
-			(uuid "e518b027-6c01-59f9-b072-5fbf2a2ab7e3")
-		)
-		(instances
-			(project "bldc_dual_driver_discrete"
-				(path "/371297be-168b-5e80-ae39-17a5f0fabad6/2c97db19-44f0-56d6-a412-1caa6837250c"
-					(reference "SW402")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts (xy 40.64 218.44) (xy 38.1 218.44))
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "5c4d1dc0-61b5-5330-97ef-8bd44a3dec31")
-	)
-	(label "BOOT_R"
-		(at 38.1 218.44 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "b69ed175-3a24-57f9-acb2-adee20056139")
-	)
-	(wire
-		(pts (xy 50.8 218.44) (xy 53.34 218.44))
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ab0f10af-d6ae-5543-96b7-2dd3e91979df")
-	)
-	(symbol
-		(lib_id "bldc_dual_driver:GND")
-		(at 53.34 218.44 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "037de769-78c7-547b-b32e-2b11279f11b8")
-		(property "Reference" "#PWR461"
-			(at 55.88 217.17 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "GND"
-			(at 55.88 219.71 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 53.34 218.44 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 53.34 218.44 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 53.34 218.44 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "fbd579a0-447a-53d3-9bf1-0c6b1668303b")
-		)
-		(instances
-			(project "bldc_dual_driver_discrete"
-				(path "/371297be-168b-5e80-ae39-17a5f0fabad6/2c97db19-44f0-56d6-a412-1caa6837250c"
-					(reference "#PWR461")
-					(unit 1)
-				)
-			)
-		)
+		(uuid "0a769943-9586-5e8b-97c0-4dfb2fb6f99d")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:R")
@@ -16951,7 +15502,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "f281a8c5-82e3-5e4e-bd88-ded63a8cdacc")
+		(uuid "acd4b4f8-49f0-5b21-ba90-5754b7c927b0")
 		(property "Reference" "R409"
 			(at 68.58 217.17 0)
 			(show_name no)
@@ -17030,10 +15581,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "9eae297a-130b-5f31-ae3d-a9a07bfe85e0")
+			(uuid "532bf224-214b-5c86-8aaa-8f869308832e")
 		)
 		(pin "2"
-			(uuid "3373c68d-b8df-5319-9010-bf910b5bc59e")
+			(uuid "8e32a1e8-b005-54d9-b906-a66e18859b95")
 		)
 		(instances
 			(project "bldc_dual_driver_discrete"
@@ -17050,7 +15601,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8f18cb72-1ede-5e7d-8476-1c7cfc129a70")
+		(uuid "db9fe6bd-8a67-5f95-aa09-52b986538b4c")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:+3V3")
@@ -17062,8 +15613,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "c81b82f1-6094-5f91-8b8e-c9c57a02693f")
-		(property "Reference" "#PWR462"
+		(uuid "520944d2-35a3-5fdc-8df0-f883f1625032")
+		(property "Reference" "#PWR458"
 			(at 68.58 210.82 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17120,12 +15671,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "1cf61290-fd79-5015-92a9-656f586847c5")
+			(uuid "94755f08-a4d7-5b6a-ad35-fff43d4b8c8e")
 		)
 		(instances
 			(project "bldc_dual_driver_discrete"
 				(path "/371297be-168b-5e80-ae39-17a5f0fabad6/2c97db19-44f0-56d6-a412-1caa6837250c"
-					(reference "#PWR462")
+					(reference "#PWR458")
 					(unit 1)
 				)
 			)
@@ -17137,7 +15688,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "5fa4ab75-4402-58b5-847f-94f53a9ee998")
+		(uuid "cb2e70f1-25ab-5519-aa85-326d2376492c")
 	)
 	(label "RUN"
 		(at 66.04 224.79 270)
@@ -17147,10 +15698,10 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "40d93193-3487-5909-b0b2-cec3786172ea")
+		(uuid "a546d0b9-ee2f-5042-a13d-de69a132d99a")
 	)
 	(symbol
-		(lib_id "bldc_dual_driver:SW_Push")
+		(lib_id "bldc_dual_driver:C")
 		(at 86.36 218.44 0)
 		(unit 1)
 		(body_style 1)
@@ -17159,28 +15710,30 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "1c2abf70-e422-57c3-b15c-614583673eb9")
-		(property "Reference" "SW401"
-			(at 86.36 214.63 0)
+		(uuid "e9fee73b-8aed-5553-b5a0-aeeadab49584")
+		(property "Reference" "C423"
+			(at 88.9 217.17 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Value" "RESET"
-			(at 86.36 222.25 0)
+		(property "Value" "100nF"
+			(at 88.9 219.71 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Footprint" "bldc_dual_driver:SW_Push_1P1T_XKB_TS-1187A"
+		(property "Footprint" "bldc_dual_driver:C_0402_1005Metric"
 			(at 86.36 218.44 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17202,7 +15755,7 @@
 				)
 			)
 		)
-		(property "Description" "Tactile switch SPST-NO, 5.1x5.1 mm SMD (XKB TS-1187A-B-A-B)"
+		(property "Description" "Unpolarized capacitor"
 			(at 86.36 218.44 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17213,147 +15766,8 @@
 				)
 			)
 		)
-		(property "LCSC" "C318884"
+		(property "LCSC" "C1525"
 			(at 86.36 218.44 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" "TS-1187A-B-A-B"
-			(at 86.36 218.44 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "66bff169-8222-568d-b68f-53c0a3e283ed")
-		)
-		(pin "2"
-			(uuid "050d8623-1a3d-5bb1-b9a3-3a60edc17109")
-		)
-		(instances
-			(project "bldc_dual_driver_discrete"
-				(path "/371297be-168b-5e80-ae39-17a5f0fabad6/2c97db19-44f0-56d6-a412-1caa6837250c"
-					(reference "SW401")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts (xy 81.28 218.44) (xy 78.74 218.44))
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "3ebaa486-f31c-5502-bf7b-572c2a5c3c65")
-	)
-	(label "RUN"
-		(at 78.74 218.44 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "7452c4ec-cb95-5811-a010-9035045883f4")
-	)
-	(wire
-		(pts (xy 91.44 218.44) (xy 93.98 218.44))
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c024b138-1e7c-55e7-a7d9-8df7bd4af5d3")
-	)
-	(label "RUN_R"
-		(at 93.98 218.44 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "3b276b42-d9af-569a-b9f4-31172b9e67dd")
-	)
-	(symbol
-		(lib_id "bldc_dual_driver:R")
-		(at 106.68 218.44 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "56246b68-b2a0-5db7-971f-064c4878dc99")
-		(property "Reference" "R408"
-			(at 109.22 217.17 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "1k"
-			(at 109.22 219.71 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "bldc_dual_driver:R_0402_1005Metric"
-			(at 106.68 218.44 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 106.68 218.44 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 106.68 218.44 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C11702"
-			(at 106.68 218.44 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -17364,7 +15778,7 @@
 			)
 		)
 		(property "MPN" ""
-			(at 106.68 218.44 0)
+			(at 86.36 218.44 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -17375,49 +15789,49 @@
 			)
 		)
 		(pin "1"
-			(uuid "bbd0c5c6-bc34-5d34-be66-0badc786057c")
+			(uuid "c82df91f-bff5-54a4-8c4c-408e55aa577e")
 		)
 		(pin "2"
-			(uuid "880f64f1-72df-517e-8aad-fe8e54dabd5a")
+			(uuid "68995351-956f-5924-babe-6b2293b5af79")
 		)
 		(instances
 			(project "bldc_dual_driver_discrete"
 				(path "/371297be-168b-5e80-ae39-17a5f0fabad6/2c97db19-44f0-56d6-a412-1caa6837250c"
-					(reference "R408")
+					(reference "C423")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(wire
-		(pts (xy 106.68 214.63) (xy 106.68 212.09))
+		(pts (xy 86.36 214.63) (xy 86.36 212.09))
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "078241f8-8f30-5660-8922-bf0a5f2937d6")
+		(uuid "4db89235-a74f-513d-a653-fd3c92a7811d")
 	)
-	(label "RUN_R"
-		(at 106.68 212.09 90)
+	(label "RUN"
+		(at 86.36 212.09 90)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "b8615a50-93e0-5c59-8876-59ee6382ef0f")
+		(uuid "0fe45b77-85c6-54a8-b385-142096934c44")
 	)
 	(wire
-		(pts (xy 106.68 222.25) (xy 106.68 224.79))
+		(pts (xy 86.36 222.25) (xy 86.36 224.79))
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "a88c51fa-b185-578c-a7b2-c4ac2b18b6e2")
+		(uuid "ab04319a-0e57-50b8-9a9f-a5a0dccee399")
 	)
 	(symbol
 		(lib_id "bldc_dual_driver:GND")
-		(at 106.68 224.79 0)
+		(at 86.36 224.79 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -17425,9 +15839,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "26179359-0a09-5466-a908-43afc3d8afc9")
-		(property "Reference" "#PWR463"
-			(at 109.22 223.52 0)
+		(uuid "4315340d-0f8d-5e02-939a-7cde0a6be160")
+		(property "Reference" "#PWR459"
+			(at 88.9 223.52 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -17439,7 +15853,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 109.22 226.06 0)
+			(at 88.9 226.06 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17450,7 +15864,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 106.68 224.79 0)
+			(at 86.36 224.79 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -17461,7 +15875,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 106.68 224.79 0)
+			(at 86.36 224.79 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -17472,7 +15886,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 106.68 224.79 0)
+			(at 86.36 224.79 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -17483,18 +15897,18 @@
 			)
 		)
 		(pin "1"
-			(uuid "4fbdadbe-f809-5720-aeed-ae9308c8a03e")
+			(uuid "eea4f2b3-6e89-524b-8580-8085a513a9a1")
 		)
 		(instances
 			(project "bldc_dual_driver_discrete"
 				(path "/371297be-168b-5e80-ae39-17a5f0fabad6/2c97db19-44f0-56d6-a412-1caa6837250c"
-					(reference "#PWR463")
+					(reference "#PWR459")
 					(unit 1)
 				)
 			)
 		)
 	)
-	(text "USB boot: hold BOOT, press RESET (or plug USB), release BOOT.\nR409 keeps RUN high on a noisy board (the minimal design leaves it to the internal pull-up)."
+	(text "BOOT and RESET buttons are on the programming adapter (J401).\nR407 stays here, next to the flash: the cable never hangs directly on QSPI_SS.\nR409 + C423 keep RUN quiet: the RUN wire runs near the motor bridges.\nUSB boot: hold BOOT, press RESET (or plug USB), release BOOT."
 		(exclude_from_sim no)
 		(at 20.32 231.14 0)
 		(effects
@@ -17503,247 +15917,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "51877fdd-f064-522a-a753-72b4c1cfccd0")
-	)
-	(symbol
-		(lib_id "bldc_dual_driver:Conn_SWD")
-		(at 40.64 256.54 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp yes)
-		(uuid "3f0429a0-64ca-5ae2-abe3-1b2c78758f01")
-		(property "Reference" "J402"
-			(at 38.1 248.92 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "SWD (no header)"
-			(at 38.1 264.16 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "bldc_dual_driver:PinHeader_1x03_P2.54mm_Vertical"
-			(at 40.64 256.54 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 40.64 256.54 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)"
-			(at 40.64 256.54 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" ""
-			(at 40.64 256.54 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" ""
-			(at 40.64 256.54 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "a32a5ba8-36ca-5a2c-8701-9868ee77d539")
-		)
-		(pin "2"
-			(uuid "0e1bbdf2-871a-5670-9607-f1c00feb0ee4")
-		)
-		(pin "3"
-			(uuid "f80559f0-f7b1-59f5-8c93-a292042cdd12")
-		)
-		(instances
-			(project "bldc_dual_driver_discrete"
-				(path "/371297be-168b-5e80-ae39-17a5f0fabad6/2c97db19-44f0-56d6-a412-1caa6837250c"
-					(reference "J402")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts (xy 35.56 254) (xy 33.02 254))
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "609b8b10-9b90-545d-8ee7-c2b598955e01")
-	)
-	(label "SWCLK"
-		(at 33.02 254 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "891700b1-4e44-5e4a-a512-36ca6e538d20")
-	)
-	(wire
-		(pts (xy 35.56 256.54) (xy 33.02 256.54))
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "7d707f72-dcd6-526e-a1b5-aed1358b5838")
-	)
-	(symbol
-		(lib_id "bldc_dual_driver:GND")
-		(at 33.02 256.54 270)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "51ca1b50-cccd-5db8-b28b-4798bede5751")
-		(property "Reference" "#PWR464"
-			(at 35.56 255.27 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "GND"
-			(at 35.56 257.81 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 33.02 256.54 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 33.02 256.54 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 33.02 256.54 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "78bd84f0-faf2-57ea-8af6-1be86fc24d70")
-		)
-		(instances
-			(project "bldc_dual_driver_discrete"
-				(path "/371297be-168b-5e80-ae39-17a5f0fabad6/2c97db19-44f0-56d6-a412-1caa6837250c"
-					(reference "#PWR464")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts (xy 35.56 259.08) (xy 33.02 259.08))
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "3f9c1d59-4ff2-53cd-a4fd-2ec374a1b2ef")
-	)
-	(label "SWDIO"
-		(at 33.02 259.08 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "270840d4-b33b-5d40-9a5f-c98156a163c3")
-	)
-	(text "J402: 2.54 mm SWD pads, header not fitted (DNP, not in the BOM).\nSolder a 1x3 header to use a Pico Debug Probe."
-		(exclude_from_sim no)
-		(at 55.88 252.73 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left top)
-		)
-		(uuid "78f2f759-8485-5129-9b01-a986d8466eae")
+		(uuid "dfeb385c-2ed5-5cfc-8205-85386ab047b3")
 	)
 	(embedded_fonts no)
 )

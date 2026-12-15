@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Initial placement of the discrete board (discrete/bldc_dual_driver_discrete.kicad_pcb).
+"""Placement of the discrete board (discrete/bldc_dual_driver_discrete.kicad_pcb).
 
 Runs under KiCad's Python (needs the pcbnew module):
 
@@ -10,17 +10,30 @@ It reads the netlist written by tools/validate.sh
 (discrete/build/bldc_dual_driver_discrete.net), loads every footprint from
 lib/bldc_dual_driver.pretty, gives each its nets and its schematic link
 (symbol path, so "Update PCB from Schematic" matches them), places it from the
-table below, and draws the board outline.  No tracks or zones.
+table below (top side, or flipped to the bottom), and draws the board outline.
+No tracks or zones.
 
 The board is a starting point for hand layout: once you edit it in KiCad, do
 not run this again (it refuses to overwrite an existing board without --force).
 
-Shape: a T.  Main bar W x H (front of the robot is the top edge, y = 0; the
-wheels are behind the bottom edge), and a low "stem" below its centre that
-fits between the wheels.
+Shape: a 90 x 35 mm bar with a short, narrow stem at the middle of the rear
+edge.  Names: "forward" is the top edge (y = 0, the connectors), "rear" the
+bottom edge, "left" / "right" as seen from the top.  Zones:
+  left    power: battery connector (XT60 / XT30 / wires) and fuse holder on
+          the bottom side, power switch and 5 V buck on the top;
+  rear    the six half bridges along the rear edge (phase wire pads on the
+          edge); the stem holds the two middle columns, so the edge (and the
+          bridge band) steps back there and the middle gets deeper;
+  middle  forward of the bridges: the two DRV8323S, the bus electrolytics,
+          the LM75Bs, CAN;
+  right   the RP2350B with its flash, crystal, core regulator and 3.3 V LDO;
+  forward the connectors: ENC1, CAN A/B, 5 V out, PROG (facing out), ENC2.
+Motor 2 is motor 1 moved right by three columns (not mirrored), so both
+DRV8323S see their phases A, B, C in the same order, left to right.
 
-Board coordinates in this file are relative to the main bar's top-left corner
-(ORIGIN), x right, y down, in mm; rotations in degrees, counter-clockwise.
+Board coordinates in this file are relative to the bar's top-left corner
+(ORIGIN), x right, y down (rear), in mm; rotations in degrees,
+counter-clockwise.
 """
 
 import argparse
@@ -39,210 +52,207 @@ NETLIST = os.path.join(ROOT, "discrete", "build", "bldc_dual_driver_discrete.net
 BOARD = os.path.join(ROOT, "discrete", "bldc_dual_driver_discrete.kicad_pcb")
 
 ORIGIN = (100.0, 100.0)
-W, H = 90.0, 35.0              # main bar
-STEM_W, STEM_L = 30.0, 30.0    # stem, centred under the bar
-SX0 = (W - STEM_W) / 2         # stem left edge
+W, H = 90.0, 35.0              # bar
+PITCH = 8.4                    # half-bridge column pitch (FET 4.3 + shunt 3.9 courtyards)
+COL0 = 19.0                    # left edge of motor 1 phase A (clear of the battery pins)
+COLS = [COL0 + i * PITCH for i in range(6)]   # M1 A, B, C, M2 A, B, C
+STEM_L = 8.0                   # stem: holds M1 C and M2 A, moved back by STEM_L
+SX0, SX1 = COLS[2] - 0.5, COLS[4] - 0.2 + 0.5  # stem side edges
 CORNER_R = 1.0                 # outline corner radius
 
-PLACE = {}                     # ref -> (x, y, rot)
+PLACE = {}                     # ref -> (x, y, rot, bottom)
 
 
-def put(ref, x, y, rot=0):
-    PLACE[ref] = (x, y, rot % 360)
+def put(ref, x, y, rot=0, bottom=False):
+    PLACE[ref] = (x, y, rot % 360, bottom)
 
 
-def put_motor(m, parts):
-    """parts: [(suffix, x, y, rot[, flip])] for motor 1 (left half).  Motor 2 is
-    the mirror image about the board's vertical centre line.  Rotations are
-    mirrored too, which keeps two-pin parts and the symmetric packages lined
-    up; flip=True instead turns the part by 180 degrees (rot 180 -> 0), for
-    parts whose pin sides must swap left/right (the low-side FETs)."""
-    for p in parts:
-        ref, x, y, rot = p[:4]
-        flip = len(p) > 4 and p[4]
-        r = "%s%d%s" % (ref[0], m, ref[1])
-        if m == 1:
-            put(r, x, y, rot)
-        elif flip:
-            put(r, W - x, y, rot + 180)
-        else:
-            put(r, W - x, y, 180 - rot if rot % 180 else rot)
+def col_dy(i):
+    """Rearward shift of column i (the stem columns sit STEM_L further back)."""
+    return STEM_L if i in (2, 3) else 0.0
 
 
 # ---------------------------------------------------------------------------
 # Placement
 # ---------------------------------------------------------------------------
 
-DRV_X, DRV_Y = 19.8, 8.0        # DRV8323S centre (motor 1)
-ENC_X, ENC_Y = 3.6, 11.6        # encoder connector J3 (motor 1)
-PLUG_KEEPOUT = (6.85, 5.6, 11.6, 17.6)   # x0, y0, x1, y1 in front of J3
+DRV_DX, DRV_DY = 33.05, 11.8    # DRV8323S of motor 1; motor 2 is 3 columns right
 
 
 def place_motor(m):
-    parts = []
-    # --- power stage: three half-bridge columns along the bottom edge ---------
-    # column, top to bottom: caps + gate resistors / high-side FET / low-side
-    # FET with the shunt beside it / phase wire pad on the bottom edge.
-    for i, x0 in enumerate((0.2, 10.3, 20.4)):          # phases A, B, C
+    """Motor m: three half-bridge columns, the DRV8323S and its parts.
+    Column, forward to rear: the two gate resistors (next to the driver), the
+    10 uF + 100 nF bridge capacitors, the high-side FET (drain forward, to
+    VBAT), the low-side FET (drain = phase towards the outer side, source
+    into the shunt), the phase wire pad on the rear edge.  The shunt stands
+    beside the two FETs: SP at the rear next to the LS source, GND forward
+    with the Kelvin net tie."""
+    def ref(prefix, n):
+        return "%s%d%02d" % (prefix, m, n)
+
+    for i in range(3):                                   # phases A, B, C
+        c = 3 * (m - 1) + i
+        x0, dy = COLS[c], col_dy(c)
         hs, ls = 1 + 2 * i, 2 + 2 * i
-        parts += [
-            (("C", "%02d" % (21 + 2 * i)), x0 + 2.6, 19.1, 0),    # 10 uF 1206 VBAT-GND
-            (("C", "%02d" % (20 + 2 * i)), x0 + 6.5, 19.1, 0),    # 100 nF VBAT-GND
-            (("R", "%02d" % hs), x0 + 8.6, 19.1, 90),             # HS gate resistor
-            (("R", "%02d" % ls), x0 + 9.8, 19.1, 90),             # LS gate resistor
-            # HS: drain (VBAT) up, source (phase) down
-            (("Q", "%02d" % hs), x0 + 2.6, 22.7, 90),
-            # LS: drain (phase) on the outer side, down to the pad; source on
-            # the inner side, into the shunt
-            (("Q", "%02d" % ls), x0 + 2.6, 27.1, 180, True),
-            # shunt, vertical: SP end at the bottom next to the LS source,
-            # GND end at the top with the Kelvin net tie
-            (("RS", "%02d" % (1 + i)), x0 + 7.4, 24.7, 90),
-            (("NT", "%02d" % (1 + i)), x0 + 9.75, 20.4, 0),
-            # phase wire pad on the bottom edge (copper 0.45 mm from the edge)
-            (("J", "%02d" % (1 + i)), x0 + 3.0, 32.55, 0),
-        ]
-    # --- DRV8323S and its local parts --------------------------------------
-    dx, dy = DRV_X, DRV_Y
-    parts += [
-        (("U", "01"), dx, dy, 0),
-        (("C", "01"), dx - 4.7, dy - 2.0, 90),    # CPH-CPL
-        (("C", "02"), dx - 6.3, dy - 2.0, 90),    # VCP
-        (("C", "03"), dx - 4.7, dy + 1.8, 90),    # VM 100 nF
-        (("C", "04"), dx - 6.9, dy + 1.9, 90),    # VM 10 uF (1206)
-        (("C", "06"), dx - 1.6, dy - 4.6, 0),     # DVDD
-        (("C", "05"), dx + 1.4, dy - 4.6, 0),     # +3V3
-        (("C", "30"), dx + 3.5, dy - 4.6, 0),     # +3V3
-        (("C", "10"), dx - 2.2, dy + 4.6, 0),     # Kelvin filters
-        (("C", "11"), dx + 0.0, dy + 4.6, 0),
-        (("C", "12"), dx + 2.2, dy + 4.6, 0),
-        # LM75B on the VBAT feed into the bridges, beside C301
-        (("U", "02"), 34.8, 22.5, 90),
-    ]
-    put_motor(m, parts)
-    # encoder connector on the outer edge, opening inward (the plug and cable
-    # stay inside the board outline; PLUG_KEEPOUT keeps parts out of the way)
-    put("J3" if m == 1 else "J4", ENC_X if m == 1 else W - ENC_X, ENC_Y, 90 if m == 1 else 270)
-    put("R2" if m == 1 else "R3", (dx + 4.8) if m == 1 else W - dx - 4.8, dy + 2.0, 90)
+        put(ref("R", hs), x0 + 1.0, 17.4 + dy, 0)        # HS gate resistor
+        put(ref("R", ls), x0 + 3.1, 17.4 + dy, 0)        # LS gate resistor
+        put(ref("C", 21 + 2 * i), x0 + 2.4, 19.1 + dy, 0)    # 10 uF 1206 VBAT-GND
+        put(ref("C", 20 + 2 * i), x0 + 6.4, 19.1 + dy, 0)    # 100 nF VBAT-GND
+        put(ref("Q", hs), x0 + 2.15, 22.7 + dy, 90)
+        put(ref("Q", ls), x0 + 2.15, 27.1 + dy, 180)
+        put(ref("RS", 1 + i), x0 + 6.25, 24.7 + dy, 90)
+        put(ref("NT", 1 + i), x0 + 6.25, 20.35 + dy, 0)
+        put(ref("J", 1 + i), x0 + 2.6, 32.55 + dy, 0)
+    dx, dy = DRV_DX + (3 * PITCH + 1.0) * (m - 1), DRV_DY   # +1.0: room in the middle
+    put(ref("U", 1), dx, dy, 0)
+    put(ref("C", 1), dx - 4.7, dy - 2.0, 90)     # CPH-CPL
+    put(ref("C", 2), dx - 6.3, dy - 2.0, 90)     # VCP
+    put(ref("C", 3), dx - 4.7, dy + 1.8, 90)     # VM 100 nF
+    put(ref("C", 4), dx - 6.9, dy + 1.9, 90)     # VM 10 uF (1206)
+    put(ref("C", 6), dx - 1.6, dy - 4.6, 0)      # DVDD
+    put(ref("C", 5), dx + 1.4, dy - 4.6, 0)      # +3V3
+    put(ref("C", 10), dx - 2.2, dy + 4.6, 0)     # Kelvin filters
+    put(ref("C", 11), dx + 0.0, dy + 4.6, 0)
+    put(ref("C", 12), dx + 2.2, dy + 4.6, 0)
+    put("R2" if m == 1 else "R3", dx + 4.4, dy - 2.0, 90)   # nFAULT pull-up
+    # LM75B beside the driver, in front of the outer bridge column
+    tx = 22.1 if m == 1 else 66.9
+    put(ref("U", 2), tx, 12.8, 90)
+    put(ref("C", 30), tx, 8.2, 0)
+    # bus electrolytic in the middle, between the drivers, in front of the stem
+    put(ref("C", 7), 46.4, 14.05 if m == 1 else 21.3, 0)
 
 
-def place_center():
-    cx = W / 2
-    # battery fuse at the bottom centre; the battery pads are on the stem's
-    # sides (place_stem), the mounting holes on both sides of the fuse
-    put("F302", cx - 4.96, 29.0, 0)           # pins 1 (x) and 2 (x + 9.92)
-    put("H303", cx - 12.0, 29.6)             # clear of the zip tie's path
-    put("H304", cx + 12.0, 29.6)
-    # bulk (damping) capacitor right above the fuse, between the two bridges
-    put("C301", cx, 22.45, 180)               # + pad right, above fuse pin 2 (VBAT)
-    # 5 V buck: input cap, regulator, inductor, output caps
-    put("C303", cx - 2.5, 14.0, 90)           # PSU input ceramic
-    put("U301", cx + 3.5, 15.6, 0)
-    put("L301", cx + 9.0, 15.2)
-    put("C305", cx + 3.5, 11.6, 0)
-    put("C306", cx + 3.5, 9.4, 0)
-    put("C307", cx + 7.0, 11.4, 0)
-    put("C308", cx + 12.2, 11.0, 0)
-    put("C309", cx + 9.0, 8.8, 0)
-    # wires that go up (CAN x 2, 5 V out) along the top edge, in the middle
-    put("J1", cx - 9.8, 3.4, 180)          # openings toward the front edge
-    put("U2", cx - 1.25, 3.0, 0)
-    put("JP1", cx - 3.0, 7.3, 0)
-    put("R8", cx + 0.6, 7.2, 0)
-    put("C3", cx + 2.6, 7.2, 0)
-    put("J2", cx + 7.0, 3.4, 180)
-    put("J302", cx + 16.0, 5.0, 180)        # opening toward the front edge, like J1/J2
-    put("F301", cx + 16.6, 11.6, 0)           # 5 V out: polyfuse + Schottky
-    put("D303", cx + 16.6, 15.3, 0)
-    # left of the centre: PSU input diode, 3.3 V LDO, VBUS OR-ing, VBAT sense
-    put("D301", 27.5, 4.5, 90)
-    put("U403", 27.5, 10.6, 0)
-    put("C421", 31.0, 10.6, 90)
-    put("C422", 33.2, 10.6, 90)
-    put("D302", 27.8, 14.4, 0)
-    put("R301", 32.4, 13.6, 0)
-    put("R302", 32.4, 14.8, 0)
-    put("C304", 34.4, 14.2, 90)
-    # 3V3 bulk, DRV SDO pull-up, enable/CAL pull-downs, I2C pull-ups
-    put("C1", 36.5, 9.0, 90)
-    put("C2", 38.6, 9.0, 90)
+def place_left():
+    """Power zone.  Bottom side: battery connector J301 (mating face on the
+    left edge; pad 1 '-' forward, pad 2 '+' rearward) and fuse holder F302
+    along the rear edge.  Top side: PSU switch on the left edge, the 5 V buck
+    and the PSU input parts."""
+    put("J301", BATT_X, BATT_Y, 270, bottom=True)
+    put("F302", FUSE_X, FUSE_Y, 0, bottom=True)     # flipped: pin 1 right (near BATT+), pin 2 left
+    put("SW301", 5.65, SW_Y, 270)                    # front face on the left edge, lever out
+    # 5 V buck between the battery holes (forward of the switch): U301 with
+    # its input caps on the left, BST cap and inductor on the right
+    put("U301", 6.2, 14.6, 0)                        # 1 FB 2 EN 3 VIN | 4 GND 5 SW 6 BST
+    put("C305", 3.15, 15.8, 90)
+    put("C306", 1.3, 15.8, 90)
+    put("C303", 4.0, 18.8, 0)
+    put("C307", 9.0, 14.1, 90)
+    put("L301", 9.05, 18.6, 0)
+    put("C308", 10.45, 13.6, 90)
+    put("C309", 9.0, 21.9, 0)
+    # PSU input diode, between the battery '+' and the fuse: switch pin 1 (VSW)
+    # -> anode (forward), cathode (VPSU) -> back to C303 and the buck
+    put("D301", 12.2, 28.9, 270)
+
+
+def place_forward():
+    """Connectors on the forward edge, left to right: ENC1 (J3), CAN A (J1),
+    CAN transceiver, CAN B (J2), 5 V out (J302), PROG (J401), ENC2 (J4).
+    The encoder connectors open rearward (into the board), with a no-parts
+    area behind them for the plug and its cable; the others open forward."""
+    put("J3", ENC1_X, 3.4, 0)
+    put("J1", 21.5, 3.4, 180)
+    put("U2", 29.8, 3.0, 0)
+    put("C3", 28.6, 6.2, 0)
+    put("J2", 37.8, 3.4, 180)
+    put("J302", 46.8, 5.0, 180)
+    # 5 V out protection right behind it, beside the bus electrolytics
+    put("D303", 39.75, 14.0, 90)
+    put("F301", 39.75, 20.0, 90)
+    put("JP1", 53.2, 2.2, 90)                        # CAN termination (any node on the bus)
+    put("R8", 55.2, 2.2, 90)
+    put("J401", PROG_X, 3.4, 180)                    # opening out of the forward edge
+    put("J4", ENC2_X, 3.4, 0)
+
+
+def place_right():
+    """RP2350B zone.  U401 is turned so the QSPI / USB / core regulator side
+    faces the right edge, GPIO16-21 face forward, GPIO22-32 face the drivers
+    and GPIO33-47 (SPI1, I2C, ADC) face the rear."""
+    ux, uy = 78.5, 22.4
+    put("U401", ux, uy, 270)
+    for i, c in enumerate(["C401", "C402", "C403", "C404", "C405"]):
+        put(c, ux - 4.0 + 2.0 * i, uy - 6.5, 0)
+    for i, c in enumerate(["C406", "C407", "C408", "C409", "C410", "C411"]):
+        put(c, ux - 5.0 + 2.0 * i, uy + 6.5, 0)
+    for i, c in enumerate(["C412", "C413", "C414"]):
+        put(c, 71.1, 17.4 + 1.2 * i, 0)
+    # flash at the right edge, by the QSPI pins (right side, forward half)
+    put("U402", 87.0, 18.0, 90)
+    put("C420", 86.0, 12.4, 0)
+    put("R407", 88.2, 12.4, 0)                       # BOOT 1k on QSPI_SS
+    # USB 27R (USB pins: right side, middle), core regulator (right side, rear)
+    put("R401", 85.1, 23.4, 0)
+    put("R402", 85.1, 24.6, 0)
+    put("L401", 88.6, 25.0, 90)
+    put("C416", 86.8, 25.0, 90)
+    put("C415", 85.7, 27.6, 0)
+    put("C417", 89.0, 28.2, 90)
+    put("R405", 85.7, 29.0, 0)
+    # crystal on the driver side, by XIN / XOUT
+    put("Y401", 71.1, 24.4, 90)
+    put("C418", 71.1, 21.3, 0)
+    put("C419", 71.1, 27.5, 0)
+    put("R406", 71.1, 28.7, 0)
+    # forward of the RP2350B: VBUS diode (from J401), RUN pull-up and filter,
+    # DRV SDO pull-up, enable / CAL pull-downs, I2C pull-ups, 3V3 bulk
+    put("D401", 70.8, 13.6, 90)
+    put("R409", 72.5, 13.4, 90)
+    put("C423", 73.55, 13.4, 90)
     for i, r in enumerate(("R1", "R4", "R5", "R6", "R7")):
-        put(r, 35.6 + 1.2 * i, 16.3, 90)
+        put(r, 74.6 + 1.2 * i, 13.4, 90)
+    put("C1", 80.8, 13.4, 90)
+    put("C2", 82.7, 13.4, 90)
+    # rear: 3.3 V LDO (fed from VBUS: D302 from the buck, D401 from USB) and
+    # the VBAT sense divider (VPSU from the PSU, out to GP47 on the rear side)
+    put("C421", 70.5, 32.4, 90)
+    put("U403", 73.65, 32.4, 0)
+    put("C422", 76.8, 32.4, 90)
+    put("D302", 79.05, 32.4, 90)
+    put("R301", 80.85, 32.4, 90)
+    put("R302", 82.05, 32.4, 90)
+    put("C304", 83.25, 32.4, 90)
 
 
-def place_stem():
-    cx = W / 2
-    y0 = H                                    # stem top
-    # battery wire pads in the stem's upper corners, on the side edges
-    put("J301", SX0 + 2.55, y0 + 3.6)         # BATT+ (to fuse pin 1, above)
-    put("J303", SX0 + STEM_W - 2.55, y0 + 3.6)   # BATT-
-    # RP2350B: decoupling ring, flash on the right, core regulator on the left
-    ux, uy = cx, y0 + 10.5
-    put("U401", ux, uy, 0)
-    for i, c in enumerate(["C401", "C402", "C403", "C404", "C405", "C406", "C407"]):
-        put(c, ux - 6.0 + 2.0 * i, uy - 6.6, 0)
-    for i, c in enumerate(["C408", "C409", "C410", "C411"]):
-        put(c, ux - 6.7, uy - 4.6 + 1.6 * i, 0)
-    for i, c in enumerate(["C412", "C413", "C414", "C420"]):
-        put(c, ux + 6.7, uy - 4.6 + 1.6 * i, 0)
-    put("U402", 57.0, y0 + 11.6, 90)
-    put("C416", 36.0, y0 + 7.7, 90)
-    put("L401", 36.0, y0 + 11.0, 90)
-    put("C415", 36.0, y0 + 14.4, 90)
-    put("C417", 34.3, y0 + 8.0, 90)
-    put("R405", 34.3, y0 + 11.0, 90)
-    put("J402", 31.7, y0 + 9.4, 0)            # SWD, along the left edge
-    # crystal under the RP2350B
-    put("Y401", cx, y0 + 18.0, 0)
-    put("C418", cx - 3.4, y0 + 18.0, 90)
-    put("C419", cx + 3.4, y0 + 18.0, 90)
-    put("R406", cx + 4.8, y0 + 18.0, 90)
-    # rear edge: power switch, USB-C, RESET / BOOT
-    put("SW301", 36.0, y0 + STEM_L - 5.65, 0)   # front face on the rear edge, lever out
-    put("J401", cx + 1.6, y0 + 26.4, 0)
-    put("R401", cx - 2.6, y0 + 20.5, 0)
-    put("R402", cx - 0.6, y0 + 20.5, 0)
-    put("R403", cx + 3.6, y0 + 20.5, 0)
-    put("R404", cx + 5.6, y0 + 20.5, 0)
-    put("SW401", 34.6, y0 + 20.0, 0)          # RESET
-    put("R408", 39.6, y0 + 20.3, 90)
-    put("R409", 40.8, y0 + 20.3, 90)
-    put("SW402", 56.95, y0 + 25.0, 90)        # BOOT
-    put("D401", 58.4, y0 + 18.75, 90)
-    put("R407", 55.2, y0 + 18.7, 90)
-    # mounting holes: upper corners of the bar (H303/H304 beside the fuse)
+def place_holes():
     put("H301", 2.8, 2.8)
     put("H302", W - 2.8, 2.8)
+    put("H303", W - 2.8, H - 2.8)
+    # no hole at the rear-left corner: the fuse holder is under it
 
 
-# Zip-tie slots for the battery leads: a pair in front of each battery pad
-# (toward the bar, where the cells are), 4.8 mm apart, so a tie through them
-# wraps the lead under the board 3-6 mm from its solder joint and takes the
-# pull of plugging the battery off the joint.  1.2 x 2.8 mm, for 2.5 mm ties.
-TIE_SLOT_W, TIE_SLOT_L, TIE_SLOT_Y = 1.2, 2.8, 33.0
-TIE_SLOT_X = (SX0 - 0.4, SX0 + 5.6)       # left pad; the right one is mirrored
-
-
-def tie_slots():
-    out = []
-    for x in TIE_SLOT_X:
-        out += [(x, TIE_SLOT_Y, TIE_SLOT_W, TIE_SLOT_L),
-                (W - x, TIE_SLOT_Y, TIE_SLOT_W, TIE_SLOT_L)]
-    return out
+# Battery connector and fuse (bottom side), PSU switch (top side), see place_left()
+BATT_X, BATT_Y = 16.35, 14.5      # XT60 pin 1 ('-'); '+' is 7.2 mm rearward
+SW_Y = 25.1                       # switch middle pin (left edge, its legs clear of the battery pegs)
+FUSE_X, FUSE_Y = 16.4, 29.9       # fuse pin 1 (bottom side, flipped: pin 2 9.92 mm to the left)
+ENC1_X, ENC2_X = 11.4, 78.6       # encoder connectors on the forward edge
+PROG_X = 64.6                     # J401 programming connector
+PLUG_DEPTH = 4.75                 # room behind an encoder connector for the plug and its cable
 
 
 def keepouts():
-    """Rule areas (x0, y0, x1, y1, name): no footprints in front of the
-    encoder connectors, where the plug and its cable go."""
-    x0, y0, x1, y1 = PLUG_KEEPOUT
-    return [(x0, y0, x1, y1, "J3 plug"), (W - x1, y0, W - x0, y1, "J4 plug")]
+    """Rule areas (x0, y0, x1, y1, name): no footprints behind the encoder
+    connectors, where the plug and its cable go."""
+    out = []
+    for x, name in ((ENC1_X, "J3 plug"), (ENC2_X, "J4 plug")):
+        out.append((x - 4.8, 6.65, x + 4.8, 6.65 + PLUG_DEPTH, name))
+    return out
+
+
+def tie_slots():
+    """No zip-tie slots on this board: the battery holes are surrounded by the
+    PSU.  Use the XT60 / XT30, or glue / adhesive heat-shrink on wire joints."""
+    return []
 
 
 def build_placement():
     place_motor(1)
     place_motor(2)
-    place_center()
-    place_stem()
+    place_left()
+    place_forward()
+    place_right()
+    place_holes()
 
 
 # ---------------------------------------------------------------------------
@@ -254,8 +264,8 @@ def mm(x, y):
 
 
 def outline():
-    """T-shaped outline, clockwise from the top-left corner (relative coords)."""
-    s0, s1, sb = SX0, SX0 + STEM_W, H + STEM_L
+    """Bar with the stem at the rear, clockwise from the top-left corner (relative coords)."""
+    s0, s1, sb = SX0, SX1, H + STEM_L
     return [(0, 0), (W, 0), (W, H), (s1, H), (s1, sb), (s0, sb), (s0, H), (0, H)]
 
 
@@ -303,8 +313,20 @@ def edge_item(board, shape):
     return item
 
 
-def add_slot(board, cx, cy, w, l):
-    """Oval cutout on Edge.Cuts, long side along y."""
+def add_slot(board, cx, cy, sx, sy):
+    """Oval cutout on Edge.Cuts, sx x sy mm."""
+    if sx > sy:                      # long side along x: draw it turned
+        r = sy / 2
+        x0, x1 = cx - sx / 2 + r, cx + sx / 2 - r
+        for y in (cy - r, cy + r):
+            seg = edge_item(board, pcbnew.SHAPE_T_SEGMENT)
+            seg.SetStart(mm(x0, y))
+            seg.SetEnd(mm(x1, y))
+        for xc, sign in ((x0, -1), (x1, 1)):
+            arc = edge_item(board, pcbnew.SHAPE_T_ARC)
+            arc.SetArcGeometry(mm(xc, cy - r), mm(xc + sign * r, cy), mm(xc, cy + r))
+        return
+    w, l = sx, sy
     r = w / 2
     y0, y1 = cy - l / 2 + r, cy + l / 2 - r
     for x in (cx - r, cx + r):
@@ -399,12 +421,15 @@ def main():
             fp.SetExcludedFromPosFiles(True)
         board.Add(fp)
         if c["ref"] in PLACE:
-            x, y, rot = PLACE[c["ref"]]
+            x, y, rot, bottom = PLACE[c["ref"]]
         else:
             unplaced.append(c["ref"])
-            x, y, rot = spare_x, 5.0 * len(unplaced), 0
+            x, y, rot, bottom = spare_x, 5.0 * len(unplaced), 0, False
         fp.SetPosition(mm(x, y))
         fp.SetOrientationDegrees(rot)
+        if bottom:
+            # mirrored left-right about its position: footprint x -> -x
+            fp.Flip(fp.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
         for pad in fp.Pads():
             name = pin_net.get((c["ref"], pad.GetNumber()))
             if name:
@@ -416,8 +441,8 @@ def main():
     for slot in tie_slots():
         add_slot(board, *slot)
     pcbnew.SaveBoard(a.out, board)
-    print("wrote %s: %d footprints, %d nets, board %gx%g mm + stem %gx%g mm"
-          % (os.path.relpath(a.out, ROOT), len(comps), len(nets), W, H, STEM_W, STEM_L))
+    print("wrote %s: %d footprints, %d nets, board %gx%g mm + stem %.1fx%g mm"
+          % (os.path.relpath(a.out, ROOT), len(comps), len(nets), W, H, SX1 - SX0, STEM_L))
     if unplaced:
         print("NOT PLACED (parked right of the board): " + " ".join(unplaced))
     if stale:

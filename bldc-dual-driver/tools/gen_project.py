@@ -364,6 +364,7 @@ def aon7544_symbol(sym_dir):
 
 
 SW_PSU_FP = "SW_Slide_SPDT_Angled_GSwitch_SS-12D37-G030"
+BATT_FP = "Battery_AMASS_XT60PW-M_XT30PW-M_Wire"
 
 # name -> (stock lib, stock name, footprint, lcsc, mpn, description override)
 STOCK = {
@@ -394,6 +395,11 @@ STOCK = {
     "MountingHole": ("Mechanical", "MountingHole", "MountingHole_3.2mm_M3", "", ""),
     "MountingHole_M2": ("Mechanical", "MountingHole", "MountingHole_2.2mm_M2", "", ""),
     "Conn_BattPad": ("Connector_Generic", "Conn_01x01", "SolderWire-2.5sqmm_1x01_D2.4mm_OD3.6mm", "", ""),
+    # discrete board: battery XT60PW-M or XT30PW-M or wires, one footprint (fp_batt_xt)
+    "Conn_Batt": ("Connector_Generic", "Conn_01x02", BATT_FP, "", "XT60PW-M / XT30PW-M / wires"),
+    # discrete board: USB, SWD, BOOT and RUN to an off-board programming adapter
+    "Conn_Prog_GH8": ("Connector_Generic_MountingPin", "Conn_01x08_MountingPin",
+                      "JST_GH_SM08B-GHS-TB_1x08-1MP_P1.25mm_Horizontal", "", "SM08B-GHS-TB"),
     # bare RP2350B variant (based on Raspberry Pi's RP2350 minimal design)
     "RP2350B": ("MCU_RaspberryPi", "RP2350B", "QFN-80-1EP_10x10mm_P0.4mm_EP3.4x3.4mm_ThermalVias",
                 "C42415655", "RP2350B"),
@@ -425,6 +431,8 @@ STOCK_FOOTPRINTS = {
     "C_0805_2012Metric": "Capacitor_SMD",
     "C_1206_3216Metric": "Capacitor_SMD",
     "CP_Elec_8x10.5": "Capacitor_SMD",
+    "CP_Elec_6.3x7.7": "Capacitor_SMD",
+    "JST_GH_SM08B-GHS-TB_1x08-1MP_P1.25mm_Horizontal": "Connector_JST",
     "D_SMA": "Diode_SMD",
     "D_SOD-123": "Diode_SMD",
     "SOIC-8_3.9x4.9mm_P1.27mm": "Package_SO",
@@ -493,6 +501,14 @@ def build_library(sym_dir):
             set_prop(s, "Description", "5 V output for the main MCU board. JST PH 2 mm, side entry, SMD, 2 A "
                                        "(S2B-PH-SM4-TB; mates with a PHR-2 housing). "
                                        "Pin 1 = GND, pin 2 = 5 V (fused, reverse-blocked)")
+        if name == "Conn_Batt":
+            set_prop(s, "Value", "BATT")
+            set_prop(s, "Description", "Battery input: AMASS XT60PW-M or XT30PW-M (right angle, bottom side), "
+                                       "or 12-14 AWG wires in the XT60 holes. Pin 1 = '-' (GND), pin 2 = '+'")
+        if name == "Conn_Prog_GH8":
+            set_prop(s, "Value", "PROG")
+            set_prop(s, "Description", "Programming / debug port to an off-board adapter (USB, SWD, BOOT, RUN). "
+                                       "JST GH 1.25 mm, 8 pins, side entry, SMD")
         if name == "Conn_BattPad":
             set_prop(s, "Value", "BATT")
             set_prop(s, "Description", "Solder pad for a battery wire (2.5 mm^2 / 12-14 AWG)")
@@ -656,6 +672,63 @@ def fp_ss12d37():
     return s
 
 
+# Battery input of the discrete board: one footprint for an AMASS XT60PW-M, an
+# XT30PW-M or plain wires, so the choice is made at assembly.  Origin: XT60 pin 1.
+# Both connectors are right angle with the mating face (-y) on the board edge
+# (the female housing wraps around the male, so neither may sit back from it):
+#   XT60PW-M: pins (0, 0) and (7.2, 0), 2.7 mm drill; face at y = -16.35.  The
+#             same holes take 12-14 AWG wires (inserted from the side away from
+#             the connector body).
+#   XT30PW-M: pins 5 mm apart at y = -3.25, centred on the XT60 (x 1.1 and 6.1),
+#             1.9 mm drill; its face (13.1 mm in front of its pins) also lands on
+#             y = -16.35.
+# The two rows put each pole on the same side for both connectors (same housing
+# shape, mounted the same way up); pad 1 = '-' as in the XT60PW-M footprint.
+# CHECK the polarity against real parts before soldering a connector.
+BATT_XT60_FACE = 16.35
+BATT_XT30 = ((1.1, -3.25), (6.1, -3.25))
+
+
+def fp_batt_xt():
+    name = BATT_FP
+    s = fp_header(name,
+                  "Battery input: AMASS XT60PW-M or XT30PW-M (right angle, mating face on the board edge, "
+                  "Dwgs.User line), or 12-14 AWG wires in the XT60 holes. Pad 1 = '-', pad 2 = '+'",
+                  "XT60 XT30 battery connector wire", "through_hole", 4.2, -17.6)
+    f = BATT_XT60_FACE
+    s += rect("F.Fab", -4.15, -f, 11.35, 1.85, 0.1)                       # XT60 housing
+    s += rect("F.Fab", 3.6 - 4.95, -f, 3.6 + 4.95, BATT_XT30[0][1] - 4.1, 0.1)   # XT30 housing
+    s += rect("F.CrtYd", -4.65, -f - 0.5, 11.85, 2.6, 0.05)
+    s += ('  (fp_line (start -5.5 %s) (end 12.7 %s) (stroke (width 0.1) (type dash)) (layer "Dwgs.User"))\n'
+          % (_f(-f), _f(-f)))
+    s += ('  (fp_text user "board edge" (at 3.6 %s 0) (layer "Dwgs.User") '
+          '(effects (font (size 0.6 0.6) (thickness 0.1))))\n' % _f(-f + 0.6))
+    s += ('  (fp_text user "${REFERENCE}" (at 3.6 -10 0) (layer "F.Fab") '
+          '(effects (font (size 1 1) (thickness 0.15))))\n')
+    for txt, x in (("-", 0.0), ("+", 7.2)):
+        s += ('  (fp_text user "%s" (at %s 3.2 0) (layer "F.SilkS") (effects (font (size 1.5 1.5) (thickness 0.25))))\n'
+              % (txt, _f(x)))
+    s += ('  (pad "1" thru_hole roundrect (at 0 0) (size 4.1 4.1) (drill 2.7) (layers "*.Cu" "*.Mask") '
+          '(roundrect_rratio 0.1) (remove_unused_layers no))\n')
+    s += ('  (pad "2" thru_hole circle (at 7.2 0) (size 4.1 4.1) (drill 2.7) (layers "*.Cu" "*.Mask") '
+          '(remove_unused_layers no))\n')
+    for n, (x, y) in zip(("1", "2"), BATT_XT30):
+        s += ('  (pad "%s" thru_hole circle (at %s %s) (size 3.3 3.3) (drill 1.9) (layers "*.Cu" "*.Mask") '
+              '(remove_unused_layers no))\n' % (n, _f(x), _f(y)))
+    for x in (-3.15, 10.35):        # XT60 support legs
+        s += ('  (pad "" thru_hole rect (at %s -6) (size 0.9 2) (drill oval 0.6 1.7) (layers "*.Cu" "*.Mask") '
+              '(remove_unused_layers no))\n' % _f(x))
+    for x in (3.6 - 5.5, 3.6 + 5.5):   # XT30 support pegs
+        s += ('  (pad "" thru_hole circle (at %s %s) (size 1.4 1.4) (drill 1) (layers "*.Cu" "*.Mask") '
+              '(remove_unused_layers no))\n' % (_f(x), _f(BATT_XT30[0][1] - 10)))
+    s += ('  (model "../%s.3dshapes/%s" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))\n'
+          % (LIB, gen_3d.MODELS["AMASS_XT60PW-M_1x02_P7.20mm_Horizontal"][1]))
+    s += ('  (model "../%s.3dshapes/%s" (hide yes) (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))\n'
+          % (LIB, gen_3d.MODELS["_xt30pw_m_in_" + name][1]))
+    s += ")\n"
+    return s
+
+
 def fp_mini560():
     s = fp_header("Mini560_Module",
                   "Mini560 5V buck module, soldered flat or on pins. PLACEHOLDER GEOMETRY: verify against the real module.",
@@ -719,6 +792,8 @@ def write_footprints(fp_dir, outdir):
         f.write(fp_mini560())
     with open(os.path.join(outdir, SW_PSU_FP + ".kicad_mod"), "w") as f:
         f.write(fp_ss12d37())
+    with open(os.path.join(outdir, BATT_FP + ".kicad_mod"), "w") as f:
+        f.write(fp_batt_xt())
 
 
 # --------------------------------------------------------------------------
@@ -1114,6 +1189,14 @@ def motor_sheet():
                  props={"LCSC": lcsc})
     sh.text("Cx01 CPH-CPL flying cap, Cx02 VCP-VM, Cx03/Cx04 VM bypass, Cx05 VREF, Cx06 DVDD (x = 1 / 2)",
             120.65, 238.76)
+    if compact_board():
+        # bus damping electrolytic, one per channel at its bridges (it replaces the single
+        # 220 uF C301 of the other variants, which sat far from one of the two bridges)
+        sh.place("CP", "C@07", 127 + 6 * 15.24, 222.25, nets={"1": "VBAT", "2": "GND"}, value="100uF/35V",
+                 footprint="CP_Elec_6.3x7.7", props={"LCSC": "", "MPN": "EEE-FK1V101P"})
+        sh.text("Cx07: bus damping electrolytic next to this channel's bridges (its ESR damps the\n"
+                "battery-lead inductance against the bridge ceramics). Ripple is on the ceramics.",
+                120.65, 245.11)
 
     # half bridges
     phases = "ABC"
@@ -1206,23 +1289,25 @@ def power_sheet():
                [("/%s/%s" % (ROOT_UUID, SHEET_POWER), "3")])
     # battery input + bulk
     if compact_board():
-        # battery wires soldered to pads (the XT60 goes on the cable)
-        sh.place("Conn_BattPad", "J301", 33.02, 58.42, nets={"1": "VBAT_IN"}, value="BATT+")
-        sh.place("Conn_BattPad", "J303", 33.02, 68.58, nets={"1": "GND"}, value="BATT-")
+        # XT60PW-M, XT30PW-M or wires, on the bottom side (one footprint takes any of them)
+        sh.place("Conn_Batt", "J301", 33.02, 63.5, nets={"1": "GND", "2": "VBAT_IN"}, value="BATT XT60/XT30/wires")
     else:
         sh.place("Conn_XT60", "J301", 33.02, 63.5, nets={"1": "GND", "2": "VBAT_IN"}, value="XT60PW-M (BATT)")
     sh.place("Fuse_Blade_Mini", "F302", 71.12, 63.5, rot=90, nets={"1": "VBAT_IN", "2": "VBAT"})
     # one bulk electrolytic: its ESR damps the battery-lead inductance against the bridges'
     # ceramics (hot plug, braking), which the 30 V MOSFETs need; the ripple current is
     # carried by the ceramics at each half bridge
-    sh.place("CP", "C301", 91.44, 63.5, nets={"1": "VBAT", "2": "GND"}, value="220uF/35V low-ESR",
-             props={"LCSC": "C2162971", "MPN": "35TKV220M8X10.5"})
+    if not compact_board():
+        sh.place("CP", "C301", 91.44, 63.5, nets={"1": "VBAT", "2": "GND"}, value="220uF/35V low-ESR",
+                 props={"LCSC": "C2162971", "MPN": "35TKV220M8X10.5"})
     sh.flag("VBAT", 134.62, 50.8)
     sh.flag("GND", 152.4, 50.8)
     sh.text("4S LiPo input (12.8-16.8 V), up to 2 x 18 A peak.\n"
             "VBAT goes straight to both motor channels.\n"
-            "F302: 30 A Mini (ATM/APM) blade fuse right after the battery + (Keystone 3568 holder).\n"
-            "C301: bus damping (ESR ~80 mOhm vs ~60 uF of bridge ceramics); ripple is on the ceramics.",
+            "F302: 30 A Mini (ATM/APM) blade fuse right after the battery + (Keystone 3568 holder).\n" +
+            ("J301 and F302 go on the bottom side. Bus damping: C107 / C207 at each motor's bridges\n"
+             "(motor sheet), not here." if compact_board() else
+             "C301: bus damping (ESR ~80 mOhm vs ~60 uF of bridge ceramics); ripple is on the ceramics."),
             25.4, 33.02)
 
     # PSU branch: switch -> Schottky -> cap -> Mini560
@@ -1278,7 +1363,8 @@ def power_sheet():
     sh.text("VBAT_SENSE = VPSU x 12k/112k\n16.8 V - 0.4 V diode -> 1.76 V\n(full scale 3.3 V = 30.8 V)",
             200.66, 147.32)
 
-    for i in range(4):
+    # discrete board: 3 holes (the fuse holder takes the rear-left corner)
+    for i in range(3 if compact_board() else 4):
         if compact_board():
             sh.place("MountingHole_M2", "H30%d" % (i + 1), 40.64 + i * 15.24, 172.72, nets={}, value="M2")
         else:
@@ -1311,8 +1397,9 @@ def mcu_sheet():
     flash, 27R USB series resistors, BOOTSEL via 1k on QSPI_SS, RUN button
     via 1k.  Added: USB-C CC pull-downs, USB VBUS OR-ing diode, 3.3 V LDO,
     RUN pull-up, unpopulated SWD header footprint."""
-    sh = Sheet("mcu.kicad_sch", "RP2350B MCU: flash, crystal, core regulator, USB-C, BOOT/RESET, SWD, 3.3 V LDO",
-               "A3", [("/%s/%s" % (ROOT_UUID, SHEET_MCU), "4")])
+    title = ("RP2350B MCU: flash, crystal, core regulator, programming port, 3.3 V LDO" if compact_board() else
+             "RP2350B MCU: flash, crystal, core regulator, USB-C, BOOT/RESET, SWD, 3.3 V LDO")
+    sh = Sheet("mcu.kicad_sch", title, "A3", [("/%s/%s" % (ROOT_UUID, SHEET_MCU), "4")])
     sh.text("Interface", 330.2, 30.48, 2)
     for i, (n, shape) in enumerate(mcu_ports()):
         sh.port(n, shape, 342.9, 40.64 + i * 5.08)
@@ -1364,19 +1451,31 @@ def mcu_sheet():
             "C417 with its own GND via to the RP2350 GND pad.",
             157.48, 83.82)
 
-    # --- USB-C (programming + USB CDC logging) --------------------------
-    sh.text("USB-C", 20.32, 30.48, 2)
-    sh.place("USB_C_16P", "J401", 33.02, 60.96,
-             nets={"A4": "USB_VBUS", "A5": "CC1", "B5": "CC2", "A6": "USB_CONN_DP", "B6": "USB_CONN_DP",
-                   "A7": "USB_CONN_DM", "B7": "USB_CONN_DM", "A8": "NC", "B8": "NC", "A1": "GND", "SH": "GND"})
-    sh.place("R", "R403", 25.4, 101.6, nets={"1": "CC1", "2": "GND"}, value="5.1k", props={"LCSC": "C25905"})
-    sh.place("R", "R404", 38.1, 101.6, nets={"1": "CC2", "2": "GND"}, value="5.1k", props={"LCSC": "C25905"})
+    if compact_board():
+        # --- programming port: the USB connector, BOOT/RESET buttons and SWD sit on an
+        # off-board adapter; only what protects the RP2350 stays here
+        sh.text("Programming port", 20.32, 30.48, 2)
+        sh.place("Conn_Prog_GH8", "J401", 33.02, 60.96,
+                 nets={"1": "USB_VBUS", "2": "USB_CONN_DM", "3": "USB_CONN_DP", "4": "GND", "5": "SWCLK",
+                       "6": "SWDIO", "7": "RUN", "8": "BOOT_R", "MP": "NC"})
+        sh.text("J401 (JST GH 8p): 1 VBUS, 2 D-, 3 D+, 4 GND, 5 SWCLK, 6 SWDIO, 7 RUN, 8 BOOT.\n"
+                "Adapter: USB connector (5.1k CC pull-downs for USB-C), BOOT button BOOT -> GND,\n"
+                "RESET button RUN -> 1k -> GND, SWD header. Keep the cable short (USB full speed).",
+                55.88, 45.72)
+    else:
+        # --- USB-C (programming + USB CDC logging) --------------------------
+        sh.text("USB-C", 20.32, 30.48, 2)
+        sh.place("USB_C_16P", "J401", 33.02, 60.96,
+                 nets={"A4": "USB_VBUS", "A5": "CC1", "B5": "CC2", "A6": "USB_CONN_DP", "B6": "USB_CONN_DP",
+                       "A7": "USB_CONN_DM", "B7": "USB_CONN_DM", "A8": "NC", "B8": "NC", "A1": "GND", "SH": "GND"})
+        sh.place("R", "R403", 25.4, 101.6, nets={"1": "CC1", "2": "GND"}, value="5.1k", props={"LCSC": "C25905"})
+        sh.place("R", "R404", 38.1, 101.6, nets={"1": "CC2", "2": "GND"}, value="5.1k", props={"LCSC": "C25905"})
     sh.place("R", "R401", 50.8, 101.6, nets={"1": "USB_CONN_DP", "2": "USB_DP"}, value="27R",
              props={"LCSC": "C25100"})
     sh.place("R", "R402", 63.5, 101.6, nets={"1": "USB_CONN_DM", "2": "USB_DM"}, value="27R",
              props={"LCSC": "C25100"})
     sh.place("B5819W", "D401", 76.2, 101.6, rot=90, nets={"2": "USB_VBUS", "1": "VBUS"})
-    sh.text("R403/R404: 5.1k CC pull-downs (USB-C sink, 5 V only).\n"
+    sh.text(("" if compact_board() else "R403/R404: 5.1k CC pull-downs (USB-C sink, 5 V only).\n") +
             "R401/R402: 27R series, place next to the RP2350.\n"
             "D401: USB VBUS -> VBUS, ORed with the %s (D302)." % psu_name(),
             20.32, 116.84)
@@ -1411,8 +1510,17 @@ def mcu_sheet():
     sh.text("BOOT (BOOTSEL) and RESET (RUN)", 20.32, 203.2, 2)
     sh.place("R", "R407", 25.4, 218.44, nets={"1": "QSPI_SS", "2": "BOOT_R"}, value="1k",
              props={"LCSC": "C11702"})
-    sh.place("SW_Push", "SW402", 45.72, 218.44, nets={"1": "BOOT_R", "2": "GND"}, value="BOOT")
+    if not compact_board():
+        sh.place("SW_Push", "SW402", 45.72, 218.44, nets={"1": "BOOT_R", "2": "GND"}, value="BOOT")
     sh.place("R", "R409", 66.04, 218.44, nets={"1": "+3V3", "2": "RUN"}, value="10k", props={"LCSC": "C25744"})
+    if compact_board():
+        sh.place("C", "C423", 86.36, 218.44, nets={"1": "RUN", "2": "GND"}, value="100nF", props={"LCSC": "C1525"})
+        sh.text("BOOT and RESET buttons are on the programming adapter (J401).\n"
+                "R407 stays here, next to the flash: the cable never hangs directly on QSPI_SS.\n"
+                "R409 + C423 keep RUN quiet: the RUN wire runs near the motor bridges.\n"
+                "USB boot: hold BOOT, press RESET (or plug USB), release BOOT.",
+                20.32, 231.14)
+        return sh
     sh.place("SW_Push", "SW401", 86.36, 218.44, nets={"1": "RUN", "2": "RUN_R"}, value="RESET")
     sh.place("R", "R408", 106.68, 218.44, nets={"1": "RUN_R", "2": "GND"}, value="1k", props={"LCSC": "C11702"})
     sh.text("USB boot: hold BOOT, press RESET (or plug USB), release BOOT.\n"
@@ -1674,7 +1782,7 @@ def main():
     ok = True
     for v in (tuple(VARIANTS) if args.variant == "all" else (args.variant,)):
         ok = generate(v) and ok
-    print("generated %d lib symbols, %d footprints" % (len(LIBSYMS), len(STOCK_FOOTPRINTS) + 3))
+    print("generated %d lib symbols, %d footprints" % (len(LIBSYMS), len(STOCK_FOOTPRINTS) + 4))
     return 0 if ok else 1
 
 

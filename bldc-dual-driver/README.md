@@ -28,7 +28,7 @@ discrete/                    no external boards: bare RP2350B (as rp2350b-bare/)
                              and an on-board AP63205 5 V buck instead of the Mini560
   bldc_dual_driver_discrete.kicad_pro / .kicad_sch, mcu.kicad_sch,
   power.kicad_sch, motor_driver.kicad_sch, production/
-  bldc_dual_driver_discrete.kicad_pcb   initial placement (T-shaped board, 4 layers)
+  bldc_dual_driver_discrete.kicad_pcb   placement, second version (90x35 bar + short stem, 4 layers)
 ```
 
 All three projects share `lib/`. The variants' design notes are in
@@ -73,11 +73,16 @@ Board design rules live in the `.kicad_pro`, which `gen_project.py`
 rewrites. If you change rules in KiCad, port them to `BOARD_RULES` in the
 generator, or stop regenerating.
 
-### Routing (first attempt, autorouted)
+The board holds the second placement: zones, the reasons for them and the
+known compromises are under *Discrete board placement* in
+`docs/design-notes.md`. It has no tracks yet.
 
-The board now also carries a first autorouted pass. It is a starting point
-to review and finish by hand, not a finished layout (see *Routing, first
-attempt* in `docs/design-notes.md`). To redo it from the placement:
+### Routing (first attempt, on the first placement)
+
+The first placement had an autorouted pass (see *Routing, first attempt* in
+`docs/design-notes.md`; it is in git history). `route_board.py` still holds
+that layout's zone shapes, so it refuses to run on the current board until
+they are redone. The flow, for reference:
 
 ```
 tools/kicad-cli-bwrap.sh --python tools/gen_layout.py --force   # placement only
@@ -101,7 +106,7 @@ the `org.kicad.KiCad.Library.Packages3D` extension). Where KiCad has none:
 |---|---|
 | DFN-8 3x3 (EP 1.6x2.56) | KiCad DFN-8 3x3 with EP 1.55x2.4 (same body) |
 | DRV8323 RHA0040B VQFN-40 | KiCad QFN-40 6x6 P0.5 (same body) |
-| RP2350B QFN-80, XT60PW-M, HRO TYPE-C-31-M-12, TS-1187A, phase wire pad | simplified models from `tools/gen_3d.py` in `lib/bldc_dual_driver.3dshapes/` |
+| RP2350B QFN-80, XT60PW-M (also in the combined battery footprint, with a hidden XT30PW-M), HRO TYPE-C-31-M-12, TS-1187A, phase wire pad | simplified models from `tools/gen_3d.py` in `lib/bldc_dual_driver.3dshapes/` |
 
 The generated models show body outline, height, pins and connector openings,
 not mechanical detail. The footprints reference them as
