@@ -75,25 +75,25 @@ generator, or stop regenerating.
 
 The board holds the second placement: zones, the reasons for them and the
 known compromises are under *Discrete board placement* in
-`docs/design-notes.md`. It has no tracks yet.
+`docs/design-notes.md`. It is autorouted, with 25 connections still open
+(see *Routing, second placement* there).
 
-### Routing (first attempt, on the first placement)
+### Routing
 
-The first placement had an autorouted pass (see *Routing, first attempt* in
-`docs/design-notes.md`; it is in git history). `route_board.py` still holds
-that layout's zone shapes, so it refuses to run on the current board until
-they are redone. The flow, for reference:
+`route_board.py` lays down the power copper (zones, stitching vias, gate
+stubs) and exports the rest to Freerouting; the result is imported back:
 
 ```
 tools/kicad-cli-bwrap.sh --python tools/gen_layout.py --force   # placement only
 tools/kicad-cli-bwrap.sh --python tools/route_board.py prep     # zones, stitching, route.dsn
-build/fr-sandbox.sh -de route.dsn -do route.ses -mp 20 -mt 0 --gui.enabled=false
+build/fr-sandbox.sh -de route.dsn -do route.ses -mp 30 -mt 0 --gui.enabled=false
 tools/kicad-cli-bwrap.sh --python tools/route_board.py import   # route.ses, refill
 ```
 
 `build/fr-sandbox.sh` runs Freerouting (the Linux build with its bundled
 Java runtime, unpacked under `$FREEROUTING_DIR/linux/`) in a bubblewrap
-sandbox with no network. A run takes about 10 minutes.
+sandbox with no network. A run takes about 10 minutes. Images of each
+copper layer after the last run: `discrete/build/routed_{f,in1,in2,b}.png`.
 
 ## 3D models
 

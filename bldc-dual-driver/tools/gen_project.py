@@ -1706,11 +1706,14 @@ def write_project():
         "meta": {"filename": PROJECT + ".kicad_pro", "version": 3},
         "net_settings": {
             "classes": [
-                netclass("Default", 0.2, 0.15, priority=2147483647),
+                # the discrete board is dense: 0.15 / 0.13 mm signals and 0.5 / 0.3 mm
+                # vias (JLCPCB 4-layer standard), 0.25 mm gate drive
+                netclass("Default", *((0.15, 0.13, 0.5) if compact_board() else (0.2, 0.15, 0.6)),
+                         priority=2147483647),
                 # 0.2 mm: the DRV8323S / RP2350B pin gaps are 0.2-0.25 mm (16.8 V max)
                 netclass("Power", 2.0, 0.2, via_d=0.8, via_drill=0.4, priority=0),
-                netclass("Gate", 0.3, 0.2, priority=1),
-                netclass("Kelvin", 0.2, 0.15, priority=2),
+                netclass("Gate", *((0.25, 0.15, 0.5) if compact_board() else (0.3, 0.2, 0.6)), priority=1),
+                netclass("Kelvin", *((0.15, 0.13, 0.5) if compact_board() else (0.2, 0.15, 0.6)), priority=2),
             ],
             "meta": {"version": 5},
             "net_colors": {},
