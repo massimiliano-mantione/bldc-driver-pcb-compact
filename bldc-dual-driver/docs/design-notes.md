@@ -590,3 +590,29 @@ Result of the last run (30 passes, about 7 minutes):
   checks. Before an enclosure fit, check the XT60PW-M against the AMASS drawing.
   The XT60 mating face sits at footprint y = -16.35 mm and must overhang or
   meet the board edge.
+
+## Core board placement (`bldc_dual_driver.kicad_pcb`, first placement)
+
+Board with the Core2350B module and the external Mini560, from `tools/gen_layout_core.py`
+(`tools/kicad-cli-bwrap.sh --python tools/gen_layout_core.py --force`). 98.1 x 59.5 mm, 4 layers,
+four M3 holes in the corners. Placement only: no zones or tracks yet.
+
+- **Back edge, left and right:** the six half bridges (same cell as `discrete/`, 8.4 mm pitch), phase pads on the edge.
+- **Back edge, middle:** XT60 (J301) and fuse holder (F302), both on the top side (no height limit); XT60 '+' is on the left, the fuse
+  sits in front of its pins, its pin 2 (VBAT) toward the right. The switch is to its left (lever out of the edge), D301 / C303 and the Mini560
+  (IN pads toward the switch, OUT toward the module) in front of it.
+- **Middle:** the two DRV8323S, each in front of its three columns; C301 (220 uF) beside the fuse.
+- **Front right:** Core2350B turned 90 degrees CCW, so pads 17-32 (DRV control, PWM, CAN) face the right edge and
+  pads 33-48 (SPI, I2C, ADC) face the front edge. ENC2 (J4) on the right edge, ENC1 (J3) on the left edge,
+  both behind the front mounting holes, opening outward. Pull-ups, pull-downs and 3V3 caps stand under the module
+  (0402 / 0603 only: needs about 2.5 mm of header spacing).
+- **Front edge:** CAN A, CAN B, SN65HVD230, 5 V out (J302) with D303 / F301.
+- **Module pads:** only the pads the design uses are drilled (the two signal rows, 5 V, 3.3 V and a few grounds). The
+  GP0-15 row and the unused top pads are left out, so the module is held by those pins and the area under the unused
+  sides is free for routing. The script removes them from the board only; the library footprint still has all 64.
+  This let the board get 4.5 mm shorter.
+- **Not on the board:** J5 (SWD). The module is programmed through its own 6-pin cable. J5 is still in the
+  schematic; the placement script leaves it out (`EXCLUDE`).
+- Layer plan for routing: as the second discrete placement (F.Cu power copper in the back band only, In1 GND,
+  In2 VBAT in the band and signals elsewhere, B.Cu VBAT in the band and signals elsewhere).
+- Known: the Mini560 footprint is still the placeholder. Courtyard overlaps with U1 are the parts under the module.
