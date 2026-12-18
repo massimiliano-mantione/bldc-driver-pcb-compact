@@ -86,14 +86,32 @@ stubs) and exports the rest to Freerouting; the result is imported back:
 ```
 tools/kicad-cli-bwrap.sh --python tools/gen_layout.py --force   # placement only
 tools/kicad-cli-bwrap.sh --python tools/route_board.py prep     # zones, stitching, route.dsn
-build/fr-sandbox.sh -de route.dsn -do route.ses -mp 30 -mt 0 --gui.enabled=false
+build/fr-sandbox.sh -de route.dsn -do route.ses --router.autorouter.max_passes=30 \
+    --router.optimizer.enabled=false --gui.enabled=false \
+    --router.autorouter.via_in_pad=false --router.autorouter.via_touching_pad=false
 tools/kicad-cli-bwrap.sh --python tools/route_board.py import   # route.ses, refill
 ```
 
 `build/fr-sandbox.sh` runs Freerouting (the Linux build with its bundled
 Java runtime, unpacked under `$FREEROUTING_DIR/linux/`) in a bubblewrap
-sandbox with no network. A run takes about 10 minutes. Images of each
+sandbox with no network. The `via_in_pad` / `via_touching_pad` settings stop
+it from dropping vias into SMD pads (it does so by default, and ignores the
+DSN's `via_at_smd off`). A run takes about 10 minutes. Images of each
 copper layer after the last run: `discrete/build/routed_{f,in1,in2,b}.png`.
+
+### Order files (JLCPCB)
+
+```
+KICAD_CLI=tools/kicad-cli-bwrap.sh tools/validate.sh     # refreshes the BOMs
+KICAD_CLI=tools/kicad-cli-bwrap.sh tools/export_jlc.sh   # -> discrete/production/jlcpcb/
+```
+
+`gerbers.zip` (4 copper layers, mask, paste, silk, outline, Excellon drill)
+is what the PCB quote takes; `bom.csv` and `cpl.csv` are for assembly. The
+phase wire pads, J301 (battery connector or wires) and F302 (fuse holder,
+bottom side) are left out of both, to solder by hand. BOM lines without an
+LCSC number have to be matched by hand in JLCPCB's BOM tool. Check part
+rotations in their placement preview: KiCad and JLCPCB disagree on some.
 
 ## 3D models
 

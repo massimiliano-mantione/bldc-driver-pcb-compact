@@ -111,9 +111,19 @@ def place_motor(m):
     put(ref("C", 4), dx - 6.9, dy + 1.9, 90)     # VM 10 uF (1206)
     put(ref("C", 6), dx - 1.6, dy - 4.6, 0)      # DVDD
     put(ref("C", 5), dx + 1.4, dy - 4.6, 0)      # +3V3
-    put(ref("C", 10), dx - 2.2, dy + 4.6, 0)     # Kelvin filters
-    put(ref("C", 11), dx + 0.0, dy + 4.6, 0)
-    put(ref("C", 12), dx + 2.2, dy + 4.6, 0)
+    # Kelvin filters, in a row 5.6 mm behind the driver centre: the 2 mm
+    # strip between it and the bottom pins is left for their fan-out vias.
+    # The row sits between the gate resistors of the column under the driver
+    # (left) and the next ones; motor 2 has room for two, its C filter
+    # stands at the driver's lower-right corner.
+    if m == 1:
+        put(ref("C", 10), dx - 0.65, dy + 5.6, 0)
+        put(ref("C", 11), dx + 1.2, dy + 5.6, 0)
+        put(ref("C", 12), dx + 3.05, dy + 5.6, 0)
+    else:
+        put(ref("C", 10), dx - 1.65, dy + 5.6, 0)
+        put(ref("C", 11), dx + 0.25, dy + 5.6, 0)
+        put(ref("C", 12), dx + 3.75, dy + 4.15, 90)
     put("R2" if m == 1 else "R3", dx + 4.4, dy - 2.0, 90)   # nFAULT pull-up
     # LM75B beside the driver, in front of the outer bridge column
     tx = 22.1 if m == 1 else 66.9
