@@ -1143,7 +1143,7 @@
 					)
 				)
 			)
-			(property "LCSC" "C2864968"
+			(property "LCSC" "C701784"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2116,7 +2116,7 @@
 					)
 				)
 			)
-			(property "LCSC" ""
+			(property "LCSC" "C34565"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2814,7 +2814,7 @@
 					)
 				)
 			)
-			(property "LCSC" ""
+			(property "LCSC" "C2994640"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2825,7 +2825,7 @@
 					)
 				)
 			)
-			(property "MPN" ""
+			(property "MPN" "HoLLR2512-3W-2mR-1%"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -3564,7 +3564,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2864968"
+		(property "LCSC" "C701784"
 			(at 158.75 139.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4904,7 +4904,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C1622"
 			(at 127 222.25 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6357,7 +6357,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C72478"
 			(at 218.44 222.25 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6368,7 +6368,7 @@
 				)
 			)
 		)
-		(property "MPN" "EEE-FK1V101P"
+		(property "MPN" "RVT1V101M0607"
 			(at 218.44 222.25 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7154,7 +7154,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C25077"
 			(at 241.3 63.5 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7285,7 +7285,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C25077"
 			(at 241.3 91.44 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7450,7 +7450,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C2994640"
 			(at 256.54 107.95 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7461,7 +7461,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "HoLLR2512-3W-2mR-1%"
 			(at 256.54 107.95 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7870,7 +7870,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C76947"
 			(at 241.3 113.03 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7881,7 +7881,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "GRM1555C1H102JA01D"
 			(at 241.3 113.03 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9088,7 +9088,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C25077"
 			(at 292.1 63.5 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9219,7 +9219,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C25077"
 			(at 292.1 91.44 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9384,7 +9384,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C2994640"
 			(at 307.34 107.95 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9395,7 +9395,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "HoLLR2512-3W-2mR-1%"
 			(at 307.34 107.95 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9804,7 +9804,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C76947"
 			(at 292.1 113.03 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9815,7 +9815,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "GRM1555C1H102JA01D"
 			(at 292.1 113.03 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11022,7 +11022,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C25077"
 			(at 342.9 63.5 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11153,7 +11153,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C25077"
 			(at 342.9 91.44 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11318,7 +11318,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C2994640"
 			(at 358.14 107.95 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11329,7 +11329,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "HoLLR2512-3W-2mR-1%"
 			(at 358.14 107.95 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11738,7 +11738,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C76947"
 			(at 342.9 113.03 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11749,7 +11749,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "GRM1555C1H102JA01D"
 			(at 342.9 113.03 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12470,7 +12470,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C34565"
 			(at 63.5 215.9 0)
 			(show_name no)
 			(do_not_autoplace no)

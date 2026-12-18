@@ -719,7 +719,7 @@
 					)
 				)
 			)
-			(property "LCSC" ""
+			(property "LCSC" "C42376901"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -730,7 +730,7 @@
 					)
 				)
 			)
-			(property "MPN" "SM08B-GHS-TB"
+			(property "MPN" "SH-SM08B-GHS-TB(LF)(SN)"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1483,7 +1483,7 @@
 					)
 				)
 			)
-			(property "Description" "3.3 uH polarity-marked inductor for the RP2350 core regulator. Orientation matters: follow RP2350 datasheet Figures 23/25"
+			(property "Description" "3.3 uH inductor for the RP2350 core regulator. Fitted: TDK VLS201612HBX-3R3M-1 (non-polarised; deliberate deviation, the polarity-marked Abracon AOTA-B201610S3R3-101-T C42411119 was out of stock; check RP2350 guide limits). Footprint is the Abracon one"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1516,7 +1516,7 @@
 					)
 				)
 			)
-			(property "LCSC" "C42411119"
+			(property "LCSC" "C2042572"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1527,7 +1527,7 @@
 					)
 				)
 			)
-			(property "MPN" "AOTA-B201610S3R3-101-T"
+			(property "MPN" "VLS201612HBX-3R3M-1"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -11594,7 +11594,7 @@
 				)
 			)
 		)
-		(property "Description" "3.3 uH polarity-marked inductor for the RP2350 core regulator. Orientation matters: follow RP2350 datasheet Figures 23/25"
+		(property "Description" "3.3 uH inductor for the RP2350 core regulator. Fitted: TDK VLS201612HBX-3R3M-1 (non-polarised; deliberate deviation, the polarity-marked Abracon AOTA-B201610S3R3-101-T C42411119 was out of stock; check RP2350 guide limits). Footprint is the Abracon one"
 			(at 261.62 66.04 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11605,7 +11605,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C42411119"
+		(property "LCSC" "C2042572"
 			(at 261.62 66.04 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11616,7 +11616,7 @@
 				)
 			)
 		)
-		(property "MPN" "AOTA-B201610S3R3-101-T"
+		(property "MPN" "VLS201612HBX-3R3M-1"
 			(at 261.62 66.04 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12098,7 +12098,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C42376901"
 			(at 33.02 60.96 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12109,7 +12109,7 @@
 				)
 			)
 		)
-		(property "MPN" "SM08B-GHS-TB"
+		(property "MPN" "SH-SM08B-GHS-TB(LF)(SN)"
 			(at 33.02 60.96 0)
 			(show_name no)
 			(do_not_autoplace no)

@@ -781,7 +781,7 @@
 					)
 				)
 			)
-			(property "LCSC" "C295747"
+			(property "LCSC" "C54582899"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -792,7 +792,7 @@
 					)
 				)
 			)
-			(property "MPN" "S2B-PH-SM4-TB(LF)(SN)"
+			(property "MPN" "XY-S2B-PH-SM4-TB"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1841,7 +1841,7 @@
 					)
 				)
 			)
-			(property "Description" "PTC resettable fuse, 1.1 A hold / 2.2 A trip, 16 V, 1206 (PTTC SMD1206P110TF/16)"
+			(property "Description" "PTC resettable fuse, 1.1 A hold / 2.2 A trip, 8 V, 1206 (1206L110THYR; the rail is 5 V)"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1874,7 +1874,7 @@
 					)
 				)
 			)
-			(property "LCSC" "C523825"
+			(property "LCSC" "C126818"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1885,7 +1885,7 @@
 					)
 				)
 			)
-			(property "MPN" "SMD1206P110TF/16"
+			(property "MPN" "1206L110THYR"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -5376,7 +5376,7 @@
 				)
 			)
 		)
-		(property "Description" "PTC resettable fuse, 1.1 A hold / 2.2 A trip, 16 V, 1206 (PTTC SMD1206P110TF/16)"
+		(property "Description" "PTC resettable fuse, 1.1 A hold / 2.2 A trip, 8 V, 1206 (1206L110THYR; the rail is 5 V)"
 			(at 190.5 53.34 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5387,7 +5387,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C523825"
+		(property "LCSC" "C126818"
 			(at 190.5 53.34 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5398,7 +5398,7 @@
 				)
 			)
 		)
-		(property "MPN" "SMD1206P110TF/16"
+		(property "MPN" "1206L110THYR"
 			(at 190.5 53.34 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5734,7 +5734,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C295747"
+		(property "LCSC" "C54582899"
 			(at 233.68 50.8 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5745,7 +5745,7 @@
 				)
 			)
 		)
-		(property "MPN" "S2B-PH-SM4-TB(LF)(SN)"
+		(property "MPN" "XY-S2B-PH-SM4-TB"
 			(at 233.68 50.8 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6099,7 +6099,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C25752"
 			(at 210.82 132.08 0)
 			(show_name no)
 			(do_not_autoplace no)

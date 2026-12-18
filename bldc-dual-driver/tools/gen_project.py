@@ -369,13 +369,13 @@ BATT_FP = "Battery_AMASS_XT60PW-M_XT30PW-M_Wire"
 # name -> (stock lib, stock name, footprint, lcsc, mpn, description override)
 STOCK = {
     "R": ("Device", "R", "R_0402_1005Metric", "", ""),
-    "R_Shunt": ("Device", "R", "R_2512_6332Metric", "", ""),
+    "R_Shunt": ("Device", "R", "R_2512_6332Metric", "C2994640", "HoLLR2512-3W-2mR-1%"),
     "C": ("Device", "C", "C_0402_1005Metric", "", ""),
     "CP": ("Device", "C_Polarized", "CP_Elec_8x10.5", "", ""),
     "SS34": ("Diode", "SS34", "D_SMA", "C8678", "SS34"),
     "B5819W": ("Device", "D_Schottky", "D_SOD-123", "C8598", "B5819W"),
     "SN65HVD230": ("Interface_CAN_LIN", "SN65HVD230", "SOIC-8_3.9x4.9mm_P1.27mm", "C12084", "SN65HVD230DR"),
-    "LM75B": ("Sensor_Temperature", "LM75B", "SOIC-8_3.9x4.9mm_P1.27mm", "", "LM75BD,118"),
+    "LM75B": ("Sensor_Temperature", "LM75B", "SOIC-8_3.9x4.9mm_P1.27mm", "C34565", "LM75BD,118"),
     # G-Switch SS-12D37-G030: right-angle SPDT slide, DC 250 V 0.5 A (the C&K OS102011MA1Q
     # used before is only 100 mA at 12 V DC, below the 16.8 V battery)
     "SW_SPDT": ("Switch", "SW_SPDT", SW_PSU_FP, "C2848913", "SS-12D37-G030"),
@@ -384,13 +384,13 @@ STOCK = {
     "Conn_PhaseWire": ("Connector_Generic", "Conn_01x01", "SolderWire-1.5sqmm_1x01_D1.7mm_OD3.9mm", "", ""),
     "Conn_XT60": ("Connector_Generic", "Conn_01x02", "AMASS_XT60PW-M_1x02_P7.20mm_Horizontal", "", "XT60PW-M"),
     "Conn_CAN_GH3": ("Connector_Generic_MountingPin", "Conn_01x03_MountingPin",
-                     "JST_GH_SM03B-GHS-TB_1x03-1MP_P1.25mm_Horizontal", "", "SM03B-GHS-TB"),
+                     "JST_GH_SM03B-GHS-TB_1x03-1MP_P1.25mm_Horizontal", "C514175", "SM03B-GHS-TB(LF)(SN)"),
     "Conn_SPI_GH6": ("Connector_Generic_MountingPin", "Conn_01x06_MountingPin",
-                     "JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizontal", "", "SM06B-GHS-TB"),
+                     "JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizontal", "C133065", "SM06B-GHS-TB(LF)(SN)"),
     "Conn_5V_OUT": ("Connector_Generic_MountingPin", "Conn_01x02_MountingPin", "JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal",
-                    "C295747", "S2B-PH-SM4-TB(LF)(SN)"),
+                    "C54582899", "XY-S2B-PH-SM4-TB"),
     "Fuse_Blade_Mini": ("Device", "Fuse", "Fuseholder_Blade_Mini_Keystone_3568", "C5249699", "3568"),
-    "Polyfuse": ("Device", "Polyfuse", "Fuse_1206_3216Metric", "C523825", "SMD1206P110TF/16"),
+    "Polyfuse": ("Device", "Polyfuse", "Fuse_1206_3216Metric", "C126818", "1206L110THYR"),
     "Conn_SWD": ("Connector_Generic", "Conn_01x03", "PinHeader_1x03_P2.54mm_Vertical", "", ""),
     "MountingHole": ("Mechanical", "MountingHole", "MountingHole_3.2mm_M3", "", ""),
     "MountingHole_M2": ("Mechanical", "MountingHole", "MountingHole_2.2mm_M2", "", ""),
@@ -399,14 +399,14 @@ STOCK = {
     "Conn_Batt": ("Connector_Generic", "Conn_01x02", BATT_FP, "", "XT60PW-M / XT30PW-M / wires"),
     # discrete board: USB, SWD, BOOT and RUN to an off-board programming adapter
     "Conn_Prog_GH8": ("Connector_Generic_MountingPin", "Conn_01x08_MountingPin",
-                      "JST_GH_SM08B-GHS-TB_1x08-1MP_P1.25mm_Horizontal", "", "SM08B-GHS-TB"),
+                      "JST_GH_SM08B-GHS-TB_1x08-1MP_P1.25mm_Horizontal", "C42376901", "SH-SM08B-GHS-TB(LF)(SN)"),
     # bare RP2350B variant (based on Raspberry Pi's RP2350 minimal design)
     "RP2350B": ("MCU_RaspberryPi", "RP2350B", "QFN-80-1EP_10x10mm_P0.4mm_EP3.4x3.4mm_ThermalVias",
                 "C42415655", "RP2350B"),
     "W25Q128JVS": ("Memory_Flash", "W25Q128JVS", "SOIC-8_5.3x5.3mm_P1.27mm", "C97521", "W25Q128JVSIQ"),
     "Crystal_GND24": ("Device", "Crystal_GND24", "Crystal_SMD_3225-4Pin_3.2x2.5mm", "C20625731", "ABM8-272-T3"),
     "SW_Push": ("Switch", "SW_Push", "SW_Push_1P1T_XKB_TS-1187A", "C318884", "TS-1187A-B-A-B"),
-    "L_VREG": ("Device", "L", "L_Abracon_AOTA-B201610S", "C42411119", "AOTA-B201610S3R3-101-T"),
+    "L_VREG": ("Device", "L", "L_Abracon_AOTA-B201610S", "C2042572", "VLS201612HBX-3R3M-1"),
     # ME6217C33M5G has the AP2112K pinout: 1 VIN, 2 GND, 3 EN, 4 NC, 5 VOUT
     "ME6217C33": ("Regulator_Linear", "AP2112K-3.3", "SOT-23-5", "C427602", "ME6217C33M5G"),
     "AP63205WU": ("Regulator_Switching", "AP63205WU", "TSOT-23-6", "C2071056", "AP63205WU-7"),
@@ -494,8 +494,8 @@ def build_library(sym_dir):
                                        "(Keystone 3568). Fit a 30 A Mini blade fuse (not in the BOM)")
         if name == "Polyfuse":
             set_prop(s, "Value", "1.1A PTC")
-            set_prop(s, "Description", "PTC resettable fuse, 1.1 A hold / 2.2 A trip, 16 V, 1206 "
-                                       "(PTTC SMD1206P110TF/16)")
+            set_prop(s, "Description", "PTC resettable fuse, 1.1 A hold / 2.2 A trip, 8 V, 1206 "
+                                       "(1206L110THYR; the rail is 5 V)")
         if name == "Conn_5V_OUT":
             set_prop(s, "Value", "5V OUT")
             set_prop(s, "Description", "5 V output for the main MCU board. JST PH 2 mm, side entry, SMD, 2 A "
@@ -524,8 +524,9 @@ def build_library(sym_dir):
         if name == "L_VREG":
             set_prop(s, "Value", "3.3uH")
             set_prop(s, "Datasheet", "https://abracon.com/datasheets/AOTA-B201610S.pdf")
-            set_prop(s, "Description", "3.3 uH polarity-marked inductor for the RP2350 core regulator. Orientation "
-                                       "matters: follow RP2350 datasheet Figures 23/25")
+            set_prop(s, "Description", "3.3 uH inductor for the RP2350 core regulator. Fitted: TDK VLS201612HBX-3R3M-1 "
+                                       "(non-polarised; deliberate deviation, the polarity-marked Abracon AOTA-B201610S3R3-101-T "
+                                       "C42411119 was out of stock; check RP2350 guide limits). Footprint is the Abracon one")
         if name == "ME6217C33":
             set_prop(s, "Value", "ME6217C33M5G")
             set_prop(s, "Datasheet", "https://www.lcsc.com/product-detail/C427602.html")
@@ -547,7 +548,7 @@ def build_library(sym_dir):
     set_prop(syms["AON7544"], "LCSC", "C315567")
     set_prop(syms["AON7544"], "MPN", "AON7544")
     syms["DRV8323S"] = drv8323s_symbol()
-    set_prop(syms["DRV8323S"], "LCSC", "C2864968")
+    set_prop(syms["DRV8323S"], "LCSC", "C701784")
     set_prop(syms["DRV8323S"], "MPN", "DRV8323SRTAR")
     syms["Core2350B"] = core_symbol()
     set_prop(syms["Core2350B"], "LCSC", "")
@@ -1177,7 +1178,7 @@ def motor_sheet():
 
     # driver support caps
     caps = [
-        ("C@01", "CPH", "CPL", "47nF/50V", "C_0603_1608Metric", ""),
+        ("C@01", "CPH", "CPL", "47nF/50V", "C_0603_1608Metric", "C1622"),
         ("C@02", "VBAT", "VCP", "1uF/25V", "C_0603_1608Metric", "C15849"),
         ("C@03", "VBAT", "GND", "100nF/50V", "C_0603_1608Metric", "C14663"),
         ("C@04", "VBAT", "GND", "10uF/50V X7R", "C_1206_3216Metric", "C89632"),
@@ -1193,7 +1194,7 @@ def motor_sheet():
         # bus damping electrolytic, one per channel at its bridges (it replaces the single
         # 220 uF C301 of the other variants, which sat far from one of the two bridges)
         sh.place("CP", "C@07", 127 + 6 * 15.24, 222.25, nets={"1": "VBAT", "2": "GND"}, value="100uF/35V",
-                 footprint="CP_Elec_6.3x7.7", props={"LCSC": "", "MPN": "EEE-FK1V101P"})
+                 footprint="CP_Elec_6.3x7.7", props={"LCSC": "C72478", "MPN": "RVT1V101M0607"})
         sh.text("Cx07: bus damping electrolytic next to this channel's bridges (its ESR damps the\n"
                 "battery-lead inductance against the bridge ceramics). Ripple is on the ceramics.",
                 120.65, 245.11)
@@ -1222,7 +1223,7 @@ def motor_sheet():
         for fet, gnet, fname in ((hs, "GH" + ph, "H"), (ls, "GL" + ph, "L")):
             gx, gy = fet["4"]
             r = sh.place("R", "R@%02d" % gate_r, gx - 7.62, gy, rot=90, nets={"1": gnet, "2": "~"},
-                         value="10R", props={"LCSC": ""})
+                         value="10R", props={"LCSC": "C25077"})
             sh.wire(r["2"], (gx, gy))
             gate_r += 1
         # low side source -> shunt
@@ -1237,7 +1238,8 @@ def motor_sheet():
         # Kelvin return of the shunt (net tie placed at the shunt GND pad in layout)
         sh.place("NetTie_2", "NT@%02d" % (i + 1), xp + 12.7, 120.65, nets={"1": "SN" + ph, "2": "GND"})
         sh.place("C", "C@%02d" % (10 + i), xp - 15.24, 113.03, nets={"1": "SP" + ph, "2": "SN" + ph},
-                 value="1nF C0G", footprint="C_0402_1005Metric")
+                 value="1nF C0G", footprint="C_0402_1005Metric",
+                 props={"LCSC": "C76947", "MPN": "GRM1555C1H102JA01D"})
         # bridge decoupling
         sh.place("C", "C@%02d" % (20 + 2 * i), xp + 12.7, 48.26, nets={"1": "VBAT", "2": "GND"},
                  value="100nF/50V", footprint="C_0603_1608Metric", props={"LCSC": "C14663"})
@@ -1356,7 +1358,7 @@ def power_sheet():
     sh.place("R", "R301", 210.82, 106.68, nets={"1": "VPSU", "2": "VBAT_SENSE"}, value="100k 1%",
              props={"LCSC": "C25741"})
     sh.place("R", "R302", 210.82, 132.08, nets={"1": "VBAT_SENSE", "2": "GND"}, value="12k 1%",
-             props={"LCSC": ""})
+             props={"LCSC": "C25752"})
     sh.place("C", "C304", 223.52, 132.08, nets={"1": "VBAT_SENSE", "2": "GND"}, value="100nF",
              props={"LCSC": "C1525"})
     sh.port("VBAT_SENSE", "output", 236.22, 101.6)

@@ -404,7 +404,7 @@
 					)
 				)
 			)
-			(property "LCSC" ""
+			(property "LCSC" "C514175"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -415,7 +415,7 @@
 					)
 				)
 			)
-			(property "MPN" "SM03B-GHS-TB"
+			(property "MPN" "SM03B-GHS-TB(LF)(SN)"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -650,7 +650,7 @@
 					)
 				)
 			)
-			(property "LCSC" ""
+			(property "LCSC" "C133065"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -661,7 +661,7 @@
 					)
 				)
 			)
-			(property "MPN" "SM06B-GHS-TB"
+			(property "MPN" "SM06B-GHS-TB(LF)(SN)"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -6574,7 +6574,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C133065"
 			(at 30.48 76.2 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6585,7 +6585,7 @@
 				)
 			)
 		)
-		(property "MPN" "SM06B-GHS-TB"
+		(property "MPN" "SM06B-GHS-TB(LF)(SN)"
 			(at 30.48 76.2 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6942,7 +6942,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C133065"
 			(at 30.48 109.22 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6953,7 +6953,7 @@
 				)
 			)
 		)
-		(property "MPN" "SM06B-GHS-TB"
+		(property "MPN" "SM06B-GHS-TB(LF)(SN)"
 			(at 30.48 109.22 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8056,7 +8056,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C514175"
 			(at 109.22 220.98 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8067,7 +8067,7 @@
 				)
 			)
 		)
-		(property "MPN" "SM03B-GHS-TB"
+		(property "MPN" "SM03B-GHS-TB(LF)(SN)"
 			(at 109.22 220.98 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8292,7 +8292,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C514175"
 			(at 109.22 248.92 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8303,7 +8303,7 @@
 				)
 			)
 		)
-		(property "MPN" "SM03B-GHS-TB"
+		(property "MPN" "SM03B-GHS-TB(LF)(SN)"
 			(at 109.22 248.92 0)
 			(show_name no)
 			(do_not_autoplace no)
