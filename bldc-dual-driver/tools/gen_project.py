@@ -73,6 +73,11 @@ def compact_board():
     return VARIANT == "discrete"
 
 
+def dense_rules():
+    """Board rules and net classes for the dense 4-layer boards (discrete and core)."""
+    return VARIANT in ("discrete", "core")
+
+
 def onboard_psu():
     """5 V buck on the board (no Mini560 module)."""
     return VARIANT == "discrete"
@@ -1710,12 +1715,12 @@ def write_project():
             "classes": [
                 # the discrete board is dense: 0.15 / 0.13 mm signals and 0.5 / 0.3 mm
                 # vias (JLCPCB 4-layer standard), 0.25 mm gate drive
-                netclass("Default", *((0.15, 0.13, 0.5) if compact_board() else (0.2, 0.15, 0.6)),
+                netclass("Default", *((0.15, 0.13, 0.5) if dense_rules() else (0.2, 0.15, 0.6)),
                          priority=2147483647),
                 # 0.2 mm: the DRV8323S / RP2350B pin gaps are 0.2-0.25 mm (16.8 V max)
                 netclass("Power", 2.0, 0.2, via_d=0.8, via_drill=0.4, priority=0),
-                netclass("Gate", *((0.25, 0.15, 0.5) if compact_board() else (0.3, 0.2, 0.6)), priority=1),
-                netclass("Kelvin", *((0.15, 0.13, 0.5) if compact_board() else (0.2, 0.15, 0.6)), priority=2),
+                netclass("Gate", *((0.25, 0.15, 0.5) if dense_rules() else (0.3, 0.2, 0.6)), priority=1),
+                netclass("Kelvin", *((0.15, 0.13, 0.5) if dense_rules() else (0.2, 0.15, 0.6)), priority=2),
             ],
             "meta": {"version": 5},
             "net_colors": {},
@@ -1734,7 +1739,7 @@ def write_project():
         "sheets": sheets,
         "text_variables": {},
     }
-    if compact_board():
+    if dense_rules():
         pro["board"] = {"design_settings": BOARD_RULES}
     with open(os.path.join(OUT_DIR, PROJECT + ".kicad_pro"), "w") as f:
         json.dump(pro, f, indent=2)

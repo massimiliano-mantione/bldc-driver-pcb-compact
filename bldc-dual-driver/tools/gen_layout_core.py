@@ -112,7 +112,7 @@ def place_power():
     put("PS301", SW_X, yb(24.0), 90)
     put("D301", SW_X - 1.5, yb(11.0), 0)
     put("C303", SW_X + 4.7, yb(11.0), 0)
-    put("C301", XT_X + 8.0, yb(31.6), 0)
+    put("C301", XT_X + 8.2, yb(31.6), 180)   # + pad (VBAT) on the right, above the fuse pin 2
 
 
 def place_front():
@@ -140,7 +140,7 @@ def place_module():
     put("C1", UX - 6.3, UY + 4.6, 90)
     put("C2", UX - 6.3, UY + 0.0, 90)
     put("C304", UX - 6.3, UY - 6.0, 90)
-    put("D302", UX - 14.6, UY + 10.5, 90)
+    put("D302", UX - 14.6, UY + 8.0, 90)
     put("R301", 47.0, yb(31.0), 90)
     put("R302", 48.5, yb(31.0), 90)
 

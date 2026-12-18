@@ -616,3 +616,25 @@ four M3 holes in the corners. Placement only: no zones or tracks yet.
 - Layer plan for routing: as the second discrete placement (F.Cu power copper in the back band only, In1 GND,
   In2 VBAT in the band and signals elsewhere, B.Cu VBAT in the band and signals elsewhere).
 - Known: the Mini560 footprint is still the placeholder. Courtyard overlaps with U1 are the parts under the module.
+
+## Routing, core board (first attempt)
+
+Flow: `tools/route_core.py` (reuses `route_board.py`: column zones, gate stubs, DSN tweaks, local nets
+first), run as `build/run_core_route.sh` (prep, local nets in Freerouting, then the rest; about 70 min in all,
+`build/resume_core_route.sh` restarts after the local import). Needs the Freerouting Linux build under
+`$FREEROUTING_DIR/linux/` (`build/fr-sandbox.sh`, `FR_BUILD=build`). `gen_project.py` now gives the core project the
+same dense board rules and net classes as `discrete/`. Image of F.Cu / In2 / B.Cu: `build/routed_core_FIn2B.png`.
+
+What is laid down first: the column zones (VBAT, phase, SP, shunt GND) and gate stubs of the discrete board, BATT+ -> fuse
+on F.Cu and B.Cu, fuse out -> C301 on F.Cu, In1 GND plane, In2 VBAT plane over the back band with a tongue up to the
+fuse's output pins, B.Cu VBAT pour in the band, GND fills outside.
+
+Result: 1,296 tracks and vias, **17 connections open** (25 in the discrete second placement); no clearance, short or
+edge errors from DRC (silkscreen warnings and the parts under the module aside).
+- Open: M1 and M2 PWM A/B/C and both nFAULT (MCU to driver), SPI1_MISO / MOSI (MCU to driver and ENC1), SHA/B/C of
+  motor 1 and SHB/SHC of motor 2 (driver sense pin to the phase node), GHA/GLA of motor 2.
+- As before, what is left is at the drivers' bottom pins (the SH sense lines), plus the MCU-side control lines
+  that have to cross the narrow gap between the module and the right driver.
+- Not done: the +5V, 5V_OUT and VPSU nets were routed at 0.2 mm like every Power-class net, which is
+  too thin for about 1 A. Widen them by hand (or by pours) before ordering.
+- Next: route the SH / SP / GH / GL loops of both drivers by hand, lock them, then rerun only the remaining nets.
