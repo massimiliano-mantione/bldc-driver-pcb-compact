@@ -1663,7 +1663,8 @@ def root_peripherals(sh):
              value="CAN A")
     sh.place("Conn_CAN_GH3", "J2", 109.22, 248.92, nets={"1": "CANH", "2": "CANL", "3": "GND", "MP": "NC"},
              value="CAN B")
-    sh.place("R", "R8", 81.28, 220.98, nets={"1": "CANH", "2": "CAN_TERM"}, value="120R")
+    sh.place("R", "R8", 81.28, 220.98, nets={"1": "CANH", "2": "CAN_TERM"}, value="120R",
+             props={"LCSC": "C25079", "MPN": "0402WGF1200TCE"})
     sh.place("SolderJumper_2_Open", "JP1", 81.28, 236.22, rot=90, nets={"1": "CAN_TERM", "2": "CANL"},
              value="TERM")
     sh.text("CAN: Rs = GND (high-speed mode). J1/J2 are paralleled for daisy chaining.\n"

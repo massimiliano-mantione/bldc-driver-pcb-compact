@@ -6248,7 +6248,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C25079"
 			(at 81.28 220.98 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6259,7 +6259,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "0402WGF1200TCE"
 			(at 81.28 220.98 0)
 			(show_name no)
 			(do_not_autoplace no)
