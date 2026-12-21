@@ -61,7 +61,17 @@ tools/build.sh       # schematic, ERC, netlist, board, routing, pours, DRC
 tools/kicad-cli-bwrap.sh --python tools/check_board.py   # layout checks below
 tools/render.sh      # build/<layer>.png
 tools/export_jlc.sh  # JLCPCB order files in production/ (see production/jlcpcb/README.md)
+tools/export_review.sh  # review/schematic.pdf and review/pcb.pdf, for manual review
 ```
+
+`review/pcb.pdf` has five A4 pages, all seen from the top (the B.Cu page is not mirrored):
+1. top assembly (silkscreen and fab references);
+2. F.Cu;
+3. In1.Cu (GND);
+4. In2.Cu (VBAT plane, phase B's Kelvin pair and logic, GND pour);
+5. B.Cu.
+
+Each copper page also shows the board outline and the fab references, and the title block names the layer. The scale is 2.2:1.
 
 - `tools/gen_single.py` writes the schematic and the libraries. It reuses `../bldc-dual-driver/tools/gen_project.py`.
 - `tools/layout.py` and `tools/build_board.py` handle placement and draw the power stage by explicit geometry: cells, fans, escapes and the driver-local wiring.

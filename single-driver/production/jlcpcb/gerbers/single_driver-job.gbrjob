@@ -5,17 +5,17 @@
       "Application": "Pcbnew",
       "Version": "10.0.9"
     },
-    "CreationDate": "2026-12-21T05:52:13+00:00"
+    "CreationDate": "2026-12-21T09:31:38+00:00"
   },
   "GeneralSpecs": {
     "ProjectId": {
       "Name": "single_driver",
       "GUID": "73696e67-6c65-45f6-9472-697665722e6b",
-      "Revision": "rev?"
+      "Revision": "2"
     },
     "Size": {
-      "X": 60.1,
-      "Y": 45.1
+      "X": 46.1,
+      "Y": 60.3
     },
     "LayerNumber": 4,
     "BoardThickness": 1.6,
