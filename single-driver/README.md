@@ -35,6 +35,33 @@ Power comes in on the right, the phases leave on the left, and every other conne
 - The pads are flat, on both sides, and stitched together with vias. The wire lies along the pad, pointing out of the edge:
   - phase pads: 4.5 × 6 mm, for 1.5 mm² wire;
   - battery pads: 5 × 8 mm, for the battery wire with the EDF ESC lead twisted in.
+- Between the two battery tongues, 2.9 mm of board separates the inner slots.
+
+**CAN bus.** J4 and J5 are wired in parallel, to chain the bus through the board. JP1 closes the board's 120 Ω terminator (R20).
+- Wire the bus as one line, never a star. Terminate it at its two physical ends only, so the bus sees 60 Ω in total.
+- Line follower (ESP32-P4 in the middle, one driver 5–8 cm to each side):
+
+  ```
+  left driver ──── ESP32-P4 ──── right driver
+  JP1 closed       no 120 Ω      JP1 closed
+  ```
+
+  - On the ESP32 side, use a 3.3 V transceiver (SN65HVD230, as here) with two connectors in parallel, one cable per side. A Y-split right at the transceiver also works, if the branch is a few cm at most.
+  - Remove or disable the 120 Ω that most transceiver breakout boards have fitted. Three terminators make 40 Ω, which overloads the transceivers.
+- Four-wheel layout: chain the boards in one line, for example front-left → front-right → ESP32 → rear-right → rear-left. Close JP1 only on the two boards at the ends.
+- Cables:
+  - Twist CANH and CANL, about one turn per cm or tighter.
+  - Run GND in the same cable: the transceivers need a common reference (common-mode range −2 to +7 V).
+  - Use the same pin order on every connector.
+- Grounding: keep motor current out of the CAN ground wire.
+  - Wire each driver's battery pads straight to the battery, or to a common battery junction, with its own thick pair.
+  - Feed the ESP32 from the same junction, not through a driver.
+- On this bus length (well under 1 m), 1 Mbit/s has a wide margin. The terminators are still needed: they bring the bus back to recessive quickly.
+- Firmware notes:
+  - CAN runs on the RP2350's PIO (can2040, classic CAN only). Keep it on the other core from the motor loop, or below it in interrupt priority.
+  - The board has no address straps. Store each board's node ID in flash, or map it from the RP2350 unique ID.
+  - Stop the motor when no command has arrived for a few control periods.
+  - With several motors, one broadcast frame can carry all the setpoints (four 16-bit values in 8 bytes). The wheels then update together, and the bus load stays low.
 
 **EDF ESC (J9).** A 2.54 mm 3-pin header:
 - pin 1 is the signal, from GP2 through 100 Ω, with a 10 kΩ pull-down so the line stays low while the MCU boots;

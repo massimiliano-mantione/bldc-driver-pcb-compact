@@ -202,7 +202,7 @@ def zero_pin(n):
 
 
 # battery tongues on the right edge: (ref, pad centre y); pads 5 x 8 mm
-BATT_PADS = (("J11", 38.5), ("J10", 48.0))
+BATT_PADS = (("J11", 38.5), ("J10", 49.4))   # 2.9 mm of board between the slots
 BATT_W, BATT_L = 5.0, 8.0
 BATT_X = W - 0.4 - BATT_L / 2
 
