@@ -11,15 +11,16 @@
 #   tools/export_jlc.sh
 #
 # Parts left out of the assembly BOM and CPL, to solder by hand: the
-# RP2350-Zero module (U1, not stocked by JLCPCB) and the through-hole XT30
-# (J8). The phase wire pads, net ties, solder jumper and mounting holes have
-# no part to place and are already out of the BOM and position files.
+# RP2350-Zero module on its header pins (U1, not stocked by JLCPCB) and the
+# through-hole connectors J4-J7 and J9 (from stock). The phase and battery
+# pads, net ties, solder jumper and mounting holes have no part to place and
+# are already out of the BOM and position files.
 # Leaves production/jlcpcb/README.md alone (written by hand).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 CLI=${KICAD_CLI:-tools/kicad-cli-bwrap.sh}
 case $CLI in /*) ;; */*) CLI=$PWD/$CLI ;; esac
-HAND='^(U1|J8)$'
+HAND='^(U1|J4|J5|J6|J7|J9)$'
 q() { grep -vi fontconfig || true; }
 
 SCH=single_driver.kicad_sch

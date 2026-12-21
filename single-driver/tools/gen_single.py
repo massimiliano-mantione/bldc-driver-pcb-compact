@@ -40,58 +40,88 @@ PROJECT = "single_driver"
 ZERO_PINS = ["5V", "GND", "3V3", "GP29", "GP28", "GP27", "GP26", "GP15", "GP14",
              "GP13", "GP12", "GP11", "GP10", "GP9",
              "GP8", "GP7", "GP6", "GP5", "GP4", "GP3", "GP2", "GP1", "GP0"]
-# Geometry, measured from Waveshare's images (no dimensioned drawing was
-# available): 18 x 23.5 mm board; side castellations 15.24 mm apart on a 2.54 mm
-# pitch, the first ones (5V / GP0) 1.27 mm below the top edge; the bottom row
-# on the 2.54 mm grid around the centre, about 0.4 mm below GP14 / GP8.
-# VERIFY AGAINST A MODULE BEFORE ORDERING.  The land pads are long (they reach
-# 0.4 mm past the module edge) so a small error still solders.
+# Geometry from Waveshare's dimensioned drawing (docs/rp2350-zero-dimensions.png):
+# 18 x 23.5 mm board; side columns 15.24 mm apart (1.38 mm in from the edges),
+# 2.54 mm pitch, the first pins (5V / GP0) 1.59 mm below the USB edge, so the
+# last side pins (GP14 / GP8) are 1.59 mm above the bottom edge; the bottom row
+# (GP13..GP9) on the same line, GP9 3.92 mm from the right edge.  Every pin is
+# on a 2.54 mm grid: the module is mounted on 2.54 mm header pins.
 ZERO_W, ZERO_H = 18.0, 23.5
 ZERO_COL_X = 7.62
-ZERO_ROW0_Y = -ZERO_H / 2 + 1.27
-ZERO_BOT_Y = ZERO_ROW0_Y + 8 * 2.54 + 0.4
-ZERO_PAD_LONG, ZERO_PAD_SHORT = 2.4, 1.5
+ZERO_ROW0_Y = -ZERO_H / 2 + 1.59
+ZERO_BOT_Y = ZERO_ROW0_Y + 8 * 2.54
+ZERO_PAD, ZERO_DRILL = 1.7, 1.0
 
 
 def zero_pad_xy(n):
-    """Pad n (1..23) -> (x, y, long axis 'x'|'y') in footprint coordinates."""
+    """Pin n (1..23) -> (x, y) in footprint coordinates (USB-C at the top)."""
     if n <= 9:
-        return -ZERO_COL_X, ZERO_ROW0_Y + (n - 1) * 2.54, "x"
+        return -ZERO_COL_X, ZERO_ROW0_Y + (n - 1) * 2.54
     if n <= 14:
-        return -5.08 + (n - 10) * 2.54, ZERO_BOT_Y, "y"
-    return ZERO_COL_X, ZERO_ROW0_Y + (23 - n) * 2.54, "x"
+        return -5.08 + (n - 10) * 2.54, ZERO_BOT_Y
+    return ZERO_COL_X, ZERO_ROW0_Y + (23 - n) * 2.54
 
 
 def fp_rp2350_zero():
     w2, h2 = ZERO_W / 2, ZERO_H / 2
     s = G.fp_header("Waveshare_RP2350-Zero",
-                    "Waveshare RP2350-Zero, 18 x 23.5 mm, castellated, soldered flat (SMD). Pads counter-clockwise "
-                    "from top-left (USB-C on top). Geometry measured from the pinout image: verify before ordering. "
-                    "Keep the area under the module free of parts; vias under it must be tented",
-                    "RP2350 RP2350A Waveshare Zero module castellated", "smd", -h2 - 1.6, h2 + 1.6)
-    s += G.rect("F.SilkS", -w2 - 0.12, -h2 - 0.12, w2 + 0.12, h2 + 0.12, 0.12)
+                    "Waveshare RP2350-Zero, 18 x 23.5 mm, on 2.54 mm header pins (through hole). Pins "
+                    "counter-clockwise from top-left (USB-C on top), all on a 2.54 mm grid, from Waveshare's "
+                    "dimensioned drawing. The module sits on the header spacer: parts under it must be low "
+                    "(0402 / 0603); the courtyard covers only the pin rows",
+                    "RP2350 RP2350A Waveshare Zero module header", "through_hole", -h2 - 1.6, h2 + 1.6)
+    # no silkscreen: parts sit under the module; the outline is on F.Fab
     s += G.rect("F.Fab", -w2, -h2, w2, h2, 0.1)
     s += G.rect("F.Fab", -4.5, -h2 - 1.0, 4.5, -h2 + 6.5, 0.1)        # USB-C receptacle
-    s += G.rect("F.CrtYd", -w2 - 0.6, -h2 - 1.25, w2 + 0.6, h2 + 0.6, 0.05)
-    s += ('  (fp_text user "USB" (at 0 %s 0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12))))\n'
+    c = ZERO_PAD / 2 + 0.25
+    x0, x1 = -ZERO_COL_X, ZERO_COL_X
+    y0, y1 = ZERO_ROW0_Y, ZERO_BOT_Y
+    s += G.rect("F.CrtYd", x0 - c, y0 - c, x0 + c, y1 + c, 0.05)        # left column
+    s += G.rect("F.CrtYd", x1 - c, y0 - c, x1 + c, y1 + c, 0.05)        # right column
+    s += G.rect("F.CrtYd", -5.08 - c, y1 - c, 5.08 + c, y1 + c, 0.05)  # bottom row (between the columns)
+    s += ('  (fp_text user "USB" (at 0 %s 0) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))\n'
           % G._f(-h2 + 1.5))
     s += ('  (fp_text user "${REFERENCE}" (at 0 0 0) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))\n')
     for n in range(1, 24):
-        x, y, ax = zero_pad_xy(n)
-        # the pad reaches 0.4 mm past the module edge
-        if ax == "x":
-            sx, sy = ZERO_PAD_LONG, ZERO_PAD_SHORT
-            px = (w2 + 0.4 - ZERO_PAD_LONG / 2) * (1 if x > 0 else -1)
-            py = y
-        else:
-            px, py = x, h2 + 0.4 - ZERO_PAD_LONG / 2
-            sx, sy = ZERO_PAD_SHORT, ZERO_PAD_LONG
-        shape = "rect" if n == 1 else "roundrect"
-        rr = "" if n == 1 else " (roundrect_rratio 0.2)"
-        s += ('  (pad "%d" smd %s (at %s %s) (size %s %s) (layers "F.Cu" "F.Paste" "F.Mask")%s)\n'
-              % (n, shape, G._f(px), G._f(py), G._f(sx), G._f(sy), rr))
+        x, y = zero_pad_xy(n)
+        shape = "rect" if n == 1 else "circle"
+        s += ('  (pad "%d" thru_hole %s (at %s %s) (size %s %s) (drill %s) (layers "*.Cu" "*.Mask"))\n'
+              % (n, shape, G._f(x), G._f(y), G._f(ZERO_PAD), G._f(ZERO_PAD), G._f(ZERO_DRILL)))
     s += ")\n"
     return s
+
+
+def fp_flat_pad(name, w, l, nx, ny, descr):
+    """Flat solder pad for a wire laid along it (wire along x): w (y) x l (x),
+    copper and bare on both sides, joined by an nx x ny grid of 0.3 mm vias.
+    Origin at the pad centre; the wire leaves toward -x."""
+    s = G.fp_header(name, descr, "wire solder pad flat", "smd", -w / 2 - 1.0, w / 2 + 1.0)
+    s = s.replace("(attr smd)", "(attr smd exclude_from_pos_files exclude_from_bom)")
+    s += G.rect("F.Fab", -l / 2, -w / 2, l / 2, w / 2, 0.1)
+    s += G.rect("F.CrtYd", -l / 2 - 0.25, -w / 2 - 0.25, l / 2 + 0.25, w / 2 + 0.25, 0.05)
+    s += ('  (fp_text user "${REFERENCE}" (at 0 0 0) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))\n')
+    for side in ("F", "B"):
+        s += ('  (pad "1" smd rect (at 0 0) (size %s %s) (layers "%s.Cu" "%s.Mask"))\n'
+              % (G._f(l), G._f(w), side, side))
+    px, py = (l - 1.6) / max(nx - 1, 1), (w - 1.6) / max(ny - 1, 1)
+    for i in range(nx):
+        for j in range(ny):
+            x = -l / 2 + 0.8 + i * px
+            y = -w / 2 + 0.8 + j * py
+            s += ('  (pad "1" thru_hole circle (at %s %s) (size 0.6 0.6) (drill 0.3) (layers "*.Cu"))\n'
+                  % (G._f(x), G._f(y)))
+    s += ")\n"
+    return s
+
+
+PHASE_PAD = ("SolderPad_Flat_4.5x6mm", 4.5, 6.0, 4, 3,
+             "Flat solder pad for a motor phase wire (1.5 mm^2 / 16 AWG laid along it), 4.5 x 6 mm, both "
+             "sides, 12 vias. Meant to sit on a board tongue between two Edge.Cuts slots, so a heat-shrink "
+             "sleeve can slide over the joint")
+BATT_PAD = ("SolderPad_Flat_5x8mm", 5.0, 8.0, 6, 3,
+            "Flat solder pad for the battery wire twisted with the EDF ESC lead (up to about 2.5 mm^2), "
+            "5 x 8 mm, both sides, 18 vias. Meant to sit on a board tongue between two Edge.Cuts slots, so "
+            "a heat-shrink sleeve can slide over the joint")
 
 
 def zero_symbol():
@@ -105,7 +135,7 @@ def zero_symbol():
     bottom = [p("GP%d" % g) for g in (13, 12, 11, 10, 9)]
     s = G.ic_symbol("RP2350_Zero", "U", "RP2350-Zero", LIB + ":Waveshare_RP2350-Zero",
                     "https://www.waveshare.com/wiki/RP2350-Zero",
-                    "Waveshare RP2350-Zero module (RP2350A), 18 x 23.5 mm, castellated, soldered flat. "
+                    "Waveshare RP2350-Zero module (RP2350A), 18 x 23.5 mm, on 2.54 mm header pins. "
                     "GP16 drives the on-board WS2812; GP17-25 (bottom pads) unused",
                     left, right, (), bottom, width=20.32)
     G.set_prop(s, "LCSC", "")
@@ -118,6 +148,7 @@ def zero_symbol():
 # --------------------------------------------------------------------------
 GPIO = {
     0: "I2C_SDA", 1: "I2C_SCL",                 # I2C0 hw, LM75B
+    2: "EDF_PWM",                               # PWM 1A / PIO (DShot)
     4: "DRV_ENABLE", 5: "DRV_nFAULT",
     6: "INHA", 7: "INHB", 8: "INHC",            # PWM 3A, 3B, 4A
     9: "ENC_CS", 10: "SPI_SCK", 11: "SPI_MOSI", 12: "SPI_MISO", 13: "DRV_nSCS",   # SPI1 hw
@@ -147,12 +178,13 @@ def schematic():
             "GP6/7/8 INHA/B/C (PWM 3A, 3B, 4A), GP4 ENABLE, GP5 nFAULT\n"
             "SPI1: GP10 SCK, GP11 MOSI, GP12 MISO; GP13 DRV nSCS, GP9 encoder CS\n"
             "I2C0: GP0 SDA, GP1 SCL (LM75B).  CAN via PIO (can2040): GP14 TX, GP15 RX\n"
-            "ADC: GP26 SOA, GP27 SOB, GP28 SOC, GP29 VBAT sense.  GP2, GP3 spare.\n"
+            "ADC: GP26 SOA, GP27 SOB, GP28 SOC, GP29 VBAT sense.\n"
+            "GP2 EDF ESC signal (PWM slice 1A, or PIO for DShot).  GP3 spare.\n"
             "GP16 is the module's WS2812 LED; GP17-25 bottom pads unused.",
             40.64, 109.22)
     # 5 V in: external regulated 5 V -> D1 -> module 5 V pin (blocks USB VBUS
     # from back-feeding the external supply)
-    sh.place("Conn_5V_OUT", "J6", 25.4, 152.4, nets={"1": "GND", "2": "+5V", "MP": "GND"}, value="5V IN")
+    sh.place("Conn_5V_XH2", "J6", 25.4, 152.4, nets={"1": "GND", "2": "+5V"}, value="5V IN")
     sh.place("B5819W", "D1", 63.5, 147.32, rot=180, nets={"2": "+5V", "1": "5V_MCU"})
     sh.place("C", "C33", 83.82, 152.4, nets={"1": "+3V3", "2": "GND"}, value="10uF/25V",
              footprint="C_0805_2012Metric", props={"LCSC": "C15850"})
@@ -161,7 +193,7 @@ def schematic():
     sh.flag("+5V", 45.72, 137.16)
     sh.flag("5V_MCU", 106.68, 137.16)
     sh.flag("GND", 116.84, 137.16)
-    sh.text("J6: clean regulated 5 V in (JST PH 2 mm): 1 GND, 2 +5V.\n"
+    sh.text("J6: clean regulated 5 V in (JST XH 2.5 mm, unlike the PH signal connectors): 1 GND, 2 +5V.\n"
             "D1 stops the external 5 V and the module's USB VBUS from back-feeding each other\n"
             "(the module's 5 V pin is assumed to be wired to its USB VBUS).\n"
             "+3V3 comes from the module's regulator: DRV VREF, LM75B, CAN, encoder, pull-ups.",
@@ -191,34 +223,49 @@ def schematic():
     sh.text("VBAT sense: 100k / 12k, full scale 30.8 V\n(16.8 V reads 1.80 V)", 187.96, 55.88)
 
     # ---- connectors ------------------------------------------------------
-    sh.place("Conn_SPI_GH6", "J7", 25.4, 203.2,
+    sh.place("Conn_SPI_PH6", "J7", 25.4, 203.2,
              nets={"1": "+3V3", "2": "ENC_CS", "3": "SPI_SCK", "4": "SPI_MOSI", "5": "SPI_MISO",
-                   "6": "GND", "MP": "GND"}, value="ENC (SPI)")
-    sh.text("Angle sensor (JST-GH 6p): 1 3V3, 2 CS, 3 SCK, 4 MOSI, 5 MISO, 6 GND.\n"
+                   "6": "GND"}, value="ENC (SPI)")
+    sh.text("Angle sensor (JST PH 2 mm, 6p): 1 3V3, 2 CS, 3 SCK, 4 MOSI, 5 MISO, 6 GND.\n"
             "Shares SPI1 with the DRV8323S (mode 1); switch mode per device if needed.", 15.24, 220.98)
     sh.place("SN65HVD230", "U4", 81.28, 248.92,
              nets={"1": "CAN_TX", "4": "CAN_RX", "3": "+3V3", "2": "GND", "8": "GND", "5": "NC",
                    "6": "CANL", "7": "CANH"})
     sh.place("C", "C31", 63.5, 233.68, nets={"1": "+3V3", "2": "GND"}, value="100nF", props={"LCSC": "C1525"})
-    sh.place("Conn_CAN_GH3", "J4", 132.08, 241.3, nets={"1": "CANH", "2": "CANL", "3": "GND", "MP": "GND"},
+    sh.place("Conn_CAN_PH3", "J4", 132.08, 241.3, nets={"1": "CANH", "2": "CANL", "3": "GND"},
              value="CAN A")
-    sh.place("Conn_CAN_GH3", "J5", 132.08, 266.7, nets={"1": "CANH", "2": "CANL", "3": "GND", "MP": "GND"},
+    sh.place("Conn_CAN_PH3", "J5", 132.08, 266.7, nets={"1": "CANH", "2": "CANL", "3": "GND"},
              value="CAN B")
     sh.place("R", "R20", 106.68, 241.3, nets={"1": "CANH", "2": "CAN_TERM"}, value="120R",
              props={"LCSC": "C25079", "MPN": "0402WGF1200TCE"})
     sh.place("SolderJumper_2_Open", "JP1", 106.68, 256.54, rot=90, nets={"1": "CAN_TERM", "2": "CANL"},
              value="TERM")
-    sh.text("CAN: Rs = GND (high speed). J4/J5 in parallel for daisy chaining.\n"
+    sh.text("CAN: Rs = GND (high speed). J4/J5 (JST PH 2 mm, 3p) in parallel for daisy chaining.\n"
             "Close JP1 only on the bus end nodes (120R).", 55.88, 276.86)
 
-    # battery
-    sh.place("Conn_XT30", "J8", 177.8, 248.92, nets={"1": "GND", "2": "VBAT"}, value="XT30PW-M")
+    # battery: two flat solder pads on board tongues (right edge)
+    sh.place("Conn_BattPad", "J10", 177.8, 241.3, nets={"1": "VBAT"}, value="BATT+",
+             footprint=BATT_PAD[0])
+    sh.place("Conn_BattPad", "J11", 177.8, 256.54, nets={"1": "GND"}, value="BATT-",
+             footprint=BATT_PAD[0])
     sh.flag("VBAT", 193.04, 233.68)
     sh.place("CP", "C7", 203.2, 248.92, nets={"1": "VBAT", "2": "GND"}, value="100uF/35V",
              footprint="CP_Elec_6.3x7.7", props={"LCSC": "C72478", "MPN": "RVT1V101M0607"})
-    sh.text("J8 battery (4S LiPo, 12.8-16.8 V): XT30PW-M, 1 = '-', 2 = '+'.\n"
+    sh.text("J10 / J11 battery (4S LiPo, 12.8-16.8 V): flat solder pads on board tongues, J10 '+', J11 '-'.\n"
+            "The EDF ESC power leads are twisted into the battery wires before soldering.\n"
             "C7: bus damping electrolytic (ripple is on the bridge ceramics).\n"
-            "No fuse or switch on the board: fuse the battery lead.", 170.18, 264.16)
+            "No fuse or switch on the board: fuse the battery lead.", 170.18, 269.24)
+
+    # EDF ESC signal (servo-style 3-pin lead; ESC powered from the battery pads)
+    sh.place("R", "R21", 226.06, 228.6, rot=90, nets={"1": "EDF_PWM", "2": "EDF_SIG"}, value="100R",
+             props={"LCSC": "C25076"})
+    sh.place("R", "R22", 248.92, 236.22, nets={"1": "EDF_SIG", "2": "GND"}, value="10k",
+             props={"LCSC": "C25744"})
+    sh.place("Conn_EDF", "J9", 266.7, 231.14, nets={"1": "EDF_SIG", "2": "NC", "3": "GND"}, value="EDF ESC")
+    sh.text("J9 EDF ESC signal (2.54 mm header): 1 signal,\n"
+            "2 unused (the BEC output on many ESCs: leave it open),\n"
+            "3 GND. GP2 drives it (PWM 1A or PIO, e.g. DShot).\n"
+            "R22 holds the line low while the MCU boots.", 220.98, 246.38)
 
     # ---- driver ----------------------------------------------------------
     drv = dict(zip(
@@ -273,7 +320,7 @@ def schematic():
                  value="10uF/50V X7R", footprint="C_1206_3216Metric",
                  props={"LCSC": "C89632", "MPN": "CL31B106KBHNNNE"})
         sh.place("Conn_PhaseWire", "J%d" % (i + 1), x + 15.24, 101.6, nets={"1": "SH" + ph},
-                 value="PHASE_" + ph)
+                 value="PHASE_" + ph, footprint=PHASE_PAD[0])
     sh.text("Each half bridge: high side Q (odd), low side Q (even), 10R gate resistors,\n"
             "2 mOhm low-side shunt with Kelvin sense (SPx at the shunt's FET-side pad, SNx through\n"
             "the net tie at its GND pad), 1 nF C0G across SPx/SNx at the driver, 100n + 10u bypass.",
@@ -287,7 +334,7 @@ def schematic():
     sh.text("LM75B next to the MOSFETs, address 0x48.", 312.42, 213.36)
 
     # mounting holes
-    for i in range(3):
+    for i in range(4):
         sh.place("MountingHole_M2", "H%d" % (i + 1), 381 + i * 10.16, 254)
     return sh
 
@@ -295,22 +342,36 @@ def schematic():
 def library():
     syms = G.build_library(G.DEFAULT_SYM)
     keep = {"R", "R_Shunt", "C", "CP", "B5819W", "SN65HVD230", "LM75B", "SolderJumper_2_Open", "NetTie_2",
-            "Conn_PhaseWire", "Conn_CAN_GH3", "Conn_SPI_GH6", "Conn_5V_OUT", "MountingHole_M2",
+            "Conn_PhaseWire", "Conn_BattPad", "MountingHole_M2",
             "AON7544", "DRV8323S", "GND", "+3V3", "+5V", "VBAT", "PWR_FLAG"}
     syms = {k: v for k, v in syms.items() if k in keep}
-    # the phase-wire pads are bare copper: not a BOM line (as their footprint says)
-    G.find(syms["Conn_PhaseWire"], "in_bom")[1] = "no"
-    G.set_prop(syms["Conn_5V_OUT"], "Value", "5V IN")
-    G.set_prop(syms["Conn_5V_OUT"], "Description", "Regulated 5 V input. JST PH 2 mm, side entry, SMD "
-               "(S2B-PH-SM4-TB; mates with a PHR-2 housing). Pin 1 = GND, pin 2 = 5 V")
-    xt = G.stock_symbol(G.DEFAULT_SYM, "Connector_Generic", "Conn_01x02")
-    G.rename_symbol(xt, "Conn_XT30")
-    G.set_prop(xt, "Footprint", LIB + ":AMASS_XT30PW-M_1x02_P2.50mm_Horizontal")
-    G.set_prop(xt, "Value", "XT30PW-M")
-    G.set_prop(xt, "LCSC", "C431092")
-    G.set_prop(xt, "MPN", "XT30PW-M")
-    G.set_prop(xt, "Description", "AMASS XT30 PCB plug, right angle, 15 A. Pin 1 = '-' (GND), pin 2 = '+'")
-    syms["Conn_XT30"] = xt
+    # the wire pads are bare copper: not BOM lines (as their footprints say)
+    for k in ("Conn_PhaseWire", "Conn_BattPad"):
+        G.find(syms[k], "in_bom")[1] = "no"
+    G.set_prop(syms["Conn_PhaseWire"], "Footprint", LIB + ":" + PHASE_PAD[0])
+    G.set_prop(syms["Conn_BattPad"], "Footprint", LIB + ":" + BATT_PAD[0])
+    G.set_prop(syms["Conn_BattPad"], "Description", "Flat solder pad for the battery wire (with the EDF ESC lead "
+               "twisted in)")
+    # through-hole connectors, hand-soldered (stock generic symbols)
+    for name, n, fp, val, desc in (
+            ("Conn_CAN_PH3", 3, "JST_PH_B3B-PH-K_1x03_P2.00mm_Vertical", "CAN",
+             "CAN bus, JST PH 2 mm, 3 pins, vertical, through hole (B3B-PH-K). 1 CANH, 2 CANL, 3 GND"),
+            ("Conn_SPI_PH6", 6, "JST_PH_B6B-PH-K_1x06_P2.00mm_Vertical", "ENC (SPI)",
+             "Angle sensor SPI, JST PH 2 mm, 6 pins, vertical, through hole (B6B-PH-K). "
+             "1 3V3, 2 CS, 3 SCK, 4 MOSI, 5 MISO, 6 GND"),
+            ("Conn_5V_XH2", 2, "JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical", "5V IN",
+             "Regulated 5 V input, JST XH 2.5 mm, 2 pins, vertical, through hole (B2B-XH-A). "
+             "Pin 1 = GND, pin 2 = 5 V"),
+            ("Conn_EDF", 3, "PinHeader_1x03_P2.54mm_Vertical", "EDF ESC",
+             "EDF ESC signal, 2.54 mm pin header, 3 pins, vertical. 1 signal, 2 unused, 3 GND")):
+        c = G.stock_symbol(G.DEFAULT_SYM, "Connector_Generic", "Conn_01x%02d" % n)
+        G.rename_symbol(c, name)
+        G.set_prop(c, "Footprint", LIB + ":" + fp)
+        G.set_prop(c, "Value", val)
+        G.set_prop(c, "LCSC", "")
+        G.set_prop(c, "MPN", fp.split("_")[2] if fp.startswith("JST") else "")
+        G.set_prop(c, "Description", desc)
+        syms[name] = c
     syms["RP2350_Zero"] = zero_symbol()
     return syms
 
@@ -319,9 +380,11 @@ FOOTPRINTS = ["R_0402_1005Metric", "R_2512_6332Metric", "C_0402_1005Metric", "C_
               "C_0805_2012Metric", "C_1206_3216Metric", "CP_Elec_6.3x7.7", "D_SOD-123",
               "SOIC-8_3.9x4.9mm_P1.27mm", "Texas_RHA0040B_VQFN-40-1EP_6x6mm_P0.5mm_EP4.15x4.15mm_ThermalVias",
               "DFN-8-1EP_3x3mm_P0.65mm_EP1.6x2.56mm_ThermalVias", "SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm",
-              "NetTie-2_SMD_Pad0.5mm", "SolderWire-1.5sqmm_1x01_D1.7mm_OD3.9mm",
-              "JST_GH_SM03B-GHS-TB_1x03-1MP_P1.25mm_Horizontal", "JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizontal",
-              "JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal", "MountingHole_2.2mm_M2"]
+              "NetTie-2_SMD_Pad0.5mm", "MountingHole_2.2mm_M2"]
+STOCK_FPS = [("Connector_JST", "JST_PH_B3B-PH-K_1x03_P2.00mm_Vertical"),
+             ("Connector_JST", "JST_PH_B6B-PH-K_1x06_P2.00mm_Vertical"),
+             ("Connector_JST", "JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical"),
+             ("Connector_PinHeader_2.54mm", "PinHeader_1x03_P2.54mm_Vertical")]
 
 
 def write_footprints():
@@ -342,9 +405,17 @@ def write_footprints():
             assert n == 16, n
             data = data.replace("(size 0.5 0.5)\n\t\t(drill 0.2)", "(size 0.6 0.6)\n\t\t(drill 0.3)")
         open(os.path.join(out, name + ".kicad_mod"), "w").write(data)
-    stock = os.path.join(G.DEFAULT_FPS, "Connector_AMASS.pretty", "AMASS_XT30PW-M_1x02_P2.50mm_Horizontal.kicad_mod")
-    shutil.copy(stock, out)
+    # stale footprints of the first revision
+    for f in os.listdir(out):
+        keep = [n + ".kicad_mod" for n in FOOTPRINTS] + [n + ".kicad_mod" for _, n in STOCK_FPS] + \
+            ["Waveshare_RP2350-Zero.kicad_mod", PHASE_PAD[0] + ".kicad_mod", BATT_PAD[0] + ".kicad_mod"]
+        if f not in keep:
+            os.remove(os.path.join(out, f))
+    for lib, name in STOCK_FPS:
+        shutil.copy(os.path.join(G.DEFAULT_FPS, lib + ".pretty", name + ".kicad_mod"), out)
     open(os.path.join(out, "Waveshare_RP2350-Zero.kicad_mod"), "w").write(fp_rp2350_zero())
+    for name, w, l, nx, ny, descr in (PHASE_PAD, BATT_PAD):
+        open(os.path.join(out, name + ".kicad_mod"), "w").write(fp_flat_pad(name, w, l, nx, ny, descr))
 
 
 def write_project():
@@ -408,7 +479,7 @@ def main():
     bad = sh.check_labels()
     if bad:
         print("WARNING: labels used only once: %s" % bad)
-    print("wrote %s, %d symbols, %d footprints" % (PROJECT, len(G.LIBSYMS), len(FOOTPRINTS) + 2))
+    print("wrote %s, %d symbols, %d footprints" % (PROJECT, len(G.LIBSYMS), len(FOOTPRINTS) + len(STOCK_FPS) + 3))
     return 1 if bad else 0
 
 

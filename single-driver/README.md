@@ -1,22 +1,47 @@
 # single-driver
 
-A single-motor BLDC driver on a 60 × 45 mm, 4-layer board. It has one DRV8323S (RTA, VQFN-40) and six AON7544 FETs with 2 mΩ shunts, controlled by a Waveshare RP2350-Zero. All parts are on the top side.
+A single-motor BLDC driver on a 46 × 60.2 mm, 4-layer board. It has one DRV8323S (RTA, VQFN-40) and six AON7544 FETs with 2 mΩ shunts, controlled by a Waveshare RP2350-Zero on header pins. It also has an output for one EDF ESC. All parts are on the top side.
+
+This is the second revision. The first (60 × 45 mm, XT30, castellated module, GH connectors) is in git history.
 
 ## Board plan
 
-**Front edge (y = 0)**, left to right:
-- ENC (J7, GH 6-pin: 3V3, CS, SCK, MOSI, MISO, GND)
-- 5 V in (J6, PH 2-pin: 1 = GND, 2 = 5 V)
-- CAN A and CAN B (J4, J5, GH 3-pin), with the SN65HVD230 behind them and a termination jumper (JP1)
-- The RP2350-Zero at the front right, its USB-C on the front edge
+Power comes in on the right, the phases leave on the left, and every other connection is at the front.
+
+**Front edge (y = 0)**, left to right; all connectors are vertical and through hole:
+- ENC (J7, JST PH 6-pin: 3V3, CS, SCK, MOSI, MISO, GND)
+- 5 V in (J6, JST XH 2-pin: 1 = GND, 2 = 5 V). XH is used so it can't be mistaken for the PH signal connectors.
+- CAN A (J4, JST PH 3-pin: CANH, CANL, GND), with CAN B (J5) right behind it
+
+**Left edge:** half bridges A, B and C, front to rear. Each phase pad is on a tongue of the edge (see below).
+
+**Right side:**
+- The RP2350-Zero (U1), behind the CAN connectors, with its USB-C on the right edge
+- Behind it, the EDF ESC header (J9)
+- The battery pads on tongues of the right edge: J11 (`−`), then J10 (`+`)
+- The 100 µF bus capacitor and the LM75B at the rear
 
 **Middle:**
-- The DRV8323S. Its gate and sense pins (6–20) face left and rear, toward the half bridges. Its logic pins (21–39) face right and front, toward the MCU.
+- The DRV8323S, turned 270°, level with half bridge B:
+  - pins 6–10 (phase A) face the front;
+  - pins 11–20 (phases B and C) face the half bridges;
+  - its logic pins face right (INHx, INLx) and rear (SOx, SPI, nFAULT, ENABLE).
+- The SN65HVD230 sits between the ENC connector and the module.
 
-**Left and rear:**
-- Half bridge A on the left, with its phase pad on the left edge.
-- Half bridges B and C at the rear, with their phase pads on the rear edge.
-- The XT30 (J8) on the right edge, the 100 µF bus capacitor, and the LM75B.
+**Mounting holes:** four M2 holes, one in each corner.
+
+**Heat-shrink slots.** Each of the five large pads (three phases and the two battery pads) sits on a tongue between two 1.0 mm Edge.Cuts slots. The slots are 0.5 mm from the pad and phase copper and reach 0.5 mm past the pad's inner end, so a heat-shrink sleeve slides over the soldered joint.
+- They run alongside the copper: the phase current enters the tongue across the full 6.35 mm width of the phase pour, on F.Cu and B.Cu.
+- The pads are flat, on both sides, and stitched together with vias. The wire lies along the pad, pointing out of the edge:
+  - phase pads: 4.5 × 6 mm, for 1.5 mm² wire;
+  - battery pads: 5 × 8 mm, for the battery wire with the EDF ESC lead twisted in.
+
+**EDF ESC (J9).** A 2.54 mm 3-pin header:
+- pin 1 is the signal, from GP2 through 100 Ω, with a 10 kΩ pull-down so the line stays low while the MCU boots;
+- pin 2 is left open (many ESCs put their BEC output there);
+- pin 3 is GND.
+
+GP2 is PWM slice 1A (the INHx pins use slices 3 and 4) and can also be driven by PIO, for DShot. The ESC takes its power from the battery pads.
 
 **Stackup:**
 
@@ -24,7 +49,7 @@ A single-motor BLDC driver on a 60 × 45 mm, 4-layer board. It has one DRV8323S 
 |---|---|
 | L1 F.Cu | Power stage and critical loops, local pours, GND pour |
 | L2 In1 | Solid GND plane: no tracks, only via clearance holes |
-| L3 In2 | VBAT plane under the power stage; logic escapes; GND pour elsewhere |
+| L3 In2 | VBAT plane: a strip under the half bridges, a band behind the driver to the battery `+` tongue, a riser to the VM parts; phase B's Kelvin pair; logic; GND pour elsewhere |
 | L4 B.Cu | Logic routing, phase B gate pair, GND pour |
 
 The dielectrics are 0.2 mm L1–L2, a 1.065 mm core, and 0.2 mm L3–L4.
@@ -46,17 +71,19 @@ tools/export_jlc.sh  # JLCPCB order files in production/ (see production/jlcpcb/
 ## Routing rules, and how the board meets them
 
 **Critical loops (top layer only).**
-- CPL/CPH, VCP and DVDD are short top-layer tracks to C1, C2 and C6.
-- Phases A and C: GH/SH/GL/SP/SN fan straight into pins 6–10 and 16–20 on F.Cu. Gate tracks are 0.3 mm, narrowing to 0.2 mm at the pins, and have no vias. Each GHx and GLx is 10–11 mm long.
-- The SP/SN Kelvin pairs leave the shunt pads (the SN side through the net tie) and reach the pins as a pair, with the 1 nF filter cap across them.
+- CPL/CPH, VCP and DVDD are short top-layer tracks to C1, C2 and C6. The first revision's driver-local layout is reused, turned with the driver.
+- Phases A and C: GH/SH/GL/SP/SN run on F.Cu only, with no vias. Gate tracks are 0.3 mm, narrowing to 0.2 mm at the pins.
+  - Phase A runs right out of its cell, down a channel between the half bridges and the module, behind the module, and into pins 6–10.
+  - Phase C runs right out of its cell and up the same channel, behind phase B, into pins 16–20.
+- Gate track lengths: GHA 31 mm, GLA 27 mm, GHC 21 mm, GLC 24 mm. They are longer than in the first revision (10–11 mm), because the three half bridges now stand in a row along one edge. Each gate line still runs next to its return, over the solid In1 plane.
+- The SP/SN Kelvin pairs run as a pair from the shunt (the SN side through the net tie), with the 1 nF filter cap across them.
 
 **Phase B is the exception.**
 - The AON7544 package fixes the order of a cell's exit lines: GH, SH, GL, SP, SN. That matches pins 6–10 and 16–20, but pins 11–15 run the other way round.
-- No FET orientation or mirroring fixes this with this package, so phase B can't be routed on one layer without crossings.
-- **GLB** stays on the top layer with no vias (18.8 mm).
-- **GHB and SHB** each go through two vias and run as a tight pair on B.Cu (about 0.55 mm apart).
-- **SPB and SNB** each go through two vias and run on In2. C11 sits at 45° across the SN/SP lines next to the driver.
-- The gate pair and the Kelvin pair don't cross. The router keeps switching copper (SHx, GHx) at least 1 mm from Kelvin copper on the same or adjacent layer. A B.Cu fence under cell B keeps GH and SH on the same side of the Kelvin pair, so the gate loop doesn't enclose it.
+- **GLB** goes straight from the cell to pin 13 on the top layer, with no vias (11 mm).
+- **GHB** hops once under SHB on B.Cu next to the cell. GHB and SHB then run as a pair on F.Cu, drop through vias in front of GLB, pass under it on B.Cu, and come up behind it into pins 14/15 (GHB 15 mm, 4 vias).
+- **SPB and SNB** go down through vias at the cell, run on In2 in front of the GHB/SHB vias, and come up in front of GLB into pins 12/11. C11 sits across them there.
+- F.Cu and In2 are shielded from each other by the In1 plane. On B.Cu, the Kelvin pair has only GLB above it. The router keeps SPB/SNB at least 1 mm from GHB/SHB copper on In2 and B.Cu.
 
 **SP/SN versus the switch nodes.**
 - SPx never runs next to SHx: GLx is always between them.
@@ -70,8 +97,8 @@ tools/export_jlc.sh  # JLCPCB order files in production/ (see production/jlcpcb/
   - the right-side pins in two staggered via columns.
 - Logic runs on In2 and B.Cu, using F.Cu only for short stubs.
 - I2C pull-ups sit beside the module.
-- SOA/SOB/SOC go straight right to GP26–28, away from the switch nodes; the router keeps them at least 1 mm from SH/GH copper.
-- In1 sits under every logic track and is never split. `check_board.py` tests every 0.05 mm of every logic track against the In1 fill. The only voids are single via clearance holes, the longest 0.82 mm.
+- SOA/SOB/SOC go forward on the inner layers to GP26–28 on the module's front row; the router keeps them at least 1 mm from SH/GH copper.
+- In1 sits under every logic track and is never split. `check_board.py` tests every 0.05 mm of every logic track against the In1 fill. The only voids are single via clearance holes, the longest 0.85 mm.
 
 **Ground.**
 - The exposed pad has 16 thermal vias, 0.3 mm drill in 0.6 mm pads, on a 4 × 4 grid at 1 mm, into In1 and the B.Cu pour.
@@ -81,8 +108,8 @@ tools/export_jlc.sh  # JLCPCB order files in production/ (see production/jlcpcb/
 
 **DRC** (`build/drc.rpt`):
 - 0 errors, 0 unconnected items, 0 schematic-parity issues. Clearances include 0.2 mm between VBAT/SHx and GND.
-- What remains is only silkscreen warnings: footprint outlines touching their neighbours', and silk clipped by the solder mask, which the Gerber plot trims anyway.
-- Reference designators are on F.Fab, because the board is too dense for readable silk.
+- Three silkscreen-over-copper warnings remain.
+- Reference designators are on F.Fab. The LCSC, MPN and description fields are hidden. In the first revision they were printed on the silkscreen.
 
 **ERC:** 0 violations.
 
@@ -92,13 +119,15 @@ tools/export_jlc.sh  # JLCPCB order files in production/ (see production/jlcpcb/
 
 ## Check before ordering
 
-1. **RP2350-Zero footprint.** The footprint was measured from `docs/rp2350-zero-pins.png`, not from a drawing. Check against a real module before ordering:
-   - side castellations 15.24 mm apart, 2.54 mm pitch, first pin 1.27 mm below the USB edge;
-   - the bottom row on the 2.54 mm grid;
-   - module outline 18 × 23.5 mm.
+1. **RP2350-Zero footprint.** It now follows Waveshare's dimensioned drawing (`docs/rp2350-zero-dimensions.png`):
+   - every pin on a 2.54 mm grid;
+   - side columns 15.24 mm apart;
+   - first pins 1.59 mm below the USB edge;
+   - the bottom row on the same line as GP14/GP8.
 
-   F.Cu tracks and vias stay out from under the module except in a band along the castellated pads. The F.Cu GND pour, under solder mask, does extend under it.
-2. **XT30 polarity.** Pin 1 is GND (`−`) and pin 2 is VBAT (`+`), for the AMASS XT30PW-M as placed (C431092). Check it against the cable.
+   The module sits on a header with its 2.5 mm plastic spacer. 0402/0603 parts are placed under it: pull-ups, R16/C32, R21/R22. The module's own bottom-side parts must clear them, so check that before soldering the module down flat.
+2. **Battery polarity.** J10 is `+` (rear) and J11 is `−` (front), on the right edge.
 3. **No fuse and no power switch on the board.** Battery protection has to be on the cable side.
 4. **5 V path.** The external 5 V reaches the module's 5 V pin through D1 (B5819W). This assumes the module's own VBUS diode keeps USB and external 5 V from fighting. Check this on the Waveshare schematic.
-5. **Connector mounting pads.** J4–J7's mounting pads are tied to GND.
+5. **Battery current path.** From the right edge to the half bridges, the DC bus runs about 30 mm on the In2 plane (band 10 mm wide), with the return on In1 and the GND pours. Order 1 oz inner copper if the motor current is high.
+6. **Hand-soldered parts.** U1 (on its header) and the through-hole connectors J4–J7 and J9 are left out of the assembly BOM and CPL (`tools/export_jlc.sh`).

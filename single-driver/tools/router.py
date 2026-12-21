@@ -17,8 +17,7 @@ Rules (mirroring the project's net classes):
   no via on a pad, 0.25 hole to hole.
   The inner layer In1 is the GND plane: never routed on.  The In2 VBAT plane
   is no obstacle (it is refilled afterwards) but crossing it costs extra.
-  No top-layer copper and no via under the RP2350-Zero except in a band
-  along its castellated pads.
+  The RP2350-Zero sits on header pins: routing under it is allowed.
 """
 
 import ctypes
@@ -43,10 +42,6 @@ ROUNDS = 8
 SH_KEEP = 1.0               # switch node <-> quiet net copper, edge to edge (same / adjacent layer)
 VIA_COST = 100.0            # in grid steps (5 mm of track)
 HOLE_CLR = 0.25
-
-# RP2350-Zero (U1): module outline and the keepout left in it for F.Cu and vias
-ZERO = (41.0, 0.0, 59.0, 23.5)
-ZERO_KEEPOUT = (44.6, -1.0, 55.4, 21.3)
 
 POWER = ("VBAT", "GND", "/SHA", "/SHB", "/SHC", "/SPA", "/SPB", "/SPC")
 QUIET = ("/SOA", "/SOB", "/SOC", "/SPB", "/SNB", "/VBAT_SENSE")
@@ -125,6 +120,13 @@ class Grid:
         self.xc = xx * G
         self.yc = yy * G
         self.edge = np.minimum(np.minimum(self.xc, data["W"] - self.xc), np.minimum(self.yc, data["H"] - self.yc))
+        # heat-shrink slots notched into the edges count as board edge
+        slot = np.zeros((self.H, self.W), bool)
+        for side, y0, y1, d in data.get("slots", []):
+            xs = (self.xc <= d) if side == "L" else (self.xc >= data["W"] - d)
+            slot |= xs & (self.yc >= y0) & (self.yc <= y1)
+        if slot.any():
+            self.edge = np.minimum(self.edge, ndimage.distance_transform_edt(~slot) * G)
         self.hole_mask = np.zeros((self.H, self.W), bool)
         self.npth_mask = np.zeros((self.H, self.W), bool)
         for x, y, d, npth in self.holes:
@@ -288,14 +290,6 @@ class Grid:
                 cost[f["layer"], y0:y1, x0:x1][m] = INF
         npth_d = ndimage.distance_transform_edt(~self.npth_mask) * G
         cost[:, npth_d < HOLE_CLR + hw + MARGIN] = INF
-        # module keepout: no top copper, no via
-        kx0, ky0, kx1, ky1 = ZERO_KEEPOUT
-        kin = (self.xc > kx0) & (self.xc < kx1) & (self.yc > ky0) & (self.yc < ky1)
-        cost[0][kin] = INF
-        via_ok &= ~kin
-        zx0, zy0, zx1, zy1 = ZERO
-        zin = (self.xc > zx0) & (self.xc < zx1) & (self.yc > zy0) & (self.yc < zy1)
-        cost[0][zin] *= 3                       # pad stubs only
         # crossing the In2 VBAT plane costs extra (keep it whole)
         if net != "VBAT" and "VBAT" in self.planes:
             l, m = self.planes["VBAT"]

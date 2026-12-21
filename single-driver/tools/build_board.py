@@ -119,143 +119,133 @@ def cell_lines(ph):
     return [L.cell_xy(c, *L.LINE_START[k]) for k in L.LINES]
 
 
-def to_frame(ph, pts):
-    """Driver side frame of phase ph: (s, t) with t = distance from the pin tips."""
-    if ph == "A":       # lines travel +x into the left pins
-        tip = L.CX - L.PAD_TIP
-        return [(y, tip - x) for x, y in pts]
-    tip = L.CY + L.PAD_TIP   # lines travel -y into the bottom pins
-    return [(x, y - tip) for x, y in pts]
-
-
-def from_frame(ph, pts):
-    if ph == "A":
-        tip = L.CX - L.PAD_TIP
-        return [(tip - t, s) for s, t in pts]
-    tip = L.CY + L.PAD_TIP
-    return [(s, tip + t) for s, t in pts]
-
-
-def pin_tip_to_centre(ph, pts):
-    """Last point (pin tip) moved to the pin centre."""
-    x, y = pts[-1]
-    if ph == "A":
-        return pts[:-1] + [(x, y), (L.CX - 2.938, y)]
-    return pts[:-1] + [(x, y), (x, L.CY + 2.938)]
-
-
-def route_fan(bd, ph, tracks_out):
-    """Phases A and C: the five lines on F.Cu from the cell to the driver."""
-    c = L.CELLS[ph]
-    starts = to_frame(ph, cell_lines(ph))
-    pins = [to_frame(ph, [L.drv_pin(n)])[0][0] for n in L.PHASE_PINS[ph]]
-    paths = L.fan(starts, pins, +1)
-    for k, (line, path) in enumerate(zip(L.LINES, paths)):
-        pts = from_frame(ph, path)
-        net = line + ph
-        w = GATE_W if line in ("GH", "SH", "GL") else KELVIN_W
-        # the last straight run into the pin is thinner (0.5 mm pin pitch)
-        body, last = pts[:-1], pts[-2:]
-        bd.track(net, body, w)
-        bd.track(net, pin_tip_to_centre(ph, last), GATE_W_PIN)
-        tracks_out.append((net, pts, w))
-    # Kelvin filter cap across SP/SN where both lines run straight
-    sp, sn = paths[3], paths[4]
-    t_lo = max(sp[1][1] if len(sp) > 2 else 0, sn[1][1] if len(sn) > 2 else 0)
-    t_hi = min(sp[0][1], sn[0][1])
-    assert t_hi - t_lo > 0.8, ("no room for the Kelvin filter", ph, t_lo, t_hi)
-    tm = (t_lo + t_hi) / 2
-    (x, y), = from_frame(ph, [((sp[0][0] + sn[0][0]) / 2, tm)])
-    spt, = from_frame(ph, [(sp[0][0], tm)])
-    orient_2pad(bd, c["filt"], x, y, 0 if ph != "A" else 270, "SP" + ph, spt)
-
-
-# phase B: driver pins 15..11 escape down-left on F.Cu.  Fan rank k (left to
-# right: SN, SP, GL, SH, GH) sets the pin-side straight run; SP and the lines
-# right of it get extra run so the SN / SP diagonals end up one 0402 pitch
-# apart (the Kelvin filter cap C11 sits across them at 45 degrees) and GL
-# clears the cap's SP pad.
-B_VIAS_X = {"GL": 21.3, "SH": 22.0, "GH": 22.7}
-B_EXTRA = (0.0, 0.56, 0.76, 0.86, 0.96)
-B_CAP_X = 21.4                       # C11 centre x
 ROUTE_HINTS = {}                     # net -> [x, y]: where the router must land
 ROUTE_FENCES = []                    # {nets, layer, poly}: no routing there for those nets
 
+# pin-side straight run of each line: decreasing from GH to SN, so the 45
+# degree runs of neighbouring lines stay 0.8 / sqrt(2) apart
+PIN_RUN = {"GH": 1.8, "SH": 1.5, "GL": 1.2, "SP": 0.9, "SN": 0.6}
+LINE_W = {"GH": GATE_W, "SH": GATE_W, "GL": GATE_W, "SP": KELVIN_W, "SN": KELVIN_W}
+
+# phase A: the lines run right out of the cell, down a channel between the
+# cells and the module (legs), right again behind the module (runs), then
+# 45 degrees into the driver's front pins 10..6
+A_LEG = {"SN": 18.8, "SP": 19.8, "GL": 20.5, "SH": 21.2, "GH": 21.9}
+A_RUN = {"GH": 29.6, "SH": 30.3, "GL": 31.0, "SP": 31.7, "SN": 32.7}
+# phase C: right out of the cell, up the same channel (behind phase B), then
+# 45 degrees into the driver's left pins 16..20
+C_LEG = {"GH": 18.8, "SH": 19.5, "GL": 20.2, "SP": 20.9, "SN": 21.9}
+
+
+def draw_line(bd, net, pts, w, pin_from, tracks_out):
+    """Track along pts at width w, the part from point index pin_from on at
+    the pin width (the driver's 0.5 mm pitch)."""
+    bd.track(net, pts[:pin_from + 1], w)
+    bd.track(net, pts[pin_from:], GATE_W_PIN)
+    tracks_out.append((net, pts, w))
+
+
+def route_a(bd, tracks_out):
+    c = L.CELLS["A"]
+    yt = L.TIP_FRONT
+    for line, (xs, ys), n in zip(L.LINES, cell_lines("A"), L.PHASE_PINS["A"]):
+        px = L.drv_pin(n)[0]
+        yh = A_RUN[line]
+        e = PIN_RUN[line]
+        d = (yt - e) - yh
+        assert d > -1e-6, (line, d)
+        pts = [(xs, ys), (A_LEG[line], ys), (A_LEG[line], yh), (px - d, yh), (px, yt - e), (px, yt),
+               (px, L.CY - 2.938)]
+        draw_line(bd, line + "A", pts, LINE_W[line], 4, tracks_out)
+    # Kelvin filter cap across the SP / SN legs
+    y = 27.0
+    orient_2pad(bd, c["filt"], (A_LEG["SP"] + A_LEG["SN"]) / 2, y, 0, "SPA", (A_LEG["SP"], y))
+
+
+def route_c(bd, tracks_out):
+    c = L.CELLS["C"]
+    xt = L.TIP_LEFT
+    for line, (xs, ys), n in zip(L.LINES, cell_lines("C"), L.PHASE_PINS["C"]):
+        py = L.drv_pin(n)[1]
+        e = PIN_RUN[line]
+        d = (xt - e) - C_LEG[line]
+        assert d > 0, (line, d)
+        pts = [(xs, ys), (C_LEG[line], ys), (C_LEG[line], py + d), (xt - e, py), (xt, py),
+               (L.CX - 2.938, py)]
+        draw_line(bd, line + "C", pts, LINE_W[line], 3, tracks_out)
+    y = 45.0
+    orient_2pad(bd, c["filt"], (C_LEG["SP"] + C_LEG["SN"]) / 2, y, 0, "SPC", (C_LEG["SP"], y))
+
 
 def route_b(bd, tracks_out):
+    """Phase B, whose pins 11..15 (SN, SP, GL, SH, GH from the front) run the
+    other way round from the cell's lines (GH, SH, GL, SP, SN):
+      GLB  straight on F.Cu, cell to pin 13;
+      GHB  hops once under SHB on B.Cu next to the cell (GH now behind SH);
+           GHB / SHB then run as a pair on F.Cu, drop through vias in front
+           of GLB, pass under it on B.Cu, and come up behind it into pins
+           14 / 15;
+      SPB / SNB  go down through vias at the cell and run on In2 (routed),
+           in front of the GHB / SHB vias, up through vias in front of GLB
+           into pins 12 / 11, with the filter cap C11 across them there.
+    F.Cu and In2 are shielded from each other by the In1 plane; In2 meets
+    only GLB on B.Cu (no switch node), and the router keeps SPB / SNB 1 mm
+    from the GHB / SHB copper on In2 and B.Cu."""
     c = L.CELLS["B"]
-    pins = [L.drv_pin(n) for n in L.PHASE_PINS["B"]]        # GH, SH, GL, SP, SN
-    tip = L.CY + L.PAD_TIP
-    pins_s = [p[0] for p in pins]
-    order = sorted(range(5), key=lambda i: pins_s[i])         # left to right
-    K = {}
-    starts = {}
-    for k, i in enumerate(order):
-        line = L.LINES[i]
-        b = pins_s[i]
-        e = 0.6 + 0.3 * k + B_EXTRA[k]
-        K[line] = b + tip + e                                 # diagonal x + y = K
-        starts[line] = [(b, L.CY + 2.938), (b, tip), (b, tip + e)]
-    h = 0.48 / math.sqrt(2)
-    # Kelvin filter cap across the SN / SP diagonals
-    my = (K["SN"] + K["SP"]) / 2 - B_CAP_X
-    pad_sp = (B_CAP_X + h, my + h)
-    pad_sn = (B_CAP_X - h, my - h)
-    assert abs(pad_sp[0] + pad_sp[1] - K["SP"]) < 0.02 and abs(pad_sn[0] + pad_sn[1] - K["SN"]) < 0.02
-    orient_2pad(bd, c["filt"], B_CAP_X, my, 315, "SPB", pad_sp)
-    ends = {}
-    for line in L.LINES:
-        if line in ("SP", "SN"):
-            pad = pad_sp if line == "SP" else pad_sn
-            vx = pad[0] - 0.9
-            pts = starts[line] + [(vx, K[line] - vx)]
-            w = KELVIN_W
-        else:
-            vx = B_VIAS_X[line]
-            pts = starts[line] + [(vx, K[line] - vx)]
-            w = GATE_W
-        ends[line] = pts
-        if line == "GL":
-            continue
-        net = line + "B"
-        bd.track(net, pts[:3], GATE_W_PIN)
-        bd.track(net, pts[2:], w)
-        bd.via(net, *pts[-1])
-        tracks_out.append((net, pts, w))
-    # GLB stays on F.Cu: down-left along its diagonal, straight down the gap
-    # between the shunt RS2 and cell C's 100 nF, then left under the shunt's
-    # body (between its pads) into R4 (cell R_L) pad 1
-    gx, gy = L.cell_xy(c, *L.LINE_START["GL"])                # R_L pad 1
-    rs_edge = L.cell_xy(c, L.CELL_FP["RS"][0] + 1.675, 0)[0]  # RS2 pad, right edge
-    cs_edge = L.cell_xy(L.CELLS["C"], L.CELL_FP["CS"][0] - 0.475, 0)[0]
-    xv = (rs_edge + cs_edge) / 2
-    assert cs_edge - rs_edge >= GATE_W + 0.4 + 0.1, (rs_edge, cs_edge)
-    p = ends["GL"]
-    a = p[-1]
-    k = a[0] + a[1]                                           # 45 degree line x + y = k
-    pts = p[:3] + [a, (xv, k - xv), (xv, gy), (gx, gy)]
-    bd.track("GLB", pts[:3], GATE_W_PIN)
-    bd.track("GLB", pts[2:], GATE_W)
-    tracks_out.append(("GLB", pts, GATE_W))
-    # cell side: GH / SH down to vias in front of the cell; SP to a via
-    # behind the GLB track, SN from the net tie to a via left of it
-    # (GH and SH vias side by side: the gate loop runs as a pair on B.Cu)
-    for line, path in (("GH", [(1.45, -3.31), (1.45, -4.1)]),
-                       ("SH", [(2.65, -0.975), (2.65, -4.1)]),
-                       ("SP", [(6.77, -0.98), (6.77, -2.25)]),
-                       ("SN", [(7.85, -6.75), (6.6, -6.75)])):
-        pts = [L.cell_xy(c, *q) for q in path]
-        net = line + "B"
-        bd.track(net, pts, GATE_W if line in ("GH", "SH") else KELVIN_W)
-        bd.via(net, *pts[-1])
-        if line == "SH":
-            # the gate return lands here, next to GHB (not on the phase pour)
-            ROUTE_HINTS["/SHB"] = list(pts[-1])
-        tracks_out.append((net, pts, GATE_W))
-    # GHB / SHB come in from the front of the cell, both on the same side of
-    # the Kelvin pair (no gate loop around it): no B.Cu for them under the cell
-    ROUTE_FENCES.append({"nets": ["/GHB", "/SHB"], "layer": 3,
-                         "poly": [L.cell_xy(c, u, v) for u, v in ((-6, -3), (12.5, -3), (12.5, 8), (-6, 8))]})
+    xy = lambda u, v: L.cell_xy(c, u, v)  # noqa: E731
+    xt, xc = L.TIP_LEFT, L.CX - 2.938
+    y11, y12, y13, y14, y15 = (L.drv_pin(n)[1] for n in (11, 12, 13, 14, 15))
+    yf = y13 - 0.6                      # GH / SH vias in front of GLB
+    xs_v, xg_v = 19.6, 18.6             # SH / GH via columns
+    # GLB
+    gx, gy = xy(*L.LINE_START["GL"])
+    assert abs(gy - y13) < 1e-6, (gy, y13)
+    draw_line(bd, "GLB", [(gx, gy), (21.6, gy), (xt, gy), (xc, gy)], GATE_W, 1, tracks_out)
+    # GHB: resistor pad -> via -> B.Cu under SHB -> via behind SHB
+    g0 = xy(*L.LINE_START["GH"])
+    v1 = (g0[0] + 0.74, g0[1])
+    v2 = (v1[0] + 0.8, g0[1] + 1.8)
+    bd.track("GHB", [g0, v1], GATE_W)
+    bd.via("GHB", *v1)
+    bd.track("GHB", [v1, v2], GATE_W, layer=B)
+    bd.via("GHB", *v2)
+    gh = [v2, (xg_v - (yf - v2[1]), v2[1]), (xg_v, yf)]
+    bd.track("GHB", gh, GATE_W)
+    bd.via("GHB", xg_v, yf)
+    bd.track("GHB", [(xg_v, yf), (xg_v, y13 + 1.2)], GATE_W, layer=B)
+    bd.via("GHB", xg_v, y13 + 1.2)
+    draw_line(bd, "GHB", [(xg_v, y13 + 1.2), (20.2, y13 + 1.2), (20.4, y15), (21.6, y15), (xt, y15),
+                          (xc, y15)], 0.25, 3, tracks_out)
+    tracks_out.append(("GHB", [g0, v1, v2] + gh, GATE_W))
+    # SHB
+    s0 = xy(*L.LINE_START["SH"])
+    sh = [s0, (xs_v - (yf - s0[1]), s0[1]), (xs_v, yf)]
+    bd.track("SHB", sh, GATE_W)
+    bd.via("SHB", xs_v, yf)
+    bd.track("SHB", [(xs_v, yf), (xs_v, y13 + 0.6)], GATE_W, layer=B)
+    bd.via("SHB", xs_v, y13 + 0.6)
+    draw_line(bd, "SHB", [(xs_v, y13 + 0.6), (xs_v + 0.1, y14), (21.6, y14), (xt, y14), (xc, y14)],
+              0.25, 2, tracks_out)
+    tracks_out.append(("SHB", sh, GATE_W))
+    # SPB / SNB: cell-side vias (as in the first revision) ...
+    for line, path in (("SP", [(6.77, -0.98), (6.77, -2.25)]), ("SN", [(7.85, -6.75), (6.6, -6.75)])):
+        pts = [xy(*q) for q in path]
+        bd.track(line + "B", pts, KELVIN_W)
+        bd.via(line + "B", *pts[-1])
+        tracks_out.append((line + "B", pts, KELVIN_W))
+    # ... and driver-side vias, stubs into pins 11 / 12, filter cap
+    sn_v, sp_v = (22.1, y13 - 1.65), (21.5, y13 - 0.8)
+    bd.via("SNB", *sn_v)
+    bd.via("SPB", *sp_v)
+    draw_line(bd, "SNB", [sn_v, (sn_v[0] + (y11 - sn_v[1]), y11), (xt, y11), (xc, y11)], KELVIN_W, 2, tracks_out)
+    draw_line(bd, "SPB", [sp_v, (sp_v[0] + (y12 - sp_v[1]), y12), (xt, y12), (xc, y12)], KELVIN_W, 2, tracks_out)
+    cy = y13 - 2.35
+    orient_2pad(bd, c["filt"], (sp_v[0] + sn_v[0]) / 2 - 0.2, cy, 0, "SPB", (sp_v[0], cy))
+    p_sp, p_sn = bd.pad(c["filt"], 1), bd.pad(c["filt"], 2)
+    if bd.pad_net(c["filt"], 1).GetNetname().lstrip("/") != "SPB":
+        p_sp, p_sn = p_sn, p_sp
+    bd.track("SNB", [p_sn, sn_v], KELVIN_W)
+    bd.track("SPB", [p_sp, (sp_v[0], p_sp[1] + (sp_v[0] - p_sp[0])), sp_v], KELVIN_W)
 
 
 # ---------------------------------------------------------------------------
@@ -263,68 +253,80 @@ def route_b(bd, tracks_out):
 # ---------------------------------------------------------------------------
 
 def driver_local(bd, tracks_out):
-    P = L.drv_pin
-    tipL = L.CX - L.PAD_TIP
-    # CPL (pin 1) and CPH (pin 2) up to C1 (pad 2 = CPL right, pad 1 = CPH left)
-    c1p1, c1p2 = bd.pad("C1", 1), bd.pad("C1", 2)
+    """The first revision's driver-local copper, written in the rotation-0
+    frame (driver at (25, 20)) and turned onto the board by L.T."""
+    P = L.drv_pin0
+    t = lambda pts: [L.T(*p) for p in pts]  # noqa: E731
+    pad = lambda ref, n: L.Tinv(*bd.pad(ref, n))  # noqa: E731
+
+    def track(net, pts, w, layer=F):
+        bd.track(net, t(pts), w, layer=layer)
+
+    def via(net, x, y, **kw):
+        bd.via(net, *L.T(x, y), **kw)
+    tipL = L.L0X - L.PAD_TIP
+    # CPL (pin 1) and CPH (pin 2) to C1 (pad 2 = CPL, pad 1 = CPH)
+    c1p1, c1p2 = pad("C1", 1), pad("C1", 2)
     x1, y1 = P(1)
-    bd.track("CPL", [(x1, y1), (c1p2[0], y1), c1p2], 0.25)
+    track("CPL", [(x1, y1), (c1p2[0], y1), c1p2], 0.25)
     x2, y2 = P(2)
-    bd.track("CPH", [(x2, y2), (c1p1[0], y2), c1p1], 0.25)
-    # VCP (pin 3) left to C2 pad 2
+    track("CPH", [(x2, y2), (c1p1[0], y2), c1p1], 0.25)
+    # VCP (pin 3) to C2 pad 2
     x3, y3 = P(3)
-    c2p2 = bd.pad("C2", 2)
-    bd.track("VCP", [(x3, y3), (c2p2[0], y3)], 0.25)
-    # VM (4) + VDRAIN (5) -> VBAT bar along y = 19.55 to C2 pad 1, via to In2
+    c2p2 = pad("C2", 2)
+    track("VCP", [(x3, y3), (c2p2[0], y3)], 0.25)
+    # VM (4) + VDRAIN (5) -> VBAT bar to C2 pad 1, via to In2
     x4, y4 = P(4)
     x5, y5 = P(5)
     bar = 19.62
-    c2p1 = bd.pad("C2", 1)
-    bd.track("VBAT", [(x4, y4), (tipL - 0.35, y4), (tipL - 0.35, y5), (x5, y5)], 0.2)
-    bd.track("VBAT", [(tipL - 0.35, y4), (tipL - 0.35, bar), (c2p1[0], bar), c2p1], 0.3)
-    bd.via("VBAT", 20.6, bar, d=0.6, drill=0.3)
-    for ref in ("C3", "C4"):
-        p1 = bd.pad(ref, 1)
-        v = (p1[0] - 0.95, p1[1]) if ref == "C4" else (p1[0], p1[1] - 0.85)
-        bd.track("VBAT", [p1, v], 0.4)
-        bd.via("VBAT", *v, d=0.6, drill=0.3)
+    c2p1 = pad("C2", 1)
+    track("VBAT", [(x4, y4), (tipL - 0.35, y4), (tipL - 0.35, y5), (x5, y5)], 0.2)
+    track("VBAT", [(tipL - 0.35, y4), (tipL - 0.35, bar), (c2p1[0], bar), c2p1], 0.3)
+    via("VBAT", 20.6, bar, d=0.6, drill=0.3)
+    # C3 / C4 VBAT pads to In2 (C4 turned so its VBAT pad faces the driver)
+    p3 = pad("C3", 1)
+    track("VBAT", [p3, (p3[0], p3[1] - 0.85)], 0.4)
+    via("VBAT", p3[0], p3[1] - 0.85, d=0.6, drill=0.3)
+    p4 = pad("C4", 1)
+    track("VBAT", [p4, (p4[0] + 0.95, p4[1])], 0.4)
+    via("VBAT", p4[0] + 0.95, p4[1], d=0.6, drill=0.3)
     # PGND (40), AGND (32), CAL (31) into the exposed pad
     x40, y40 = P(40)
-    bd.track("GND", [(x40, y40), (x40, y40 + 0.44), (x40 + 0.55, y40 + 1.24)], 0.15)
+    track("GND", [(x40, y40), (x40, y40 + 0.44), (x40 + 0.55, y40 + 1.24)], 0.15)
     x32, y32 = P(32)
     x31, y31 = P(31)
-    bd.track("GND", [(x32, y32), (x32, y32 + 1.3)], 0.2)
-    bd.track("GND", [(x31, y31), (x31, y31 + 0.25), (x32 + 0.05, y31 + 0.75)], 0.2)
-    # DVDD (33) up to C6 pad 1
+    track("GND", [(x32, y32), (x32, y32 + 1.3)], 0.2)
+    track("GND", [(x31, y31), (x31, y31 + 0.25), (x32 + 0.05, y31 + 0.75)], 0.2)
+    # DVDD (33) to C6 pad 1
     x33, y33 = P(33)
-    c6p1 = bd.pad("C6", 1)
-    bd.track("DVDD", [(x33, y33), (x33, c6p1[1] + 0.7), (c6p1[0], c6p1[1])], 0.25)
-    # top-side logic: INHx to vias (row 1), INLx to +3V3 vias (row 2)
-    row1, row2 = L.CY - L.PAD_TIP - 0.9, L.CY - L.PAD_TIP - 1.75
+    c6p1 = pad("C6", 1)
+    track("DVDD", [(x33, y33), (x33, c6p1[1] + 0.7), (c6p1[0], c6p1[1])], 0.25)
+    # INHx to vias (row 1), INLx to +3V3 vias (row 2)
+    row1, row2 = L.L0Y - L.PAD_TIP - 0.9, L.L0Y - L.PAD_TIP - 1.75
     for n in (34, 36, 38):
         x, y = P(n)
         net = {34: "INHA", 36: "INHB", 38: "INHC"}[n]
-        bd.track(net, [(x, y), (x, row1)], 0.15)
-        bd.via(net, x, row1)
+        track(net, [(x, y), (x, row1)], 0.15)
+        via(net, x, row1)
     for n in (35, 37, 39):
         x, y = P(n)
-        bd.track("+3V3", [(x, y), (x, row2)], 0.15)
-        bd.via("+3V3", x, row2)
+        track("+3V3", [(x, y), (x, row2)], 0.15)
+        via("+3V3", x, row2)
     xs = [P(n)[0] for n in (35, 37, 39)]
-    bd.track("+3V3", [(min(xs), row2), (max(xs), row2)], 0.2, layer=IN2)
-    # right side: stubs to two staggered via columns
-    col = (L.CX + L.PAD_TIP + 0.6, L.CX + L.PAD_TIP + 1.35)
+    track("+3V3", [(min(xs), row2), (max(xs), row2)], 0.2, layer=IN2)
+    # pins 21-30: stubs to two staggered via rows
+    col = (L.L0X + L.PAD_TIP + 0.6, L.L0X + L.PAD_TIP + 1.35)
     names = {21: "SOC", 22: "SOB", 23: "SOA", 24: "+3V3", 25: "DRV_nFAULT", 26: "SPI_MISO",
              27: "SPI_MOSI", 28: "SPI_SCK", 29: "DRV_nSCS", 30: "DRV_ENABLE"}
     for n in range(21, 31):
         x, y = P(n)
         vx = col[(n + 1) % 2]
-        bd.track(names[n], [(x, y), (vx, y)], 0.15)
-        bd.via(names[n], vx, y)
-    # VREF cap (C5) on the right, between the column-2 vias
+        track(names[n], [(x, y), (vx, y)], 0.15)
+        via(names[n], vx, y)
+    # VREF cap (C5) between the row-2 vias
     x24, y24 = P(24)
-    c5p1 = bd.pad("C5", 1)
-    bd.track("+3V3", [(col[1], y24), c5p1], 0.2)
+    c5p1 = pad("C5", 1)
+    track("+3V3", [(col[1], y24), c5p1], 0.2)
 
 
 def planes(bd):
@@ -333,13 +335,13 @@ def planes(bd):
     bd.zone("VBAT", IN2, VBAT_PLANE, 2, name="VBAT plane")
 
 
-# In2 VBAT plane: cell A's VBAT side (top left) down the left edge to cells B
-# and C along the rear, across to the bus capacitor and the XT30 '+';
-# a tongue to the VM vias left of the driver.
-VBAT_PLANE = [(1.0, 12.6), (15.0, 12.6), (15.0, 9.6), (21.3, 9.6), (21.3, 20.1), (17.0, 20.1), (17.0, 19.6),
-              (12.8, 19.6), (12.8, 21.0), (6.3, 21.0), (6.3, 34.9), (17.2, 34.9), (17.2, 32.0), (35.4, 32.0),
-              (35.4, 27.0), (44.2, 27.0), (44.2, 32.5), (48.6, 32.5), (48.6, 37.2), (44.2, 37.2), (44.2, 38.4),
-              (17.2, 38.4), (17.2, 39.5), (1.0, 39.5)]
+# In2 VBAT plane: a strip under the three cells along the left edge, a band
+# behind the driver across to the battery '+' tongue (J10) on the right edge,
+# and a riser to the VM / charge-pump area in front of the driver (left of
+# the battery '-' tongue J11).  Edge.Cuts slots are cleared by the fill.
+VBAT_PLANE = [(0.5, 8.6), (11.0, 8.6), (11.0, 43.4), (32.6, 43.4), (32.6, 34.4), (26.5, 34.4), (26.5, 30.3),
+              (36.6, 30.3), (36.6, 43.4), (37.0, 43.4), (37.0, 44.6), (45.7, 44.6), (45.7, 51.4), (37.0, 51.4),
+              (37.0, 53.5), (0.5, 53.5)]
 
 
 # ---------------------------------------------------------------------------
@@ -403,7 +405,7 @@ def export_geometry(bd, path):
                 for poly in _polys(z.GetFilledPolysList(lay)):
                     items.append({"net": z.GetNetname(), "layer": LAYERS.index(lay), "kind": "zone", "poly": poly})
     json.dump({"W": L.W, "H": L.H, "items": items, "holes": holes, "planes": planes, "vias": vias,
-               "hints": ROUTE_HINTS, "fences": ROUTE_FENCES,
+               "hints": ROUTE_HINTS, "fences": ROUTE_FENCES, "slots": L.slots(),
                "nets": sorted(n for n in bd.net)}, open(path, "w"))
     print("exported %d items, %d holes -> %s" % (len(items), len(holes), path))
 
@@ -447,8 +449,8 @@ def main():
     if a.stage in ("power", "all"):
         for ph in "ABC":
             cell_copper(bd, ph)
-        route_fan(bd, "A", tracks)
-        route_fan(bd, "C", tracks)
+        route_a(bd, tracks)
+        route_c(bd, tracks)
         route_b(bd, tracks)
         driver_local(bd, tracks)
         for ph in "ABC":
