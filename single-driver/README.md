@@ -65,7 +65,7 @@ Power comes in on the right, the phases leave on the left, and every other conne
 
 **EDF ESC (J9).** A 2.54 mm 3-pin header:
 - pin 1 is the signal, from GP2 through 100 Ω, with a 10 kΩ pull-down so the line stays low while the MCU boots;
-- pin 2 is left open (many ESCs put their BEC output there);
+- pin 2 is +5 V, taken from the J6 input before D1, so the header also works as a standard servo plug (signal, +5 V, GND) and servo current doesn't flow through D1. With an ESC that has a BEC, leave the ESC lead's middle pin unsoldered (or cut its red wire), so the BEC doesn't fight the 5 V supply. A servo only gets power when J6 is fed, not from USB;
 - pin 3 is GND.
 
 GP2 is PWM slice 1A (the INHx pins use slices 3 and 4) and can also be driven by PIO, for DShot. The ESC takes its power from the battery pads.

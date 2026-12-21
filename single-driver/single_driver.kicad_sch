@@ -1835,7 +1835,7 @@
 					)
 				)
 			)
-			(property "Description" "EDF ESC signal, 2.54 mm pin header, 3 pins, vertical. 1 signal, 2 unused, 3 GND"
+			(property "Description" "EDF ESC / servo, 2.54 mm pin header, 3 pins, vertical. 1 signal, 2 +5V (servo supply), 3 GND"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -12490,7 +12490,7 @@
 				)
 			)
 		)
-		(property "Description" "EDF ESC signal, 2.54 mm pin header, 3 pins, vertical. 1 signal, 2 unused, 3 GND"
+		(property "Description" "EDF ESC / servo, 2.54 mm pin header, 3 pins, vertical. 1 signal, 2 +5V (servo supply), 3 GND"
 			(at 266.7 231.14 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12559,9 +12559,92 @@
 		)
 		(uuid "c0010aa9-8f20-5a1b-8fa2-f8622847d2a7")
 	)
-	(no_connect
-		(at 261.62 231.14)
-		(uuid "f5beb3b4-1397-52d8-842b-4470a37b7fb1")
+	(wire
+		(pts (xy 261.62 231.14) (xy 259.08 231.14))
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ea6e1891-2f35-5e80-8e3d-951a7ac99e9e")
+	)
+	(symbol
+		(lib_id "single_driver:+5V")
+		(at 259.08 231.14 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "d82c9ee0-2ea6-5cc5-8e0f-27233ed1423c")
+		(property "Reference" "#PWR38"
+			(at 261.62 229.87 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "+5V"
+			(at 261.62 232.41 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 259.08 231.14 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 259.08 231.14 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+5V\""
+			(at 259.08 231.14 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e8a65a0c-9e06-5860-9f4d-ae39376bc140")
+		)
+		(instances
+			(project "single_driver"
+				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
+					(reference "#PWR38")
+					(unit 1)
+				)
+			)
+		)
 	)
 	(wire
 		(pts (xy 261.62 233.68) (xy 259.08 233.68))
@@ -12569,7 +12652,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "61ead934-2c17-521e-a619-bfa8edeeb73e")
+		(uuid "14dba529-dcbe-594c-9fd5-40e36e8512b0")
 	)
 	(symbol
 		(lib_id "single_driver:GND")
@@ -12581,8 +12664,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "16d08674-c432-5013-b289-a5db840e53d9")
-		(property "Reference" "#PWR38"
+		(uuid "6568cebd-05d3-5310-be88-4ab123c0aa2c")
+		(property "Reference" "#PWR39"
 			(at 261.62 232.41 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12639,18 +12722,18 @@
 			)
 		)
 		(pin "1"
-			(uuid "eada5494-162b-5e31-8353-d14daf2db257")
+			(uuid "5b1b9dab-8802-57ec-b89f-14bb8fdc8df3")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR38")
+					(reference "#PWR39")
 					(unit 1)
 				)
 			)
 		)
 	)
-	(text "J9 EDF ESC signal (2.54 mm header): 1 signal,\n2 unused (the BEC output on many ESCs: leave it open),\n3 GND. GP2 drives it (PWM 1A or PIO, e.g. DShot).\nR22 holds the line low while the MCU boots."
+	(text "J9 EDF ESC / servo (2.54 mm header): 1 signal,\n2 +5V from J6, before D1 (servo supply; for an ESC with a BEC\nleave its middle pin unsoldered),\n3 GND. GP2 drives it (PWM 1A or PIO, e.g. DShot).\nR22 holds the line low while the MCU boots."
 		(exclude_from_sim no)
 		(at 220.98 246.38 0)
 		(effects
@@ -12659,7 +12742,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "d964ad43-0d78-57a2-8c8d-a57bb9beecf1")
+		(uuid "3db76cbe-60c8-5a79-aa95-37ef80632efd")
 	)
 	(symbol
 		(lib_id "single_driver:DRV8323S")
@@ -12671,7 +12754,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "a7a4b0fb-7aa7-53e5-ab51-81fd8e9e9c52")
+		(uuid "395d7fc8-0226-5898-a3b6-69e9fb89782c")
 		(property "Reference" "U2"
 			(at 243.84 105.41 0)
 			(show_name no)
@@ -12750,127 +12833,127 @@
 			)
 		)
 		(pin "1"
-			(uuid "ec6d592f-4322-55d6-b77b-215c299235be")
+			(uuid "11d58702-6d55-5b1e-8ae8-e800d419f9b2")
 		)
 		(pin "2"
-			(uuid "efc0b4d0-cc15-5a1c-bca7-36a45e048986")
+			(uuid "3056f4d6-7fac-59f0-85ad-87a0c22af62b")
 		)
 		(pin "3"
-			(uuid "da2817aa-e68a-53f1-9bae-6707d3a4ec57")
+			(uuid "ca0e1fe2-943c-50f5-a385-513f80dc1e51")
 		)
 		(pin "4"
-			(uuid "0b973f7f-1405-52a7-ba15-daf7e26edc39")
+			(uuid "e1b82695-de1f-59f6-b8ba-4dcddf5bf5bc")
 		)
 		(pin "5"
-			(uuid "bae44e37-d78d-5786-8ce5-89c1ef7af114")
+			(uuid "e0d9b522-7ce6-5712-a32a-28eec69dd491")
 		)
 		(pin "6"
-			(uuid "6b6e7ab8-517a-5302-92c5-a8b76f6096d7")
+			(uuid "6a445b80-351c-54bc-8cc8-6184c443cc4a")
 		)
 		(pin "7"
-			(uuid "d1ea0e56-bd15-57fb-a551-a70dd443c58c")
+			(uuid "9b90237b-7859-5ec8-a406-b92d4dbe6b82")
 		)
 		(pin "8"
-			(uuid "3e5118b0-e921-5fcb-bdef-8cf40e0c3b84")
+			(uuid "5de2045a-7d70-5aed-b1ee-6c75fff90d01")
 		)
 		(pin "9"
-			(uuid "99192719-8bfa-5bd8-8fef-94871b05250e")
+			(uuid "7b52c56d-24cc-5e66-8903-fe3c39b8bffe")
 		)
 		(pin "10"
-			(uuid "a4a08b99-33d7-50af-897c-ad4de6b8497a")
+			(uuid "526abf56-96ab-5fd2-b767-3bdf19b372c6")
 		)
 		(pin "11"
-			(uuid "4b47f605-92a4-5885-b60d-c5a810e80f5e")
+			(uuid "9d0d8250-9544-56d9-94c0-c0e03dacf6c0")
 		)
 		(pin "12"
-			(uuid "547d4840-5e0e-57d0-b1ff-71968e7c2665")
+			(uuid "e8005f59-0756-5477-9f65-dbdfc6d17ea5")
 		)
 		(pin "13"
-			(uuid "b49809b3-58a9-50a8-aef2-416574fde912")
+			(uuid "6bbcad8c-b314-5e45-ac8b-c41aa300fd6e")
 		)
 		(pin "14"
-			(uuid "db2ae38e-9c60-5f2a-b511-9aca71dc18e3")
+			(uuid "9146ed3a-a9c8-5824-9f87-ea1935ad60da")
 		)
 		(pin "15"
-			(uuid "ad3a16f1-2516-5bc1-afa3-a5685091e5be")
+			(uuid "8fd4fb32-f261-5aaf-a100-c0cf1b588d3a")
 		)
 		(pin "16"
-			(uuid "02c9bdd4-72f0-5ba3-95fc-eece5fd6b5f4")
+			(uuid "2e5c0388-5a2f-554f-bfa8-48de280e2f84")
 		)
 		(pin "17"
-			(uuid "25eb0abf-7ef1-5c76-a6b7-69d5e25ccfae")
+			(uuid "c351c570-6b5f-5724-bbc3-1881fa3cb1f3")
 		)
 		(pin "18"
-			(uuid "f82ce22e-dc37-5faf-b97b-1f5827c1deb7")
+			(uuid "43d410dc-193c-551f-8a01-5b71b80dcddf")
 		)
 		(pin "19"
-			(uuid "11e19a8b-8600-5fd1-ae55-3ed1fb59d056")
+			(uuid "9139ca2a-d08e-592d-a8d6-60e78e7130c3")
 		)
 		(pin "20"
-			(uuid "647be9f0-ce46-5d3f-a8ea-5593846800b3")
+			(uuid "eda78502-74ba-592b-a680-ed2df8a9a1ac")
 		)
 		(pin "21"
-			(uuid "e8d2d7ae-56c3-5c64-bc71-5ae4dc158093")
+			(uuid "0d78eb2d-1b3d-52e9-a2d2-bf175d24bb08")
 		)
 		(pin "22"
-			(uuid "d2602bc6-7927-5c4c-9a77-fb0adc37f26d")
+			(uuid "1426cf7c-ed9a-5f0a-8475-13e255a4c4a7")
 		)
 		(pin "23"
-			(uuid "b079fd43-cb5a-5aba-8fb7-f3c349d0b630")
+			(uuid "57cc0e86-dd94-5325-931d-5e91ec096d38")
 		)
 		(pin "24"
-			(uuid "77a3290c-88a3-59a2-8a1d-562717c183dd")
+			(uuid "34f655ef-4087-5a15-a8d0-71d133a829e7")
 		)
 		(pin "25"
-			(uuid "9dab35e7-540e-5e51-9658-b96afd17c989")
+			(uuid "7137332c-c2eb-587e-822d-46bbb3aa99be")
 		)
 		(pin "26"
-			(uuid "d85f6076-483b-59bc-8c2a-c87202664354")
+			(uuid "a8908427-579d-5fde-acf7-dd08cc7d7ccf")
 		)
 		(pin "27"
-			(uuid "11085ede-68d7-55fe-80a2-3b82b3b4c24e")
+			(uuid "f0cbdae7-6e38-5d9d-a51a-1c8f7501f1e7")
 		)
 		(pin "28"
-			(uuid "b437dd35-e03b-5ad6-ba06-565fed5c8409")
+			(uuid "021224ac-9914-5040-962a-511b2fd89146")
 		)
 		(pin "29"
-			(uuid "8360cadf-1d21-5826-8e0c-cfeaee8f71e4")
+			(uuid "08ca1d6f-61a6-58fb-ab31-aebac58c293e")
 		)
 		(pin "30"
-			(uuid "4b2578d2-c0b0-54cc-a0c2-efa470bf536f")
+			(uuid "28ea115d-90b9-5ca1-99e2-3bc2f55fc3cc")
 		)
 		(pin "31"
-			(uuid "deee81ef-bd83-57f0-a9f1-89d083ab6c3b")
+			(uuid "5fe800e8-206d-5760-bef4-8757d4629917")
 		)
 		(pin "32"
-			(uuid "84543eba-3f5f-5c23-a92e-5f5ed6f485a0")
+			(uuid "dd62a3f8-7f24-5820-b22f-aa9efd8c1027")
 		)
 		(pin "33"
-			(uuid "f4eb0dec-33bc-50f8-8334-0d56fbac0c20")
+			(uuid "8f315728-ec0f-53ae-92e3-b196d7b9772a")
 		)
 		(pin "34"
-			(uuid "0a51c9c7-aea2-5269-9f82-66f7dd342a52")
+			(uuid "886f2ff4-494e-5e2f-adff-e1de93242f81")
 		)
 		(pin "35"
-			(uuid "a1736e9b-c817-5815-ae88-6598eaf8e95c")
+			(uuid "a8174e5e-c577-5226-b122-2960d9c61d2b")
 		)
 		(pin "36"
-			(uuid "d2e5c4b8-ac4f-58c7-bdd1-2e55df360fce")
+			(uuid "e3368de8-ff13-55d0-9f22-65985d091c62")
 		)
 		(pin "37"
-			(uuid "26d5662a-0f3e-5636-895a-b9eeeb5caf05")
+			(uuid "bb0d702c-242f-53e6-ab87-2d8dc9c1566a")
 		)
 		(pin "38"
-			(uuid "6d828a85-dfbb-57f2-941b-e45c21dd5c48")
+			(uuid "d5fea425-289f-55d1-8c54-00e990606ffb")
 		)
 		(pin "39"
-			(uuid "44442286-bd1d-5c2a-bc69-984214123ad5")
+			(uuid "8cc6974d-1af3-5b4e-b515-fb3928fb448c")
 		)
 		(pin "40"
-			(uuid "852b7752-ee6d-5fd5-b62b-f097a9b65f43")
+			(uuid "29613c6e-86f9-5a99-908a-dfdfe08998bc")
 		)
 		(pin "41"
-			(uuid "49d471dd-a68f-550d-b4e2-fd030a39d5ea")
+			(uuid "475547bd-f449-5272-a3f9-87c82984731c")
 		)
 		(instances
 			(project "single_driver"
@@ -12887,7 +12970,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c39d8f07-64e8-5148-8867-53d6d21eec17")
+		(uuid "d8788274-7f4d-52a0-bf91-b6a722e0b2a0")
 	)
 	(label "INHA"
 		(at 238.76 110.49 180)
@@ -12897,7 +12980,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "b7ca067a-7ece-5198-b942-2a63278beb1f")
+		(uuid "45bba92e-2fed-5a19-82d5-beca92b4fd99")
 	)
 	(wire
 		(pts (xy 241.3 113.03) (xy 238.76 113.03))
@@ -12905,7 +12988,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "7f97e47a-c1db-52fe-ad31-8f721d44ca67")
+		(uuid "ab576037-a390-5427-ae18-eb24d13b1f79")
 	)
 	(label "INHB"
 		(at 238.76 113.03 180)
@@ -12915,7 +12998,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "56f13f30-2b3e-5842-9018-29b6bdb68704")
+		(uuid "b580915b-62da-5f3d-b99c-3d7819a058cf")
 	)
 	(wire
 		(pts (xy 241.3 115.57) (xy 238.76 115.57))
@@ -12923,7 +13006,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "eef9325a-35e0-5b73-9543-5e6be7382ab6")
+		(uuid "e19f62d4-a4aa-5e81-969f-640c90548522")
 	)
 	(label "INHC"
 		(at 238.76 115.57 180)
@@ -12933,7 +13016,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "3d653634-a7ad-58d7-825a-3fd03ffdd8dc")
+		(uuid "bd311bcc-de10-521e-b1e3-202657204531")
 	)
 	(wire
 		(pts (xy 241.3 133.35) (xy 238.76 133.35))
@@ -12941,7 +13024,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "9ae4cf21-a3d2-56d5-b8f0-8678aea0372d")
+		(uuid "e584513f-21b2-52f1-ac79-95587b37b0c1")
 	)
 	(label "DRV_ENABLE"
 		(at 238.76 133.35 180)
@@ -12951,7 +13034,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "7834158c-b4f8-509b-9ed3-679ebdbb719c")
+		(uuid "109bfc36-9dff-5239-a1da-308ab0dd0358")
 	)
 	(wire
 		(pts (xy 241.3 135.89) (xy 238.76 135.89))
@@ -12959,7 +13042,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "6d00d871-2f3d-5455-810a-3cde1efc03da")
+		(uuid "7b4c48aa-f601-57c7-bd71-3226e260db62")
 	)
 	(symbol
 		(lib_id "single_driver:GND")
@@ -12971,8 +13054,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "dc3b0a6c-d689-5ac5-90b9-c886671b4cf3")
-		(property "Reference" "#PWR39"
+		(uuid "66fe5229-573d-5be0-8ba7-15060bc5edd9")
+		(property "Reference" "#PWR40"
 			(at 241.3 134.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13029,12 +13112,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "ac7fe47a-78df-54dd-8af0-daa45849d4d7")
+			(uuid "e1e39bc7-cbd1-5144-96fe-fa9fd4f0c7cb")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR39")
+					(reference "#PWR40")
 					(unit 1)
 				)
 			)
@@ -13046,7 +13129,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "5c3e1def-eff5-5482-810f-8d2486d851dc")
+		(uuid "693fac5c-4bd4-57fc-a4c9-3b2dcf9b2f34")
 	)
 	(label "DRV_nSCS"
 		(at 238.76 140.97 180)
@@ -13056,7 +13139,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "39c243bf-0950-5344-be6e-48820d252811")
+		(uuid "4ec03cb2-e112-55b0-9e78-96065c5911bc")
 	)
 	(wire
 		(pts (xy 241.3 143.51) (xy 238.76 143.51))
@@ -13064,7 +13147,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "2c638b82-36d7-5aa0-bf41-b2cfa37c8d79")
+		(uuid "5bf68a93-ba0c-5438-b9c8-68e5476962ba")
 	)
 	(label "SPI_SCK"
 		(at 238.76 143.51 180)
@@ -13074,7 +13157,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "744b46a3-d54b-5c08-afe6-2e5cfd17ec97")
+		(uuid "5930a529-fbd0-55ee-9885-8e51f6499301")
 	)
 	(wire
 		(pts (xy 241.3 146.05) (xy 238.76 146.05))
@@ -13082,7 +13165,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "03cc86bb-13df-5102-8205-31560504e7c9")
+		(uuid "8f591f1d-ae8b-5ecb-a95a-733e489383f3")
 	)
 	(label "SPI_MOSI"
 		(at 238.76 146.05 180)
@@ -13092,7 +13175,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "c0dfc549-f724-5942-b334-6f5275cd6533")
+		(uuid "c0c4196e-a9f6-5d97-8c96-3c6c197bb03b")
 	)
 	(wire
 		(pts (xy 241.3 148.59) (xy 238.76 148.59))
@@ -13100,7 +13183,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f2305644-e696-5e58-a62a-d626d4f1f51d")
+		(uuid "92101802-58e0-5c8e-b6c3-99e9627c4a77")
 	)
 	(label "SPI_MISO"
 		(at 238.76 148.59 180)
@@ -13110,7 +13193,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "fac2276e-9375-5b28-9dfa-b2d87452d530")
+		(uuid "1b2801a4-b887-5189-9fe2-c4b339805582")
 	)
 	(wire
 		(pts (xy 241.3 151.13) (xy 238.76 151.13))
@@ -13118,7 +13201,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "2da4b643-ad9a-5911-b4b7-0fc6e5013429")
+		(uuid "a768783d-ed52-5bc9-81f2-ce33a13176c0")
 	)
 	(label "DRV_nFAULT"
 		(at 238.76 151.13 180)
@@ -13128,7 +13211,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "91b11a87-5266-59aa-8158-c32ccafc0835")
+		(uuid "24203a59-d8bf-5443-819e-08a1ffb87cd7")
 	)
 	(wire
 		(pts (xy 241.3 156.21) (xy 238.76 156.21))
@@ -13136,7 +13219,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "57852053-3c6a-5117-bbc8-27ae8c66b679")
+		(uuid "a25585f1-47f2-5882-84fb-c116866466fd")
 	)
 	(label "SOA"
 		(at 238.76 156.21 180)
@@ -13146,7 +13229,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "ae2c7bde-8114-5464-a670-90ab8748e445")
+		(uuid "c3abe1fa-98c9-57d2-9967-4ac60ca1f75f")
 	)
 	(wire
 		(pts (xy 241.3 158.75) (xy 238.76 158.75))
@@ -13154,7 +13237,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "e520a582-d49c-5d15-a3fa-14a676fe30c0")
+		(uuid "07a86f56-84a5-52ab-a922-7cbfa4bbf11f")
 	)
 	(label "SOB"
 		(at 238.76 158.75 180)
@@ -13164,7 +13247,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "aded4205-69db-5427-b110-fe7515028212")
+		(uuid "d410ce35-fd23-58c7-8e9a-13607241ad79")
 	)
 	(wire
 		(pts (xy 241.3 161.29) (xy 238.76 161.29))
@@ -13172,7 +13255,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "3af460ff-cf5c-5046-9ff4-9efd8b8fae54")
+		(uuid "fc8b03bc-bd26-5afa-8a15-6417ddf5c403")
 	)
 	(label "SOC"
 		(at 238.76 161.29 180)
@@ -13182,7 +13265,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "36ae9827-c5f4-5173-b5fa-98f16af3397f")
+		(uuid "a9d5cdbd-3670-56d7-b9c7-c03952a849ee")
 	)
 	(wire
 		(pts (xy 241.3 166.37) (xy 238.76 166.37))
@@ -13190,7 +13273,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c8db1696-3729-5b75-9d81-444b4f938308")
+		(uuid "bc6bce05-10a3-5add-b656-73936cfc1602")
 	)
 	(symbol
 		(lib_id "single_driver:+3V3")
@@ -13202,8 +13285,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "e3ba61d1-9791-5a5a-8816-db25600a0991")
-		(property "Reference" "#PWR40"
+		(uuid "ae23f222-edd0-52c8-a1bf-b5a79f9eb985")
+		(property "Reference" "#PWR41"
 			(at 241.3 165.1 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13260,12 +13343,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "aa4d68d9-82ac-5446-a799-7ec38c4ddb3e")
+			(uuid "5b26e45c-13d9-530e-842b-1fb9c054c3bb")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR40")
+					(reference "#PWR41")
 					(unit 1)
 				)
 			)
@@ -13277,7 +13360,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "df1315dd-cc3e-50e4-854d-a964994fb854")
+		(uuid "9388c7fa-b779-5fd3-9d0f-f09777a6482c")
 	)
 	(label "DVDD"
 		(at 238.76 168.91 180)
@@ -13287,7 +13370,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "e1ded385-fc52-5113-830d-f3ca4d7fb96a")
+		(uuid "93263a91-f1b5-52cf-8696-cde738bad8a8")
 	)
 	(wire
 		(pts (xy 266.7 118.11) (xy 269.24 118.11))
@@ -13295,7 +13378,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "2e198b2a-261a-54f1-8acd-69cfb1976f12")
+		(uuid "d5fcb449-4878-5b35-a7e6-5492693742cb")
 	)
 	(label "CPH"
 		(at 269.24 118.11 0)
@@ -13305,7 +13388,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "ee36cb0a-00f8-5a5d-b295-aa7c231af9bc")
+		(uuid "3637404f-0c74-56d5-85e0-2e4f587e0e70")
 	)
 	(wire
 		(pts (xy 266.7 120.65) (xy 269.24 120.65))
@@ -13313,7 +13396,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "3ceed71e-d012-59e3-b6c2-1b8fae4faec6")
+		(uuid "6bddb821-6c0a-5173-9007-70e82db3e5f5")
 	)
 	(label "CPL"
 		(at 269.24 120.65 0)
@@ -13323,7 +13406,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "38772e58-ce83-5fa8-90a3-e9d79ceb836b")
+		(uuid "b354e3bf-2d5f-5224-9897-e6842dd28179")
 	)
 	(wire
 		(pts (xy 266.7 123.19) (xy 269.24 123.19))
@@ -13331,7 +13414,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "79589fff-8385-5cfd-bde9-04c93fe85cd3")
+		(uuid "e4f7f939-b2b9-53e8-b8c2-19980f57ef9b")
 	)
 	(label "VCP"
 		(at 269.24 123.19 0)
@@ -13341,7 +13424,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "1941cb88-9efa-5271-acc9-0da5e55ffd8d")
+		(uuid "03e70468-c4be-52fe-bfd6-884470ba97f2")
 	)
 	(wire
 		(pts (xy 266.7 128.27) (xy 269.24 128.27))
@@ -13349,7 +13432,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "6ed35def-51e5-5d6d-89a6-0c3b20285fe1")
+		(uuid "7a1b7954-6412-568a-a193-42d42901aa9c")
 	)
 	(label "GHA"
 		(at 269.24 128.27 0)
@@ -13359,7 +13442,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "465678e3-d09b-58c9-92f0-14187de7ff58")
+		(uuid "58586c3f-46ba-5b14-9fca-6c25ead99c34")
 	)
 	(wire
 		(pts (xy 266.7 130.81) (xy 269.24 130.81))
@@ -13367,7 +13450,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8bbfecfb-a07d-5dd8-b64f-28319defaac5")
+		(uuid "02e98620-da3d-5f8e-9cad-534510848f8a")
 	)
 	(label "SHA"
 		(at 269.24 130.81 0)
@@ -13377,7 +13460,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "2e41b9c8-3ccb-5f82-aaf9-8d80b1285dcb")
+		(uuid "6ced5aad-1e4e-5bbc-b395-6e648a7ed907")
 	)
 	(wire
 		(pts (xy 266.7 133.35) (xy 269.24 133.35))
@@ -13385,7 +13468,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "492fd569-1b3d-5f15-9984-3fcd6936f578")
+		(uuid "edbd0c62-c000-58dd-bcf1-b8faf6b9f6c9")
 	)
 	(label "GLA"
 		(at 269.24 133.35 0)
@@ -13395,7 +13478,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "83f22b2b-d7f5-5fee-84f9-48a63117f00e")
+		(uuid "b314c93f-d9af-5a65-b3b2-53c2b953cee8")
 	)
 	(wire
 		(pts (xy 266.7 135.89) (xy 269.24 135.89))
@@ -13403,7 +13486,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "b88ba955-ebb5-53d3-a183-34a365377988")
+		(uuid "16d0f70e-b3c5-53a6-928c-86ca903d29d6")
 	)
 	(label "SPA"
 		(at 269.24 135.89 0)
@@ -13413,7 +13496,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "03dd62c3-0e46-5179-869c-45a922b6c6c1")
+		(uuid "db7c6f29-ecff-5fea-b002-c4887c06b2ff")
 	)
 	(wire
 		(pts (xy 266.7 138.43) (xy 269.24 138.43))
@@ -13421,7 +13504,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "62198394-ab50-5d13-a30d-0a8d04ec5907")
+		(uuid "01b8fa3d-c08b-5de9-a5d2-c5fb5e61147a")
 	)
 	(label "SNA"
 		(at 269.24 138.43 0)
@@ -13431,7 +13514,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "a2b03576-27cb-5b95-bbdd-ae9efb506387")
+		(uuid "3e9f445a-ae9a-5f70-b990-17c16d12c11e")
 	)
 	(wire
 		(pts (xy 266.7 143.51) (xy 269.24 143.51))
@@ -13439,7 +13522,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "1a3d0532-5aa5-57b9-ade4-4c75e8230eaf")
+		(uuid "04b3cd35-8aa5-5cfb-ac4a-9264aef43f94")
 	)
 	(label "GHB"
 		(at 269.24 143.51 0)
@@ -13449,7 +13532,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "5876f3c0-c69b-5342-bf8b-6243ac556249")
+		(uuid "dd5e7ba7-f3be-576d-a4c7-5841ea6d73b9")
 	)
 	(wire
 		(pts (xy 266.7 146.05) (xy 269.24 146.05))
@@ -13457,7 +13540,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "cde7ee8f-d9b8-5fec-b543-8f1c7241c3f8")
+		(uuid "a6413efc-e49f-5530-be1f-74e269358e20")
 	)
 	(label "SHB"
 		(at 269.24 146.05 0)
@@ -13467,7 +13550,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "8b84c547-c9e8-5d92-bcf6-4333af1c2fff")
+		(uuid "44318521-ce87-55ef-b83c-601bcda63fe1")
 	)
 	(wire
 		(pts (xy 266.7 148.59) (xy 269.24 148.59))
@@ -13475,7 +13558,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f94300b6-6e65-5987-8021-997612def598")
+		(uuid "c971b456-5645-528f-9460-f0e85e054543")
 	)
 	(label "GLB"
 		(at 269.24 148.59 0)
@@ -13485,7 +13568,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "fef8707c-9a7d-5c3a-b40c-0b93dc32e9cb")
+		(uuid "6f8176ae-ab41-53d4-80d2-ef1e723188bc")
 	)
 	(wire
 		(pts (xy 266.7 151.13) (xy 269.24 151.13))
@@ -13493,7 +13576,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "b27874e1-d099-57fe-aafc-e386838bb60f")
+		(uuid "879550eb-bfb8-5fee-9317-845b5bdea218")
 	)
 	(label "SPB"
 		(at 269.24 151.13 0)
@@ -13503,7 +13586,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "31869b54-be5a-53aa-847a-65ac0b74aff6")
+		(uuid "da835997-bdef-52cf-90fa-0d04a3249579")
 	)
 	(wire
 		(pts (xy 266.7 153.67) (xy 269.24 153.67))
@@ -13511,7 +13594,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c9b49a8d-742a-5cf2-b684-86923d3e05cb")
+		(uuid "c6f6d3fa-da19-541d-8956-6579a126ce3a")
 	)
 	(label "SNB"
 		(at 269.24 153.67 0)
@@ -13521,7 +13604,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "87dd0c53-a5fc-58e1-8139-7ff0d3ccb485")
+		(uuid "e9ea31e6-1bd2-5599-8649-8f3bac9315da")
 	)
 	(wire
 		(pts (xy 266.7 158.75) (xy 269.24 158.75))
@@ -13529,7 +13612,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c65aee03-a34c-504f-a7a1-5f4144122840")
+		(uuid "893be7b2-1307-504c-8cd5-4dab9fd3ec04")
 	)
 	(label "GHC"
 		(at 269.24 158.75 0)
@@ -13539,7 +13622,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "92d02c07-d6d0-56a4-9e8a-6911d2f3c588")
+		(uuid "fb5ed8bf-5886-5fa8-b913-62c1e2a0cea7")
 	)
 	(wire
 		(pts (xy 266.7 161.29) (xy 269.24 161.29))
@@ -13547,7 +13630,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "e5209657-286e-5c51-98be-cb1868982771")
+		(uuid "3c4550dc-a5f8-55e0-b384-1fe6707dc94c")
 	)
 	(label "SHC"
 		(at 269.24 161.29 0)
@@ -13557,7 +13640,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "44a3ac0b-f307-5992-a85e-43a297a2d9a1")
+		(uuid "42387f2f-ad8c-5183-b9b0-583facaf3953")
 	)
 	(wire
 		(pts (xy 266.7 163.83) (xy 269.24 163.83))
@@ -13565,7 +13648,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "a7c9e7f7-5cc9-5ca1-a60b-eb050cfc8b66")
+		(uuid "e02e0fbd-f9f2-5f9c-b312-9be6118eedad")
 	)
 	(label "GLC"
 		(at 269.24 163.83 0)
@@ -13575,7 +13658,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "583d56e1-f4ec-5977-8e31-59510ce8d6af")
+		(uuid "bb833798-bc00-5de6-8039-a65b4074cfb2")
 	)
 	(wire
 		(pts (xy 266.7 166.37) (xy 269.24 166.37))
@@ -13583,7 +13666,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "2f8e02bd-942c-5d46-944c-4e0099de54ad")
+		(uuid "a1858e36-c557-5878-864a-c7986f784a9c")
 	)
 	(label "SPC"
 		(at 269.24 166.37 0)
@@ -13593,7 +13676,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "76bcdf8d-4d4e-54e4-be34-0663a905a298")
+		(uuid "5ff4e089-92f0-5839-b602-a8268776ac12")
 	)
 	(wire
 		(pts (xy 266.7 168.91) (xy 269.24 168.91))
@@ -13601,7 +13684,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "aa53b876-b780-5ea8-b86b-81626d448fb1")
+		(uuid "6ef0a4a6-fe58-536a-a321-63b6e2703866")
 	)
 	(label "SNC"
 		(at 269.24 168.91 0)
@@ -13611,7 +13694,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "35a765df-f151-51f2-98a0-342199c34d2c")
+		(uuid "7961ec08-84ac-5b0d-a0b6-475b8be2f7b4")
 	)
 	(wire
 		(pts (xy 250.19 181.61) (xy 250.19 184.15))
@@ -13619,7 +13702,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "94e14037-3c26-5747-b592-83d6acb375ab")
+		(uuid "e7199ebd-84d3-569f-8beb-0266d942913b")
 	)
 	(symbol
 		(lib_id "single_driver:GND")
@@ -13631,8 +13714,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "4e78ef4f-a795-5307-9b52-74b73b011b20")
-		(property "Reference" "#PWR41"
+		(uuid "94f9a735-7a1f-5bbc-981e-fe050457708b")
+		(property "Reference" "#PWR42"
 			(at 252.73 182.88 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13689,12 +13772,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "cc671e1f-cae2-5ed5-b8cf-858381ba0d4d")
+			(uuid "05177b1a-1203-5991-9d68-6e03d1525b2e")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR41")
+					(reference "#PWR42")
 					(unit 1)
 				)
 			)
@@ -13706,7 +13789,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "9a8748c7-3cc7-5c4a-b18d-fe210171a33e")
+		(uuid "7a670c1a-243d-5209-b355-e938b8a263c2")
 	)
 	(symbol
 		(lib_id "single_driver:GND")
@@ -13718,8 +13801,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "18b09e39-1e65-5228-9058-db0964deb377")
-		(property "Reference" "#PWR42"
+		(uuid "e99ed605-4486-5120-a8d0-ae6321bac2e7")
+		(property "Reference" "#PWR43"
 			(at 260.35 182.88 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13776,12 +13859,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "bd03e099-928a-5b9b-8c06-bafc0c52834a")
+			(uuid "e35cd610-028e-5252-8842-17699e373f0c")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR42")
+					(reference "#PWR43")
 					(unit 1)
 				)
 			)
@@ -13793,7 +13876,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "5e0dd1bb-a468-576f-ab86-ed8952363a6f")
+		(uuid "d449fadb-20bf-507f-9d7f-2585489fbf69")
 	)
 	(wire
 		(pts (xy 241.3 125.73) (xy 233.68 125.73))
@@ -13801,7 +13884,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "d449fadb-20bf-507f-9d7f-2585489fbf69")
+		(uuid "7873ac02-04c3-5b5c-b791-7b9c5da2329d")
 	)
 	(wire
 		(pts (xy 241.3 128.27) (xy 233.68 128.27))
@@ -13809,7 +13892,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "7873ac02-04c3-5b5c-b791-7b9c5da2329d")
+		(uuid "f7f6ac70-379b-53ad-9bd5-b383eb70c5e3")
 	)
 	(wire
 		(pts (xy 233.68 123.19) (xy 233.68 128.27))
@@ -13817,7 +13900,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f7f6ac70-379b-53ad-9bd5-b383eb70c5e3")
+		(uuid "52bcb037-9533-5d3c-8c08-18d69caa920e")
 	)
 	(wire
 		(pts (xy 233.68 123.19) (xy 233.68 120.65))
@@ -13825,19 +13908,19 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "52bcb037-9533-5d3c-8c08-18d69caa920e")
+		(uuid "1381e849-7cd6-5a1b-b357-8a550fc3fc67")
 	)
 	(junction
 		(at 233.68 123.19)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "052608a6-b6d4-5b4b-94a9-29e94aa5018a")
+		(uuid "551d74fd-eff1-5e9e-bff8-ec8959ce990d")
 	)
 	(junction
 		(at 233.68 125.73)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "551d74fd-eff1-5e9e-bff8-ec8959ce990d")
+		(uuid "caffdbdc-7090-5eb6-aa1c-8cd5611fa75b")
 	)
 	(symbol
 		(lib_id "single_driver:+3V3")
@@ -13849,8 +13932,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "a5ec4815-cc7e-5d6f-b281-9a2f7f2c6e74")
-		(property "Reference" "#PWR43"
+		(uuid "b9cdbdab-d749-5e1a-a2f4-5ae1d2c8105f")
+		(property "Reference" "#PWR44"
 			(at 236.22 119.38 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13907,12 +13990,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "f92bc2de-07cb-51d9-9cef-ce93936e9600")
+			(uuid "aee3a674-5bc4-5f4e-8063-0b392816453a")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR43")
+					(reference "#PWR44")
 					(unit 1)
 				)
 			)
@@ -13924,7 +14007,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "75d477fd-76e4-590c-b636-b2263a18eb4e")
+		(uuid "09fcb2f0-6876-518a-9d42-52ead54a7eba")
 	)
 	(wire
 		(pts (xy 266.7 113.03) (xy 271.78 113.03))
@@ -13932,7 +14015,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "09fcb2f0-6876-518a-9d42-52ead54a7eba")
+		(uuid "dea1e9ab-fecd-5c63-a5ba-d1dbebde32af")
 	)
 	(wire
 		(pts (xy 271.78 110.49) (xy 271.78 113.03))
@@ -13940,7 +14023,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "dea1e9ab-fecd-5c63-a5ba-d1dbebde32af")
+		(uuid "0e4fcc2e-e0d1-5ff9-81f8-4ee05c4b4e7a")
 	)
 	(wire
 		(pts (xy 271.78 110.49) (xy 271.78 107.95))
@@ -13948,13 +14031,13 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0e4fcc2e-e0d1-5ff9-81f8-4ee05c4b4e7a")
+		(uuid "0f63bbce-d892-5a47-9da5-405fd7a8adbd")
 	)
 	(junction
 		(at 271.78 110.49)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "e720952c-caad-5a61-8609-85677dc11238")
+		(uuid "729829e0-066e-5310-b06a-99c27b54efa7")
 	)
 	(symbol
 		(lib_id "single_driver:VBAT")
@@ -13966,8 +14049,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "2d0e14b4-028a-5560-879f-6eab2be1c513")
-		(property "Reference" "#PWR44"
+		(uuid "4c51c6af-c62c-50cd-93c6-2538b8e880e1")
+		(property "Reference" "#PWR45"
 			(at 274.32 106.68 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14024,12 +14107,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "350d1b5b-db10-50ab-aa1b-ff9e6dfc94af")
+			(uuid "ef2051e2-112d-5413-8aa9-5a7b1f70af0d")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR44")
+					(reference "#PWR45")
 					(unit 1)
 				)
 			)
@@ -14044,7 +14127,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "1f86108c-2114-5f7b-853c-fcdd28fd0175")
+		(uuid "f72bd80a-f119-572d-9662-6ef6d95a53dc")
 	)
 	(symbol
 		(lib_id "single_driver:C")
@@ -14056,7 +14139,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "1b21025d-1778-5e05-803c-d3da1a3d12c2")
+		(uuid "38ef22b4-7601-53bf-a76f-edd534a2bc19")
 		(property "Reference" "C1"
 			(at 223.52 209.55 0)
 			(show_name no)
@@ -14135,10 +14218,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "94e54108-748e-5ba5-9c32-449a4fbafa67")
+			(uuid "1583fa3a-0b7e-5052-b81b-edc7f23aee2f")
 		)
 		(pin "2"
-			(uuid "7300904c-2049-5833-8365-e0edfe8536c3")
+			(uuid "6bd1048a-8d24-5935-8cfa-0955307cce56")
 		)
 		(instances
 			(project "single_driver"
@@ -14155,7 +14238,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "d70b2121-f0e2-5d08-be70-915154209ba4")
+		(uuid "1c85efe7-7088-5986-b382-a1d9acb87fe0")
 	)
 	(label "CPH"
 		(at 220.98 204.47 90)
@@ -14165,7 +14248,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "c117f9dd-38db-5c1c-94db-f4523d1d7065")
+		(uuid "038cb37d-7be1-5ad7-8ff5-084e00db0b85")
 	)
 	(wire
 		(pts (xy 220.98 214.63) (xy 220.98 217.17))
@@ -14173,7 +14256,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "876d6a19-560b-5dcf-b532-212504a906ab")
+		(uuid "44beff3d-88bb-544e-b9e7-a521b38ec808")
 	)
 	(label "CPL"
 		(at 220.98 217.17 270)
@@ -14183,7 +14266,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "fc624b62-2151-5639-bcab-8753a5fe10ae")
+		(uuid "ca6d26df-21c4-547f-9f09-38c922ab7214")
 	)
 	(symbol
 		(lib_id "single_driver:C")
@@ -14195,7 +14278,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "52282ee0-6862-54d0-b17f-eeace04bf2f6")
+		(uuid "332c06c5-66a5-5f63-801d-53b37af750f8")
 		(property "Reference" "C2"
 			(at 236.22 209.55 0)
 			(show_name no)
@@ -14274,10 +14357,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "b406d67a-c5c3-5ddf-8472-090d023012f3")
+			(uuid "2c542d1e-8060-54a4-ac30-79c2620762c0")
 		)
 		(pin "2"
-			(uuid "b33f2199-2f0f-5602-91e6-5cbd053cdab0")
+			(uuid "04f26176-f253-5994-9ea0-b29b72a12c34")
 		)
 		(instances
 			(project "single_driver"
@@ -14294,7 +14377,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "e3d0b1aa-84c9-521e-b5ab-47363e024eee")
+		(uuid "d7e086b3-5642-5ea1-8013-8763ede67dcd")
 	)
 	(symbol
 		(lib_id "single_driver:VBAT")
@@ -14306,8 +14389,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "d6060631-5d20-540f-a844-1d6a399feddf")
-		(property "Reference" "#PWR45"
+		(uuid "7a1e217e-74b4-5836-93c0-3a70fe04ab7c")
+		(property "Reference" "#PWR46"
 			(at 236.22 203.2 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14364,12 +14447,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "6eea5c57-f92a-5f1b-9ac3-84e8b1fe296e")
+			(uuid "f8e70db6-e4d6-5d88-8da4-3a1767f3c88e")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR45")
+					(reference "#PWR46")
 					(unit 1)
 				)
 			)
@@ -14381,7 +14464,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "a8bfd6cd-3b38-5501-acce-06af77a93bc7")
+		(uuid "e34e576e-3175-5e3b-b3b5-c50a898e26d3")
 	)
 	(label "VCP"
 		(at 233.68 217.17 270)
@@ -14391,7 +14474,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "0f4543ba-9ee1-50df-9754-49595d191d0d")
+		(uuid "603de49e-cfe3-5952-a064-265ef490840f")
 	)
 	(symbol
 		(lib_id "single_driver:C")
@@ -14403,7 +14486,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "831413e2-794d-5e59-befb-06776d83f145")
+		(uuid "f06253a1-6c8c-5ff0-ba0a-00bde0d85af7")
 		(property "Reference" "C3"
 			(at 248.92 209.55 0)
 			(show_name no)
@@ -14482,10 +14565,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "25066fe4-7b7d-503e-80e8-8dea8c3843df")
+			(uuid "6e956555-bd69-53bf-b621-5834e108896c")
 		)
 		(pin "2"
-			(uuid "e2a4bf96-ed03-5837-8d93-e1b8ca2b3e15")
+			(uuid "95868413-54f6-5b9d-85e2-3bf36fbeec6d")
 		)
 		(instances
 			(project "single_driver"
@@ -14502,7 +14585,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "97ab975b-497e-5baa-bf0b-c32ed3a53d5d")
+		(uuid "5a9d7c9f-de29-544b-9ea3-f6b2abea1357")
 	)
 	(symbol
 		(lib_id "single_driver:VBAT")
@@ -14514,8 +14597,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "73ad37ad-6a57-5956-a41a-d530da73e039")
-		(property "Reference" "#PWR46"
+		(uuid "8d069664-3022-5697-8b19-4d0467c411c3")
+		(property "Reference" "#PWR47"
 			(at 248.92 203.2 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14572,12 +14655,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "78c65dca-c1f0-509e-a60c-bade944e3d74")
+			(uuid "777606d6-cdb6-5636-adfd-0a365862b2b5")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR46")
+					(reference "#PWR47")
 					(unit 1)
 				)
 			)
@@ -14589,7 +14672,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "a587772b-c0f9-53cc-94ca-b02b8383c45c")
+		(uuid "f90a4208-4aad-5ef2-a1f2-085b83903717")
 	)
 	(symbol
 		(lib_id "single_driver:GND")
@@ -14601,8 +14684,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "8fb269c6-a530-5b7d-a104-5e4e1d763249")
-		(property "Reference" "#PWR47"
+		(uuid "3201cba5-b395-5a6b-822f-82a2b3cabd55")
+		(property "Reference" "#PWR48"
 			(at 248.92 215.9 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14659,12 +14742,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "90feb406-fbef-519a-8465-1c0a59c98840")
+			(uuid "e3c9ce1f-6c30-5528-a089-ada9861a3559")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR47")
+					(reference "#PWR48")
 					(unit 1)
 				)
 			)
@@ -14680,7 +14763,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "d33d86d0-b077-5b5c-b970-e2cfa0209e56")
+		(uuid "a6b92ed0-e355-59dc-b964-2cf26de9e840")
 		(property "Reference" "C4"
 			(at 261.62 209.55 0)
 			(show_name no)
@@ -14759,10 +14842,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "f68c2bc3-6824-55ac-8785-276bd4514176")
+			(uuid "84680b34-862e-5870-8b9f-fb21b25f3fc4")
 		)
 		(pin "2"
-			(uuid "6ed368d1-aa5d-58c4-9874-3905ab5da416")
+			(uuid "dbb456c6-9c87-525d-82b3-107087561eab")
 		)
 		(instances
 			(project "single_driver"
@@ -14779,7 +14862,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "9784e313-d3df-55be-98c4-d51f17e629e5")
+		(uuid "e7c453f2-07d7-523e-b849-ce7fc230382e")
 	)
 	(symbol
 		(lib_id "single_driver:VBAT")
@@ -14791,8 +14874,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "0c918d06-7944-58d0-bd1c-e73c2b3445d1")
-		(property "Reference" "#PWR48"
+		(uuid "e50dfb15-ef22-5012-92e4-eab263b70443")
+		(property "Reference" "#PWR49"
 			(at 261.62 203.2 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14849,12 +14932,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "bc7dcfb3-0c55-504b-82b5-5f7d7c262175")
+			(uuid "81821acd-1568-5af7-84b0-ced117cc3b63")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR48")
+					(reference "#PWR49")
 					(unit 1)
 				)
 			)
@@ -14866,7 +14949,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "195d1ca1-cecd-5b7a-9676-be6a712f8424")
+		(uuid "12ba783d-ac29-5981-901f-fce38c40c5b0")
 	)
 	(symbol
 		(lib_id "single_driver:GND")
@@ -14878,8 +14961,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "cd7ea429-4533-547b-91b1-db695b32957d")
-		(property "Reference" "#PWR49"
+		(uuid "77719b8d-3b3a-5fb2-844d-4fe9a3ae87bc")
+		(property "Reference" "#PWR50"
 			(at 261.62 215.9 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14936,12 +15019,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "8f5ca215-6808-5daf-81e3-6280bf65ed46")
+			(uuid "9644dfd2-e3e2-5831-aa34-1287dfa32be9")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR49")
+					(reference "#PWR50")
 					(unit 1)
 				)
 			)
@@ -14957,7 +15040,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "61f57220-af52-5e1b-9897-73013419ed35")
+		(uuid "0d297b5a-5820-5cd4-ab95-168a12f55d93")
 		(property "Reference" "C5"
 			(at 274.32 209.55 0)
 			(show_name no)
@@ -15036,10 +15119,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "aa010693-ee6b-5bd0-98f7-dd13dea6317c")
+			(uuid "67c81aba-a072-5bb5-a7a5-9862a690d06c")
 		)
 		(pin "2"
-			(uuid "8b174e5f-8c36-5a09-9baa-3b4c09c9ece4")
+			(uuid "86fda588-1b35-543b-80e3-b82002c20d22")
 		)
 		(instances
 			(project "single_driver"
@@ -15056,7 +15139,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "b8b30c36-cde1-5c73-ad51-360097d15988")
+		(uuid "68b1b1d6-5524-501a-bf21-66533572f4eb")
 	)
 	(symbol
 		(lib_id "single_driver:+3V3")
@@ -15068,8 +15151,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "d99dc664-89bd-51df-a501-cb5b3f25f004")
-		(property "Reference" "#PWR50"
+		(uuid "30b75bc2-6573-5aa6-8e7d-c3436f3e22ee")
+		(property "Reference" "#PWR51"
 			(at 274.32 203.2 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15126,12 +15209,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "37e6569e-3dac-5717-94dc-9d6dd34726d4")
+			(uuid "f61dacf9-774c-5db4-9cd7-e42257d32775")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR50")
+					(reference "#PWR51")
 					(unit 1)
 				)
 			)
@@ -15143,7 +15226,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "4821464b-03a2-57c9-baba-49daf06a0875")
+		(uuid "60af2dad-9f3c-57d9-ad52-168fa20cddc3")
 	)
 	(symbol
 		(lib_id "single_driver:GND")
@@ -15155,8 +15238,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "dc19c53b-f49d-5c45-bbb4-0e33708ac753")
-		(property "Reference" "#PWR51"
+		(uuid "a9cbf6df-7ee3-5aee-ae96-678850986d2a")
+		(property "Reference" "#PWR52"
 			(at 274.32 215.9 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15213,12 +15296,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "0601dc2b-df3f-584c-b42a-354a4879a4f3")
+			(uuid "3d0e4db6-7fcf-56df-a212-879dd88f42b8")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR51")
+					(reference "#PWR52")
 					(unit 1)
 				)
 			)
@@ -15234,7 +15317,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "a78fe654-34f2-5f67-95f3-12229ec2b126")
+		(uuid "a3e1a749-5b65-5a80-8d4b-c09b58a1868d")
 		(property "Reference" "C6"
 			(at 287.02 209.55 0)
 			(show_name no)
@@ -15313,10 +15396,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "c9dddf55-458d-5c18-b12f-35dae7179665")
+			(uuid "faf1d391-88af-581f-b9db-c86a39e067fd")
 		)
 		(pin "2"
-			(uuid "ec7154e2-bb34-5691-8c75-a7325e17c495")
+			(uuid "2e42dd02-9b9b-5b87-9654-f0757aeaa90b")
 		)
 		(instances
 			(project "single_driver"
@@ -15333,7 +15416,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "ed6a4557-19d2-59cd-a337-bef7591304f1")
+		(uuid "b24151bc-a4a6-5ddf-8b38-2d4734c61c0b")
 	)
 	(label "DVDD"
 		(at 284.48 204.47 90)
@@ -15343,7 +15426,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "968f119b-35dc-56ff-af39-0ed130639cb4")
+		(uuid "00ab2c21-868c-53e7-bf7a-c3b464621f4e")
 	)
 	(wire
 		(pts (xy 284.48 214.63) (xy 284.48 217.17))
@@ -15351,7 +15434,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "b47012be-2893-5612-95ca-8ab1d8b84e7c")
+		(uuid "5d4e167c-09ab-5bfd-8272-871416bcda46")
 	)
 	(symbol
 		(lib_id "single_driver:GND")
@@ -15363,8 +15446,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "22253888-ad39-520b-a541-5e20672d773c")
-		(property "Reference" "#PWR52"
+		(uuid "dd18ee60-6ab9-5d3d-8fbd-61df729abeec")
+		(property "Reference" "#PWR53"
 			(at 287.02 215.9 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15421,12 +15504,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "ba414c52-2c3a-5069-b909-5644562c0e45")
+			(uuid "1b24131f-fac4-51ed-a94b-f903b4d61940")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR52")
+					(reference "#PWR53")
 					(unit 1)
 				)
 			)
@@ -15442,7 +15525,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "f7e7cb4e-351e-5100-9fa5-3890a3ba3816")
+		(uuid "e378f7ff-bf25-5d0e-b679-50f7e434bbfa")
 		(property "Reference" "Q1"
 			(at 307.34 53.34 0)
 			(show_name no)
@@ -15521,31 +15604,31 @@
 			)
 		)
 		(pin "1"
-			(uuid "d551f559-b730-5128-95fb-03828fd8b53b")
+			(uuid "d7ef8be4-a097-5f17-b824-34682911670e")
 		)
 		(pin "2"
-			(uuid "fb66a247-3574-5318-aad5-dc2184804f4f")
+			(uuid "8470218a-bcf9-5a08-ace5-da90bd0ca184")
 		)
 		(pin "3"
-			(uuid "721392d4-f03b-5ee1-9cf0-96c9a8deaf1b")
+			(uuid "4e1d2212-fa3f-5109-abac-a45b4a1d5767")
 		)
 		(pin "4"
-			(uuid "42bcb794-59cc-5e61-a51a-aa5e4fac02e9")
+			(uuid "7917171e-55cf-5051-b163-e755b4740e56")
 		)
 		(pin "5"
-			(uuid "0c184253-215e-51ab-9f77-0a9d8914a33a")
+			(uuid "8f1b74a9-be4d-5031-b712-1700e54900ff")
 		)
 		(pin "6"
-			(uuid "3beea960-24fb-56e0-aa40-63712b1a553c")
+			(uuid "4780f809-32c6-5555-ab34-39cec2b5a045")
 		)
 		(pin "7"
-			(uuid "54e7a4ef-a762-5991-a528-ab40909d00fa")
+			(uuid "137e5a67-e43c-5f4d-b7d4-3e76cc664c7d")
 		)
 		(pin "8"
-			(uuid "7252a74e-6862-5620-8128-c874eebed81d")
+			(uuid "bcdfd9e8-cc81-5675-913b-f6a6997c8d1d")
 		)
 		(pin "9"
-			(uuid "1925fa60-4d17-50f8-9d05-3ed8b5653315")
+			(uuid "6ede959a-b1b7-538b-aa0d-4f10f816623c")
 		)
 		(instances
 			(project "single_driver"
@@ -15562,7 +15645,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "89a8e03d-913a-5701-8ed9-d04b478ad45d")
+		(uuid "64de66fb-2ff9-5b9d-8c11-c459efb25b9f")
 	)
 	(label "SHA"
 		(at 312.42 71.12 270)
@@ -15572,7 +15655,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "58e8c935-1f3e-5b71-be03-4bbdc31c7fcf")
+		(uuid "b3ab7a3a-e5d3-591f-a9e2-ca7c89af8b85")
 	)
 	(wire
 		(pts (xy 312.42 58.42) (xy 312.42 55.88))
@@ -15580,7 +15663,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "dce35916-dbe5-5075-aa57-f7fe224d860c")
+		(uuid "e1010409-b419-570b-b515-5d03fc889728")
 	)
 	(symbol
 		(lib_id "single_driver:VBAT")
@@ -15592,8 +15675,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "dbeea681-11cd-5cd9-bed0-5bd36e7542b1")
-		(property "Reference" "#PWR53"
+		(uuid "3aa894af-7ca1-5f19-9b73-e2d7fe5c600f")
+		(property "Reference" "#PWR54"
 			(at 314.96 54.61 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15650,12 +15733,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "1a6a5a57-af93-5347-9a9f-bb6b9ed8e401")
+			(uuid "2399a8cf-a3b2-51e0-9303-dc15b32d20ac")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR53")
+					(reference "#PWR54")
 					(unit 1)
 				)
 			)
@@ -15671,7 +15754,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "85e107fe-71e3-582b-8c3e-64e28d7a9b27")
+		(uuid "f776a79a-cbc1-5417-b4b7-c215d4f99dc0")
 		(property "Reference" "R1"
 			(at 297.18 59.69 0)
 			(show_name no)
@@ -15748,10 +15831,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "59eab418-7a8a-552e-ad42-8b4c5ba88a2b")
+			(uuid "96a1e65c-4e7f-5b68-8081-6a832850a010")
 		)
 		(pin "2"
-			(uuid "1797e81b-d8bf-5af9-b00f-807139b7e57e")
+			(uuid "a4795002-63c2-546a-84bf-60583d2b1d32")
 		)
 		(instances
 			(project "single_driver"
@@ -15768,7 +15851,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c5361105-3a38-50dd-a539-076ac97f5ffe")
+		(uuid "3faa0824-6ed3-5c10-8035-2dcdf5053cd2")
 	)
 	(label "GHA"
 		(at 290.83 63.5 180)
@@ -15778,7 +15861,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "754a0282-226b-51aa-aebd-8bb27df5ff6a")
+		(uuid "ad149128-7404-55dc-8f5c-5d3653dbf2eb")
 	)
 	(wire
 		(pts (xy 300.99 63.5) (xy 304.8 63.5))
@@ -15786,7 +15869,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0deeb0e1-6587-59b0-916f-c2368ae3382b")
+		(uuid "e5deba00-e889-5fff-a470-eedc0d24a2fc")
 	)
 	(symbol
 		(lib_id "single_driver:AON7544")
@@ -15798,7 +15881,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "12d86229-bcc3-5cd9-a61a-5cb32461e0fc")
+		(uuid "a185b81c-6a1a-51b7-96a1-e406899af801")
 		(property "Reference" "Q2"
 			(at 307.34 81.28 0)
 			(show_name no)
@@ -15877,31 +15960,31 @@
 			)
 		)
 		(pin "1"
-			(uuid "e5012c70-abd2-532b-8cbb-23dafcbdd8d5")
+			(uuid "3795cc1a-defd-52b2-ae7e-127b172365e0")
 		)
 		(pin "2"
-			(uuid "9a0905e5-11b7-5a8c-b205-4c54f1c417fd")
+			(uuid "a1fa15ec-1e1c-5a9c-84a6-804ad704da2d")
 		)
 		(pin "3"
-			(uuid "d709e690-6b26-57e3-beab-96c429131abe")
+			(uuid "d04a8512-e2e7-5461-9f73-a918ae304f31")
 		)
 		(pin "4"
-			(uuid "8f1f36d7-30a4-539a-9c1d-e6df217039a3")
+			(uuid "ba5e3906-21f1-58e0-b5b1-73b3933235a2")
 		)
 		(pin "5"
-			(uuid "b7ccf155-8689-5bd8-9ce8-33f0958b26d5")
+			(uuid "991d7111-2ce1-5811-a358-02ca618e205e")
 		)
 		(pin "6"
-			(uuid "82b2ab0c-b203-5055-9a2a-312ac17a2ffb")
+			(uuid "0d7ef939-5829-544e-b9a7-fc2979309e21")
 		)
 		(pin "7"
-			(uuid "eee94020-1482-5fce-b606-a399aad6c11a")
+			(uuid "5f119a2a-dee8-501d-80e3-7ac43d64142a")
 		)
 		(pin "8"
-			(uuid "62953a1c-f955-5d47-b879-ef85e191981a")
+			(uuid "b4f3f7b4-1082-5c72-bed1-a4d1c4fc6e54")
 		)
 		(pin "9"
-			(uuid "5ad5c340-0a88-5f09-8719-a35d6ed093a6")
+			(uuid "93559e22-edca-5442-afb9-2358fed1a3bf")
 		)
 		(instances
 			(project "single_driver"
@@ -15918,7 +16001,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "16ed5464-b2c1-5e47-a1dd-b9a27528f8bf")
+		(uuid "390b532d-a393-5938-a053-73876de22ca0")
 	)
 	(label "SPA"
 		(at 312.42 99.06 270)
@@ -15928,7 +16011,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "13f3b94f-90c7-57e7-8925-690472110c35")
+		(uuid "e93fc702-09ac-5352-85c9-5a9f3437df0d")
 	)
 	(wire
 		(pts (xy 312.42 86.36) (xy 312.42 83.82))
@@ -15936,7 +16019,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "70a2340a-5ccd-55f8-b727-8c8cb5b4976a")
+		(uuid "3a4e6d0f-616d-51f1-bd77-1947e8a64a77")
 	)
 	(label "SHA"
 		(at 312.42 83.82 90)
@@ -15946,7 +16029,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "b0932beb-0808-5768-8106-0b1e8a160d0f")
+		(uuid "6de2f2b7-8ebc-593b-afc9-55550bb350ee")
 	)
 	(symbol
 		(lib_id "single_driver:R")
@@ -15958,7 +16041,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "76efa2d6-a0d9-51e8-8526-cf2141d2e039")
+		(uuid "c885d42e-dae0-56c3-bb62-bbc49e29031e")
 		(property "Reference" "R2"
 			(at 297.18 87.63 0)
 			(show_name no)
@@ -16035,10 +16118,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "87fc8a12-b329-5afc-a883-ecb109e89319")
+			(uuid "c2e15d74-3a79-5062-a21a-771e1d637a25")
 		)
 		(pin "2"
-			(uuid "70999aa7-7e67-5c40-a63b-1601db1c26ed")
+			(uuid "54809695-054b-5132-b963-52144466cb91")
 		)
 		(instances
 			(project "single_driver"
@@ -16055,7 +16138,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c6f21015-315f-5291-a6e4-3f1eb08152a2")
+		(uuid "a62533ed-0c65-5f6a-83aa-c00bd40f83b8")
 	)
 	(label "GLA"
 		(at 290.83 91.44 180)
@@ -16065,7 +16148,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "1f101f74-1f64-5636-ad72-43a5f7e689a4")
+		(uuid "03675295-b95a-5503-acdf-7e489dc7aac6")
 	)
 	(wire
 		(pts (xy 300.99 91.44) (xy 304.8 91.44))
@@ -16073,7 +16156,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "b02cba71-e29a-5d59-ade1-4ac273921f8c")
+		(uuid "5c5da5c4-85a5-5c9e-9233-60045580dd6a")
 	)
 	(symbol
 		(lib_id "single_driver:R_Shunt")
@@ -16085,7 +16168,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "c3c82783-dad3-58b2-b502-df49e79d7898")
+		(uuid "3b5c48ac-4433-589b-9399-1e0ed3ab9f65")
 		(property "Reference" "RS1"
 			(at 314.96 115.57 0)
 			(show_name no)
@@ -16164,10 +16247,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "69cf8b47-1126-5eeb-95d4-bad2e7b54ef3")
+			(uuid "28501fb3-c9c2-52dd-a306-e011d8042018")
 		)
 		(pin "2"
-			(uuid "21e55edf-79c3-58ed-a133-3dc1161a2c41")
+			(uuid "4ed5fefd-2ae9-5487-9022-9888d511156a")
 		)
 		(instances
 			(project "single_driver"
@@ -16184,7 +16267,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "12814446-67ce-5be5-aa3a-0b8ac9178e83")
+		(uuid "00da57b0-a289-59e7-a069-c56dfa22320a")
 	)
 	(label "SPA"
 		(at 312.42 110.49 90)
@@ -16194,7 +16277,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "7c5cb223-9691-5394-aab3-ef6ac119b1f9")
+		(uuid "fed20c17-98c6-5c4b-b5be-1d7c7681b6d6")
 	)
 	(wire
 		(pts (xy 312.42 120.65) (xy 312.42 123.19))
@@ -16202,7 +16285,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "2c6273d8-2001-5fde-96d4-bb78e8b05740")
+		(uuid "38d02375-1141-5032-8ef7-8212a803b850")
 	)
 	(symbol
 		(lib_id "single_driver:GND")
@@ -16214,8 +16297,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "39052dc5-22cb-533a-9f94-d4dbba37ab3a")
-		(property "Reference" "#PWR54"
+		(uuid "cd2d9827-3662-525f-a0f1-7afc6e101b93")
+		(property "Reference" "#PWR55"
 			(at 314.96 121.92 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16272,12 +16355,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "31c41615-265e-5fea-9212-bd610d764795")
+			(uuid "7f657136-55e6-525b-83ae-7fea1635a93e")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR54")
+					(reference "#PWR55")
 					(unit 1)
 				)
 			)
@@ -16293,7 +16376,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "919e9697-87d8-5fce-ae86-b0bedfeccb5d")
+		(uuid "77ddff3a-904d-5b7c-8ba9-a6a2fe9c36a6")
 		(property "Reference" "NT1"
 			(at 325.12 125.73 0)
 			(show_name no)
@@ -16370,10 +16453,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "f0d2c5fc-97b9-58d6-b2fc-edaf8b7ff38d")
+			(uuid "341aa1ac-8b96-5999-932c-5fb927ddf25d")
 		)
 		(pin "2"
-			(uuid "452399ad-3620-5fe0-8b4b-f8cc7a46aa0e")
+			(uuid "b30ceaee-88ff-5b90-af9d-06fbf1ea64e1")
 		)
 		(instances
 			(project "single_driver"
@@ -16390,7 +16473,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "7828ae36-a8e3-5e17-8829-cd066e4bd7cf")
+		(uuid "ec68d0f9-a9f2-5cdb-9f01-7cd5d54327f1")
 	)
 	(label "SNA"
 		(at 320.04 129.54 180)
@@ -16400,7 +16483,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "ef563541-56e1-5e76-8107-cddd41679b02")
+		(uuid "8ecc6c97-2930-5ae4-8176-63fe37e4bcf3")
 	)
 	(wire
 		(pts (xy 327.66 129.54) (xy 330.2 129.54))
@@ -16408,7 +16491,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "afc3607c-ec5c-570e-b46c-df6787a294d8")
+		(uuid "66b50872-19e3-5d58-99c7-0c167ff7e2c9")
 	)
 	(symbol
 		(lib_id "single_driver:GND")
@@ -16420,8 +16503,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "7ea545cd-a304-5b0d-8eac-4c768987cea0")
-		(property "Reference" "#PWR55"
+		(uuid "6df9540d-5315-54ec-a365-1071f737edab")
+		(property "Reference" "#PWR56"
 			(at 332.74 128.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16478,12 +16561,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "985720d0-a7c8-5e0f-9cb4-648be8940e03")
+			(uuid "aaa81f9d-55c6-59ff-a50e-6375456f6bbf")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR55")
+					(reference "#PWR56")
 					(unit 1)
 				)
 			)
@@ -16499,7 +16582,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "0e0ec773-43fd-5fa0-aa9c-f548e3897136")
+		(uuid "e4c2877e-46cc-59ac-b00c-65f06f1506d9")
 		(property "Reference" "C10"
 			(at 302.26 128.27 0)
 			(show_name no)
@@ -16578,10 +16661,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "b87c82f9-eb5c-5a35-9ebf-671940f94a4b")
+			(uuid "ce74f30e-30c2-5cc4-b22f-5ad6776eb937")
 		)
 		(pin "2"
-			(uuid "8028c7c7-fae4-5895-af5e-5a0dd524853c")
+			(uuid "62f0be4b-2b41-5266-9c77-533bfd75413f")
 		)
 		(instances
 			(project "single_driver"
@@ -16598,7 +16681,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "3a41632c-5e53-5864-8b95-c64ef0f15f55")
+		(uuid "39686cff-1a87-507c-b220-cc0de7baf4ca")
 	)
 	(label "SPA"
 		(at 299.72 123.19 90)
@@ -16608,7 +16691,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "46219c52-1a92-532e-9cb6-2d5f5dfc88ad")
+		(uuid "8e51db59-e49b-5549-98d2-96882d85b244")
 	)
 	(wire
 		(pts (xy 299.72 133.35) (xy 299.72 135.89))
@@ -16616,7 +16699,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "4e596baf-a34c-54af-b78c-e359d4024451")
+		(uuid "d3fffcfd-eebb-54e2-b949-3feee3da17aa")
 	)
 	(label "SNA"
 		(at 299.72 135.89 270)
@@ -16626,7 +16709,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "2dd705f3-7ca5-57a5-adac-d9ed966d89b6")
+		(uuid "d7bfc75e-a9a9-50de-86b9-7cf07f1ff7af")
 	)
 	(symbol
 		(lib_id "single_driver:C")
@@ -16638,7 +16721,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "c0247282-cc30-5920-9042-42f8fa439e6f")
+		(uuid "4a94f9b5-4847-51b7-867a-dbda642f280f")
 		(property "Reference" "C20"
 			(at 327.66 49.53 0)
 			(show_name no)
@@ -16717,10 +16800,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "6fdaa08f-1585-5070-b5d8-0b5c6ee2f205")
+			(uuid "68b58179-bdda-5037-9f2c-bc23674ad588")
 		)
 		(pin "2"
-			(uuid "ca3bc1d2-7bfb-5f54-a093-637d6560c37c")
+			(uuid "dccdb217-3607-593a-bd47-98ee175e3409")
 		)
 		(instances
 			(project "single_driver"
@@ -16737,7 +16820,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0f6feb4c-ade4-5200-ad9d-3741c3135d5b")
+		(uuid "e846aaf1-86e5-5d6c-a714-f06698ee69b9")
 	)
 	(symbol
 		(lib_id "single_driver:VBAT")
@@ -16749,8 +16832,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "6981d57b-a744-53e5-a9fd-81f81da6c282")
-		(property "Reference" "#PWR56"
+		(uuid "442f3868-f63d-54bd-9a73-b373ea280f17")
+		(property "Reference" "#PWR57"
 			(at 327.66 43.18 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16807,12 +16890,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "1954f789-18b6-5152-8c92-5f0d37c5b904")
+			(uuid "66be0992-7ea3-5210-8fb3-bc2c10342ad1")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR56")
+					(reference "#PWR57")
 					(unit 1)
 				)
 			)
@@ -16824,7 +16907,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0b5a7b87-33ea-57c7-8669-9bf4f1ce4ff4")
+		(uuid "3cf34afc-9b9c-547d-8455-d4e92d6bf7a1")
 	)
 	(symbol
 		(lib_id "single_driver:GND")
@@ -16836,8 +16919,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "df5bae3a-e2c1-5bc1-ae2e-14b09b77573d")
-		(property "Reference" "#PWR57"
+		(uuid "0d323aa5-40e6-5440-bd2b-2affc4e6df1c")
+		(property "Reference" "#PWR58"
 			(at 327.66 55.88 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16894,12 +16977,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "dca71843-db6d-543e-be73-b922c2e84841")
+			(uuid "c4852c9e-5185-5f9d-a7cb-dfc468e6918d")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR57")
+					(reference "#PWR58")
 					(unit 1)
 				)
 			)
@@ -16915,7 +16998,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "2047b0a3-23e6-5096-aaf8-b3f09984f55a")
+		(uuid "6558facf-6ec4-56c9-95c9-3266ac1112ca")
 		(property "Reference" "C21"
 			(at 327.66 74.93 0)
 			(show_name no)
@@ -16994,10 +17077,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "bacc3cde-30f4-57b1-b56f-a96f37fc0d61")
+			(uuid "d33b5e06-c1d8-5901-af51-ca2e0a167c86")
 		)
 		(pin "2"
-			(uuid "2f7cab5f-1ec2-5148-b613-50f8ffa36b95")
+			(uuid "780a9ab9-11e5-5a89-a234-fc741007b568")
 		)
 		(instances
 			(project "single_driver"
@@ -17014,7 +17097,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f1eedb15-175f-5ea6-b90a-8860f31c94c5")
+		(uuid "27c68ef2-c974-5bb3-b386-08af600a159c")
 	)
 	(symbol
 		(lib_id "single_driver:VBAT")
@@ -17026,8 +17109,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "ebf28e24-6149-592c-9c58-81b7e5e89b47")
-		(property "Reference" "#PWR58"
+		(uuid "97f5b8cc-1e15-5cb3-a593-eac7a2641482")
+		(property "Reference" "#PWR59"
 			(at 327.66 68.58 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17084,12 +17167,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "5ed51a22-8c33-5476-9c74-036ca47cdef7")
+			(uuid "6024679b-0396-58de-9e56-3e73db7a3dd3")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR58")
+					(reference "#PWR59")
 					(unit 1)
 				)
 			)
@@ -17101,7 +17184,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "bf059e10-74b3-5a40-a0a9-2d951cb9b358")
+		(uuid "3e922a8e-3b96-5b1b-a110-6c93043620f3")
 	)
 	(symbol
 		(lib_id "single_driver:GND")
@@ -17113,8 +17196,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "c128f652-b291-53d6-8b1e-6e33c326d68d")
-		(property "Reference" "#PWR59"
+		(uuid "7d7e6a45-f838-5b8e-bb4f-06c0c937036f")
+		(property "Reference" "#PWR60"
 			(at 327.66 81.28 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17171,12 +17254,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "7ea037a1-3e5f-58ae-989a-928da9f32935")
+			(uuid "29fa1e9e-3559-5bb2-91b2-a70c088bfb4f")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR59")
+					(reference "#PWR60")
 					(unit 1)
 				)
 			)
@@ -17192,7 +17275,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "f40a9369-e8ad-5f58-9c6b-f91aaba6f1c7")
+		(uuid "11070ede-7c8f-5873-b809-999d7f87265f")
 		(property "Reference" "J1"
 			(at 327.66 99.06 0)
 			(show_name no)
@@ -17271,7 +17354,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "8157cf1f-7d5e-5b6d-b048-b2bd339a8322")
+			(uuid "94cc580b-e19e-57eb-a883-6a6a25b3fe3d")
 		)
 		(instances
 			(project "single_driver"
@@ -17288,7 +17371,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "9912dc3e-bfef-520d-8b6e-c090bf2c223d")
+		(uuid "9d9cd550-3c49-58d5-b236-5640ffc02e99")
 	)
 	(label "SHA"
 		(at 317.5 101.6 180)
@@ -17298,7 +17381,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "47b6aa62-3c3b-53d4-9387-165cb5780324")
+		(uuid "1ac427f1-499f-5e0e-8d18-26f86c57bd42")
 	)
 	(symbol
 		(lib_id "single_driver:AON7544")
@@ -17310,7 +17393,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "0b0d6e06-62dd-5832-8b4d-b319e6c647ca")
+		(uuid "12087470-6599-5895-b4c7-b7ab8e72c557")
 		(property "Reference" "Q3"
 			(at 342.9 53.34 0)
 			(show_name no)
@@ -17389,31 +17472,31 @@
 			)
 		)
 		(pin "1"
-			(uuid "18b774b0-f2ca-5777-9aa6-c44f3bca3f65")
+			(uuid "3ce7fc95-9406-5db2-ae81-61fd2eff6bf6")
 		)
 		(pin "2"
-			(uuid "e4e4d3d2-527f-5ae8-8cb5-f4a50af44671")
+			(uuid "37a7a3af-8743-5f7d-80d4-70f46ed52dd5")
 		)
 		(pin "3"
-			(uuid "be17c90e-7880-52e5-b566-eea613c5d53b")
+			(uuid "19c679bd-a641-582d-9eb7-b1f1c7538d2a")
 		)
 		(pin "4"
-			(uuid "37ee47c2-8278-5723-9e06-6d3b89511cd7")
+			(uuid "731c3c50-8603-599d-b5f2-bca27b4849f6")
 		)
 		(pin "5"
-			(uuid "92e00ecb-f809-5054-bd8e-22d783307228")
+			(uuid "58d5665e-7b04-5518-950c-0338f4d8db4b")
 		)
 		(pin "6"
-			(uuid "383ceff8-8387-5778-8d26-81593dfbe0d4")
+			(uuid "729f5303-fcb0-5211-9c09-447c2918ada3")
 		)
 		(pin "7"
-			(uuid "02065246-ec27-56c6-94a8-2b631957a983")
+			(uuid "f139922a-9d57-5823-bf5b-aa5931d7c4a4")
 		)
 		(pin "8"
-			(uuid "ba1e0436-8897-5ce4-bc0d-abf10a5787ae")
+			(uuid "f2a31a56-634f-5deb-a94f-789ab389f387")
 		)
 		(pin "9"
-			(uuid "646c116a-789e-5080-8e08-dcbefbf1467f")
+			(uuid "207224d5-df85-57a2-b9b3-9df370d9c1da")
 		)
 		(instances
 			(project "single_driver"
@@ -17430,7 +17513,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "16f83a05-ba81-552e-9fc4-01b9efb0112a")
+		(uuid "f4fb3d99-4467-51a4-9119-860cba9d846d")
 	)
 	(label "SHB"
 		(at 347.98 71.12 270)
@@ -17440,7 +17523,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "ca5db4df-eaa2-5a98-936c-27d58f7da8b1")
+		(uuid "86215df3-dddd-5e7e-a941-8a60054f29e6")
 	)
 	(wire
 		(pts (xy 347.98 58.42) (xy 347.98 55.88))
@@ -17448,7 +17531,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "534a3b58-c723-5954-8cfb-687571c84cc6")
+		(uuid "c20c1be5-0376-5aad-bebb-4148c1b58ef2")
 	)
 	(symbol
 		(lib_id "single_driver:VBAT")
@@ -17460,8 +17543,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "83bbe610-95cb-5518-80a2-45d892d35de6")
-		(property "Reference" "#PWR60"
+		(uuid "ce57df20-897b-5474-87ac-33eda159f294")
+		(property "Reference" "#PWR61"
 			(at 350.52 54.61 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17518,12 +17601,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "f7367322-2acc-56ef-8405-38a6e8a23d5d")
+			(uuid "45622966-df8c-571c-8b38-fd33d44a38d3")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR60")
+					(reference "#PWR61")
 					(unit 1)
 				)
 			)
@@ -17539,7 +17622,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "8155ff13-5026-5835-a465-cb511718f7b4")
+		(uuid "346ad7f8-290a-59fe-8ac0-b589a255c7f6")
 		(property "Reference" "R3"
 			(at 332.74 59.69 0)
 			(show_name no)
@@ -17616,10 +17699,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "867029ac-9259-589d-a8ff-1e1b2a8b8767")
+			(uuid "c4e1fce2-3559-59ae-a9c9-d5d8ced353ba")
 		)
 		(pin "2"
-			(uuid "f6722810-750d-5416-90c3-d26b0e7d3635")
+			(uuid "8706203f-00e2-51b5-bcde-511b53b73945")
 		)
 		(instances
 			(project "single_driver"
@@ -17636,7 +17719,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "e0ac731b-6130-51a8-a299-ee70305f9ecc")
+		(uuid "f8b03a10-2b8b-52a3-b400-671b89b1c9d5")
 	)
 	(label "GHB"
 		(at 326.39 63.5 180)
@@ -17646,7 +17729,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "fd872877-db47-5ffa-8540-214c21680d94")
+		(uuid "394ebc76-0f1a-59c3-b2a4-96bbeaed1c21")
 	)
 	(wire
 		(pts (xy 336.55 63.5) (xy 340.36 63.5))
@@ -17654,7 +17737,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "21ad663b-e39d-564a-936b-d97c2fcece9b")
+		(uuid "12084ef8-8954-5893-a071-035b21d309e4")
 	)
 	(symbol
 		(lib_id "single_driver:AON7544")
@@ -17666,7 +17749,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "a65a4dc5-484f-5732-a220-65b10f37be79")
+		(uuid "253055aa-c1bd-5139-8203-eb432958d155")
 		(property "Reference" "Q4"
 			(at 342.9 81.28 0)
 			(show_name no)
@@ -17745,31 +17828,31 @@
 			)
 		)
 		(pin "1"
-			(uuid "6fcce52f-a267-5423-aca4-f3b229482d3c")
+			(uuid "f01afc1f-78d6-58c8-ad83-f010e0cf1d2b")
 		)
 		(pin "2"
-			(uuid "cbe47438-25d6-5cd3-a397-e3c3b8fda301")
+			(uuid "75c075c4-cb22-5814-9abe-0c36257348eb")
 		)
 		(pin "3"
-			(uuid "0c2b5632-b04d-5e1b-a9f2-17587782a985")
+			(uuid "58caa1d2-bc7a-548c-a8cf-015172bffab0")
 		)
 		(pin "4"
-			(uuid "380c5abf-9865-551c-be03-34d5e1578e79")
+			(uuid "42e0c7df-3e26-5533-8ce8-fe860a323368")
 		)
 		(pin "5"
-			(uuid "23f32002-e0c8-5f46-a5b8-89f403de27e1")
+			(uuid "ea311f94-d198-5c61-a99b-dbc19e78b858")
 		)
 		(pin "6"
-			(uuid "bb3759eb-81fa-54eb-bf4d-d2b262cabf57")
+			(uuid "1d493a7b-2986-5177-87ba-a6ea103092d2")
 		)
 		(pin "7"
-			(uuid "f627f61e-4de6-5382-8344-ecb51c141e12")
+			(uuid "4db069bc-944f-578e-bfd7-56e0beeee09f")
 		)
 		(pin "8"
-			(uuid "3939b405-ab2a-51d9-8f09-9821810d458b")
+			(uuid "a2339716-f364-5489-8ffd-eb21266d495d")
 		)
 		(pin "9"
-			(uuid "f04430db-78c8-5857-a6ff-5e3bbe7c6072")
+			(uuid "56819852-2f9f-51ec-be02-500ee6028aa0")
 		)
 		(instances
 			(project "single_driver"
@@ -17786,7 +17869,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "79b3bf58-09d1-5322-9003-4fee30283cb2")
+		(uuid "e7fde428-695a-5445-9571-3c169a9036e1")
 	)
 	(label "SPB"
 		(at 347.98 99.06 270)
@@ -17796,7 +17879,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "8262ac25-ef2a-5d03-bcf8-4813a1f2161e")
+		(uuid "716001c1-afc5-5268-af86-27b87916511e")
 	)
 	(wire
 		(pts (xy 347.98 86.36) (xy 347.98 83.82))
@@ -17804,7 +17887,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "9e379cdc-da6b-532f-9cb9-99b5f05d027e")
+		(uuid "c97763a6-8159-5cc6-82b5-3e29bba7a571")
 	)
 	(label "SHB"
 		(at 347.98 83.82 90)
@@ -17814,7 +17897,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "0e710151-50d3-5810-bdcb-4ace63f76b26")
+		(uuid "2e46a9c3-e24e-5cad-badc-851ce9b96fcc")
 	)
 	(symbol
 		(lib_id "single_driver:R")
@@ -17826,7 +17909,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "5cdbcdc2-7dd9-5eb1-9d15-3e89b3d2e9f2")
+		(uuid "ef440927-f552-5052-95b2-554966977eca")
 		(property "Reference" "R4"
 			(at 332.74 87.63 0)
 			(show_name no)
@@ -17903,10 +17986,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "7702c6b1-7bee-5225-a81d-82510bdb34bc")
+			(uuid "67315e0b-8c8d-5706-812a-8f44e38277c3")
 		)
 		(pin "2"
-			(uuid "68329db2-6b07-58b2-9dbe-902f3c45b6b3")
+			(uuid "be09ae44-2b2b-50bf-acb6-c1088a12c245")
 		)
 		(instances
 			(project "single_driver"
@@ -17923,7 +18006,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0dd47b9c-5a51-57b7-87f4-f6c07bacb08a")
+		(uuid "ff2d2040-8b64-5f2c-b783-d32af97b9b9d")
 	)
 	(label "GLB"
 		(at 326.39 91.44 180)
@@ -17933,7 +18016,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "512f717c-05e5-5516-85b9-54ba069eb80b")
+		(uuid "89e4534d-a632-5a7b-b598-090d3b252d7f")
 	)
 	(wire
 		(pts (xy 336.55 91.44) (xy 340.36 91.44))
@@ -17941,7 +18024,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "b07f8255-05e3-5d86-9d29-33adc1bf4f61")
+		(uuid "67eb3d6b-edf6-587c-9017-e77d0a8af607")
 	)
 	(symbol
 		(lib_id "single_driver:R_Shunt")
@@ -17953,7 +18036,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "a37c3c52-0324-5eec-a3f8-899d17fb1319")
+		(uuid "480e9ce0-bd95-54ab-a981-16ae45974887")
 		(property "Reference" "RS2"
 			(at 350.52 115.57 0)
 			(show_name no)
@@ -18032,10 +18115,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "2f005007-8109-51ec-8a61-226a604d856a")
+			(uuid "e6860025-2254-5c54-a28b-e17b9d058071")
 		)
 		(pin "2"
-			(uuid "2deb9ae2-28ee-5d79-a8a2-9e5eb2f55686")
+			(uuid "6ffd75ef-0437-5c17-b994-d5c8dcb5c367")
 		)
 		(instances
 			(project "single_driver"
@@ -18052,7 +18135,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "e6992945-5b1c-5e0f-a795-df01ff5a34e3")
+		(uuid "7865e132-9e1a-58d7-9795-c1feb405c414")
 	)
 	(label "SPB"
 		(at 347.98 110.49 90)
@@ -18062,7 +18145,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "03cd0abb-62dc-5edc-9223-12dbfd2d1e93")
+		(uuid "02f78072-bd57-53c3-ab0f-a80a7990434e")
 	)
 	(wire
 		(pts (xy 347.98 120.65) (xy 347.98 123.19))
@@ -18070,7 +18153,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0f8ea8e2-2369-5e37-afe0-eb30cb200486")
+		(uuid "92fe194d-2d86-5631-9b5c-02976e46ae81")
 	)
 	(symbol
 		(lib_id "single_driver:GND")
@@ -18082,8 +18165,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "a162e6bb-31ad-58e7-a9a3-1601ce6a02a7")
-		(property "Reference" "#PWR61"
+		(uuid "cc4865e3-dc77-549c-8be8-e94a0d10e75b")
+		(property "Reference" "#PWR62"
 			(at 350.52 121.92 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18140,12 +18223,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "1b2ee851-5666-5df6-af14-8f78aeb7e1ea")
+			(uuid "d52ecc3c-0aa8-56e8-a837-078cd705ff3e")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR61")
+					(reference "#PWR62")
 					(unit 1)
 				)
 			)
@@ -18161,7 +18244,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "17cd9032-3469-5262-8017-389913a2d672")
+		(uuid "21e18a2e-62b6-5407-9d82-924746cd4571")
 		(property "Reference" "NT2"
 			(at 360.68 125.73 0)
 			(show_name no)
@@ -18238,10 +18321,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "bf3ce60d-5bcf-50e0-8f81-4bb5bb7503e3")
+			(uuid "06b3570c-cf1f-5074-9910-437db7186d2a")
 		)
 		(pin "2"
-			(uuid "dc0f2f2e-117b-5773-a789-96f3b6a70bcf")
+			(uuid "9d60804f-d620-5902-8a89-d6d7c6e16d65")
 		)
 		(instances
 			(project "single_driver"
@@ -18258,7 +18341,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "196adb38-94af-5a66-8756-160f68f74e70")
+		(uuid "cc0f2974-2814-5c27-87fe-39aa9570002c")
 	)
 	(label "SNB"
 		(at 355.6 129.54 180)
@@ -18268,7 +18351,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "4ce031d8-49e4-5bec-8039-aee4bafc4282")
+		(uuid "be55cad4-1f71-5ea8-8a4b-4606e597d6d3")
 	)
 	(wire
 		(pts (xy 363.22 129.54) (xy 365.76 129.54))
@@ -18276,7 +18359,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "7198d610-1f99-5bdb-8863-c0bf5e587b74")
+		(uuid "e374b98f-9cde-5d43-a23f-31ebf824fc68")
 	)
 	(symbol
 		(lib_id "single_driver:GND")
@@ -18288,8 +18371,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "c5fed78e-ff9c-58be-9739-e2c2d2b74216")
-		(property "Reference" "#PWR62"
+		(uuid "a46f4314-e235-5ea4-8a9d-4d77f3a48b5a")
+		(property "Reference" "#PWR63"
 			(at 368.3 128.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18346,12 +18429,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "0aa47f3d-b772-5ee6-b61e-7517aa8e40e2")
+			(uuid "324422f9-9d1d-578e-b501-10995c9de7b5")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR62")
+					(reference "#PWR63")
 					(unit 1)
 				)
 			)
@@ -18367,7 +18450,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "ed152976-68cd-5019-b168-0d60b22f79be")
+		(uuid "9bed7223-231a-5292-bc2a-aa3ec6b7a283")
 		(property "Reference" "C11"
 			(at 337.82 128.27 0)
 			(show_name no)
@@ -18446,10 +18529,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "9c952ae7-49eb-5f94-b735-8c1b216eead6")
+			(uuid "9110f8cf-f05f-50dd-ac6a-3e3ff1f76b04")
 		)
 		(pin "2"
-			(uuid "559a9ca7-7fd9-5e1b-8d74-4c3bafd8e90c")
+			(uuid "4e0a3840-74b0-51a1-888a-4f77691e7421")
 		)
 		(instances
 			(project "single_driver"
@@ -18466,7 +18549,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "dd9fa7fe-a18b-53cd-89bc-fd53e3b5a018")
+		(uuid "66599a3d-e749-5342-a9f7-0e56e83904b5")
 	)
 	(label "SPB"
 		(at 335.28 123.19 90)
@@ -18476,7 +18559,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "f57c0bd4-85e9-50e1-91d3-5937cd14aac6")
+		(uuid "e7e2e2e2-c110-51cf-b409-c8d7753901f1")
 	)
 	(wire
 		(pts (xy 335.28 133.35) (xy 335.28 135.89))
@@ -18484,7 +18567,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "e05fbbf1-485a-53b3-a37d-de1e75b312c6")
+		(uuid "8e22afa3-42ca-57f7-8bd6-572e1309b5fb")
 	)
 	(label "SNB"
 		(at 335.28 135.89 270)
@@ -18494,7 +18577,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "6dd96bb4-4e8b-5ef1-8853-cc629b64759d")
+		(uuid "2fd5b4db-91c4-559a-93da-91e61df2a184")
 	)
 	(symbol
 		(lib_id "single_driver:C")
@@ -18506,7 +18589,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "e1bf8cd2-b065-5cea-a3ee-a62f4315d53b")
+		(uuid "c23e6cb4-ff53-5a00-9711-aaf0aac9626f")
 		(property "Reference" "C22"
 			(at 363.22 49.53 0)
 			(show_name no)
@@ -18585,10 +18668,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "62361e99-244a-50ba-886a-caae4feb0318")
+			(uuid "dd589bc5-249b-5496-bf09-08c62128a05c")
 		)
 		(pin "2"
-			(uuid "252ea4e8-dd00-5768-a404-1791c2eca489")
+			(uuid "f11fa523-3f94-51f9-b697-026b7facf175")
 		)
 		(instances
 			(project "single_driver"
@@ -18605,7 +18688,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "52f880c4-5c7e-5aa7-8077-3d1d242a6242")
+		(uuid "da5c5b4a-0f86-5611-953f-7b34fa133087")
 	)
 	(symbol
 		(lib_id "single_driver:VBAT")
@@ -18617,8 +18700,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "e85c319b-98f7-5961-9b4e-3524e2c21cf4")
-		(property "Reference" "#PWR63"
+		(uuid "106084a7-160f-5218-ae01-491ff446312f")
+		(property "Reference" "#PWR64"
 			(at 363.22 43.18 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18675,12 +18758,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "5cdb7d46-d5a5-544f-b969-8b8ee54da4ee")
+			(uuid "6368f53e-f109-5615-a248-ca30b8685302")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR63")
+					(reference "#PWR64")
 					(unit 1)
 				)
 			)
@@ -18692,7 +18775,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "ec0c8fe2-424a-5389-af8f-bb081f0b6fcc")
+		(uuid "b6dd93cb-7ba2-5892-93e6-5e447d87f49e")
 	)
 	(symbol
 		(lib_id "single_driver:GND")
@@ -18704,8 +18787,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "9012d9a0-b992-54e9-a70a-010e2d1eb64d")
-		(property "Reference" "#PWR64"
+		(uuid "4a5282c9-bf74-59fa-88da-21b9eef04e66")
+		(property "Reference" "#PWR65"
 			(at 363.22 55.88 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18762,12 +18845,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "f45d992f-fe94-54e1-b892-9e0736e251e6")
+			(uuid "d82740c7-d9c5-52c5-a576-f811bcaee167")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR64")
+					(reference "#PWR65")
 					(unit 1)
 				)
 			)
@@ -18783,7 +18866,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "2edeefc4-d710-5b72-afa7-7c3ec036529a")
+		(uuid "3de1450d-d884-5efc-9edb-6fb964273ad5")
 		(property "Reference" "C23"
 			(at 363.22 74.93 0)
 			(show_name no)
@@ -18862,10 +18945,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "6f1e07ca-5229-5c00-af10-a0d86e3d4db6")
+			(uuid "0e89d901-d1c1-5e1a-8c35-91e6154d5a08")
 		)
 		(pin "2"
-			(uuid "070fb1f0-15e1-561e-9752-399699060f1d")
+			(uuid "1e042fa1-b301-57b9-b71f-3c412585901b")
 		)
 		(instances
 			(project "single_driver"
@@ -18882,7 +18965,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "37c2a8c9-a923-5f53-a156-8e5ce1e967fb")
+		(uuid "dbdffbc8-778c-53bb-8bb1-e63884c6cd91")
 	)
 	(symbol
 		(lib_id "single_driver:VBAT")
@@ -18894,8 +18977,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "4fbcea4c-d9a5-58eb-a04c-f87b134340c4")
-		(property "Reference" "#PWR65"
+		(uuid "d97d011a-55c5-593b-af96-536a2fad9eb7")
+		(property "Reference" "#PWR66"
 			(at 363.22 68.58 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18952,12 +19035,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "2b33719c-bb90-5ced-b371-ad67f5963994")
+			(uuid "73fb46ef-07a5-53c6-a9b1-f527ff0d25a9")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR65")
+					(reference "#PWR66")
 					(unit 1)
 				)
 			)
@@ -18969,7 +19052,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "59fa5c82-fbf0-5ab0-857f-2ce66d142c1f")
+		(uuid "38658c97-cae8-570b-be1e-9dc379013c93")
 	)
 	(symbol
 		(lib_id "single_driver:GND")
@@ -18981,8 +19064,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "25bacffe-0991-58f1-9e4d-92c1fa344de5")
-		(property "Reference" "#PWR66"
+		(uuid "d2400280-1f40-5346-a86a-4b6bbd5ff241")
+		(property "Reference" "#PWR67"
 			(at 363.22 81.28 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19039,12 +19122,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "c9d3f31a-41ed-5f80-aa90-3d8d7c91accd")
+			(uuid "f105abc1-8968-5cd5-81ab-a50adc316310")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR66")
+					(reference "#PWR67")
 					(unit 1)
 				)
 			)
@@ -19060,7 +19143,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "9715441f-0024-5a5c-b88e-942db2460c75")
+		(uuid "747a2ad3-bd32-52a8-bc69-e8c02b56e25b")
 		(property "Reference" "J2"
 			(at 363.22 99.06 0)
 			(show_name no)
@@ -19139,7 +19222,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "eaee11da-2829-5a0f-aa77-2babe3e9d8a2")
+			(uuid "24e3266a-a89f-5b82-bdb3-e4a2d8ac42f4")
 		)
 		(instances
 			(project "single_driver"
@@ -19156,7 +19239,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "bab09f85-062e-514d-b56a-87069e894a0e")
+		(uuid "11447798-a36a-5f52-aae5-ee30589b8827")
 	)
 	(label "SHB"
 		(at 353.06 101.6 180)
@@ -19166,7 +19249,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "1c6b9806-9460-52bf-8cac-b270a8b506f5")
+		(uuid "71c92835-62b6-5623-9038-dc6d1aa2bc5e")
 	)
 	(symbol
 		(lib_id "single_driver:AON7544")
@@ -19178,7 +19261,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "a5f582d7-845b-5bba-9fdb-512c621f9280")
+		(uuid "da687a7f-5f76-5e41-aadf-2566ca3c797c")
 		(property "Reference" "Q5"
 			(at 378.46 53.34 0)
 			(show_name no)
@@ -19257,31 +19340,31 @@
 			)
 		)
 		(pin "1"
-			(uuid "3591ac16-9b29-542a-8417-cfa33c99e3b5")
+			(uuid "bcf30b65-e8e7-5afa-80da-a0811dbec1a4")
 		)
 		(pin "2"
-			(uuid "d402fa76-5c81-538e-a1ca-e63836fbfbec")
+			(uuid "df144290-7bb7-535d-b83a-59ff72f64636")
 		)
 		(pin "3"
-			(uuid "6729d48c-3bea-5785-babc-754226daf8c3")
+			(uuid "19de597c-6f34-5224-8e4d-fd6e69e85203")
 		)
 		(pin "4"
-			(uuid "3d916c5d-ae23-5333-ad2f-b3de3f27daa8")
+			(uuid "abdb730c-be7b-5597-82c9-0af2761ce7ca")
 		)
 		(pin "5"
-			(uuid "bf584f0b-fd59-5fae-9499-b7e6b9b452c5")
+			(uuid "15d8d3f4-d6d0-58f5-baa1-bd817bf86315")
 		)
 		(pin "6"
-			(uuid "6907e4cd-89cc-5482-bd1f-2efdef7d267b")
+			(uuid "a4ff7eac-0d87-502e-bfa5-00c84c0ebcb9")
 		)
 		(pin "7"
-			(uuid "55a725f0-6fa6-582b-b6e2-04dfebbb8713")
+			(uuid "0cfd5457-5dd3-585d-8ae3-dee6ecfd6a06")
 		)
 		(pin "8"
-			(uuid "d5e9c673-3e37-5cce-9f3b-fb6abd8e39ae")
+			(uuid "132c3ba0-3850-5342-8524-d261847c92e0")
 		)
 		(pin "9"
-			(uuid "ce2af3d0-3577-50f4-bdd7-3389a218b16f")
+			(uuid "63100f95-1a5b-5520-b56b-fee72ad878a1")
 		)
 		(instances
 			(project "single_driver"
@@ -19298,7 +19381,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0eae9c9c-1934-59a3-a11d-67f82a3359cb")
+		(uuid "b19d40ec-3368-5e2e-a157-9950f0c75edf")
 	)
 	(label "SHC"
 		(at 383.54 71.12 270)
@@ -19308,7 +19391,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "67e15294-9b32-5124-9614-2c1cc0debfb2")
+		(uuid "8e7d86d6-7ffe-53c8-bd3b-83682a40c54b")
 	)
 	(wire
 		(pts (xy 383.54 58.42) (xy 383.54 55.88))
@@ -19316,7 +19399,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "3ca11c89-921a-51dd-a0c4-0a5d7b5cbb19")
+		(uuid "7476f6c5-abe8-5375-aec7-e28dfd946a86")
 	)
 	(symbol
 		(lib_id "single_driver:VBAT")
@@ -19328,8 +19411,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "8039fe94-0578-5e21-ad76-bac427ab27fe")
-		(property "Reference" "#PWR67"
+		(uuid "ae89510d-c3b2-591e-81b9-d8de03622925")
+		(property "Reference" "#PWR68"
 			(at 386.08 54.61 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19386,12 +19469,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "ae167906-7160-525c-8bda-956bcf76e405")
+			(uuid "b1e38746-029c-5dd3-a6b2-b660b3d120b5")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR67")
+					(reference "#PWR68")
 					(unit 1)
 				)
 			)
@@ -19407,7 +19490,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "a5f44cb3-b40e-5837-8543-2390d3a3d161")
+		(uuid "ca8aa726-67d8-58ee-9e41-b8d6bec67bfe")
 		(property "Reference" "R5"
 			(at 368.3 59.69 0)
 			(show_name no)
@@ -19484,10 +19567,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "c021fe3b-b5a9-5bed-bddd-8582a8bc443e")
+			(uuid "ea741fae-a776-5930-bf51-ec52bd9f2a46")
 		)
 		(pin "2"
-			(uuid "e224b4ec-8ecf-5b99-9f5d-ef488ddbd4b6")
+			(uuid "de88ab8f-9a97-58c6-95cd-a3b53f55cbfd")
 		)
 		(instances
 			(project "single_driver"
@@ -19504,7 +19587,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "63515a7a-873e-567a-ad6e-60f5f008a94d")
+		(uuid "2b0c69db-6ad1-5a3b-8505-2db0105d396e")
 	)
 	(label "GHC"
 		(at 361.95 63.5 180)
@@ -19514,7 +19597,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "32295d52-5f39-5c3e-b062-37168032b98d")
+		(uuid "a6e06426-0630-518f-8b5b-d9c162887c1c")
 	)
 	(wire
 		(pts (xy 372.11 63.5) (xy 375.92 63.5))
@@ -19522,7 +19605,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "a1cd7dce-6671-512a-864d-5a977360ca4d")
+		(uuid "e60eb313-dd02-5c0f-84a5-cedb258a7d81")
 	)
 	(symbol
 		(lib_id "single_driver:AON7544")
@@ -19534,7 +19617,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "95317e4c-4e10-5d21-a6da-7a49bd0068a7")
+		(uuid "b147fed1-b546-5071-a68e-fc724f0ae6ae")
 		(property "Reference" "Q6"
 			(at 378.46 81.28 0)
 			(show_name no)
@@ -19613,31 +19696,31 @@
 			)
 		)
 		(pin "1"
-			(uuid "d3674e5b-8988-5984-91ae-9377ea16e45c")
+			(uuid "499148cd-09dd-5109-b3be-1f5db731242f")
 		)
 		(pin "2"
-			(uuid "2b3608de-c8e3-5ef5-bc86-744699ab68a7")
+			(uuid "4b9faad4-752b-50ac-948b-b809979524e7")
 		)
 		(pin "3"
-			(uuid "86e36373-8bd5-5b18-b352-d75620635c91")
+			(uuid "81f59e72-067b-58a7-8334-19c40f209691")
 		)
 		(pin "4"
-			(uuid "673e31f7-9266-5d20-b2cf-20a723740e73")
+			(uuid "c014bd98-ff94-51ec-b407-d7199aa690fb")
 		)
 		(pin "5"
-			(uuid "b6319e0f-008b-5be9-b9b2-f3d8ebcd742c")
+			(uuid "3f295971-4d7e-5d44-b302-5fa5932709cf")
 		)
 		(pin "6"
-			(uuid "772732c7-b20c-5762-b9a4-a7ba3722e9e5")
+			(uuid "2dc60ddf-5bdf-5590-8db5-2438abdd923b")
 		)
 		(pin "7"
-			(uuid "6ef67c3e-81ad-5ec0-b35b-fc6baa627eb2")
+			(uuid "0942213b-af5e-5a7e-851b-857f302e7e5e")
 		)
 		(pin "8"
-			(uuid "75df4174-ff90-5f5d-a6a1-8689008f843a")
+			(uuid "adc16eef-00dc-5857-a20a-4c7dde56d74c")
 		)
 		(pin "9"
-			(uuid "0b454f17-96aa-5831-97d8-186dd394df65")
+			(uuid "a4554a44-ef2a-574e-b234-be7f39b990a4")
 		)
 		(instances
 			(project "single_driver"
@@ -19654,7 +19737,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "65c6b517-af86-5e30-929e-19f504838870")
+		(uuid "fa38bd34-154e-582c-85b9-844d1ad52a74")
 	)
 	(label "SPC"
 		(at 383.54 99.06 270)
@@ -19664,7 +19747,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "01cb0009-1c6f-5762-9223-0c0bb4121dbb")
+		(uuid "e419d4f1-23ce-561e-830d-ce92017cc189")
 	)
 	(wire
 		(pts (xy 383.54 86.36) (xy 383.54 83.82))
@@ -19672,7 +19755,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "6c6c5003-c3ba-56af-aa06-78b1c8f13404")
+		(uuid "04fc8909-8a7f-59fb-ab54-bffe5236a4f0")
 	)
 	(label "SHC"
 		(at 383.54 83.82 90)
@@ -19682,7 +19765,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "24d6aec7-5a3e-50a8-9971-677cba06bc86")
+		(uuid "b7ef2989-e864-58a0-bbf2-843b4f705f7a")
 	)
 	(symbol
 		(lib_id "single_driver:R")
@@ -19694,7 +19777,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "a6608a0e-66d0-5b0f-ac08-c4d10d797b60")
+		(uuid "3b6504ea-bc11-556c-8508-89a14ffce0fb")
 		(property "Reference" "R6"
 			(at 368.3 87.63 0)
 			(show_name no)
@@ -19771,10 +19854,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "452f22c5-e75a-5b06-a930-2d0c7e4dd72b")
+			(uuid "5854b4fb-c5db-50e0-92d7-3ea7f2065a6f")
 		)
 		(pin "2"
-			(uuid "cec9b70d-55b7-5e04-864f-f2e661b39975")
+			(uuid "54b58d3e-cc79-558b-bbea-1a49a77aef0b")
 		)
 		(instances
 			(project "single_driver"
@@ -19791,7 +19874,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "a8338f76-f3f7-5c58-870f-3a51256168a6")
+		(uuid "83cfdf44-178a-5216-aeac-0dc124d043f5")
 	)
 	(label "GLC"
 		(at 361.95 91.44 180)
@@ -19801,7 +19884,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "7cd530b9-28d7-5a0d-8333-2f609bba8c56")
+		(uuid "7ce18245-a4db-5da0-b334-3baad8e5c1d6")
 	)
 	(wire
 		(pts (xy 372.11 91.44) (xy 375.92 91.44))
@@ -19809,7 +19892,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "889e1414-5b77-5499-8bf4-b51d4ead5bce")
+		(uuid "58e7a9bf-bec6-552e-aeac-ef09ec122587")
 	)
 	(symbol
 		(lib_id "single_driver:R_Shunt")
@@ -19821,7 +19904,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "4d5901f0-d42d-5305-b88e-998891239b49")
+		(uuid "af75dd19-57bf-5e0c-88d5-60229248bca3")
 		(property "Reference" "RS3"
 			(at 386.08 115.57 0)
 			(show_name no)
@@ -19900,10 +19983,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "fdfd1fb5-2f03-5911-8483-ee545edbb80b")
+			(uuid "6e7bfc74-708e-54cc-b919-2774e48760cc")
 		)
 		(pin "2"
-			(uuid "1c85e733-7152-59ad-bd24-bf712671e240")
+			(uuid "e2f58f18-5cec-5940-bee9-8dbcb54b4a30")
 		)
 		(instances
 			(project "single_driver"
@@ -19920,7 +20003,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "a1d935ee-9003-54c8-aed4-5f08faaa1433")
+		(uuid "7870fee1-ca37-5989-b52f-90d8f90110f2")
 	)
 	(label "SPC"
 		(at 383.54 110.49 90)
@@ -19930,7 +20013,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "7a3420a8-6e72-55ff-ae9f-4f7cb36b713e")
+		(uuid "fb0215db-be18-5557-ae37-55cf4c9c41ed")
 	)
 	(wire
 		(pts (xy 383.54 120.65) (xy 383.54 123.19))
@@ -19938,7 +20021,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "684a8d0f-a6a2-5c26-8832-f759ad60fe6e")
+		(uuid "3abd11bb-f3cf-5da0-96c0-73f6ce7fb002")
 	)
 	(symbol
 		(lib_id "single_driver:GND")
@@ -19950,8 +20033,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "e32e303f-ea63-583b-921d-39de76014cf5")
-		(property "Reference" "#PWR68"
+		(uuid "ca6920b1-7d60-57a6-b2a5-c9486df48b97")
+		(property "Reference" "#PWR69"
 			(at 386.08 121.92 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20008,12 +20091,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "497a2d05-5ff0-5606-98c4-3c8ccac9eb61")
+			(uuid "50a6cee5-081b-552b-855d-1bd7cf66012a")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR68")
+					(reference "#PWR69")
 					(unit 1)
 				)
 			)
@@ -20029,7 +20112,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "20102d00-5b50-522b-8e5c-20b660768da4")
+		(uuid "64c431c4-8fa7-5c9e-a228-2c0226889d50")
 		(property "Reference" "NT3"
 			(at 396.24 125.73 0)
 			(show_name no)
@@ -20106,10 +20189,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "f8fc253b-fdcb-539e-bf7e-c9f2b639b11b")
+			(uuid "4f7b3732-1d99-5f1a-8bcd-930972d5d8f6")
 		)
 		(pin "2"
-			(uuid "5de31b0c-ac79-53dc-a219-22d4db2ee1e2")
+			(uuid "5e540beb-096c-56a8-8dad-35c6f294f7ce")
 		)
 		(instances
 			(project "single_driver"
@@ -20126,7 +20209,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0a31d15a-7483-5c30-af72-7a52f385f365")
+		(uuid "19528a90-fb86-561d-9948-9feaa8d4be3e")
 	)
 	(label "SNC"
 		(at 391.16 129.54 180)
@@ -20136,7 +20219,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "b77bf8b8-ac9b-5df4-acf4-4d89f430e976")
+		(uuid "a10d4d87-ea65-5342-8424-3d07320351cc")
 	)
 	(wire
 		(pts (xy 398.78 129.54) (xy 401.32 129.54))
@@ -20144,7 +20227,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "052aec35-36ab-502d-b2fc-b84110752bde")
+		(uuid "b0cc9981-2075-5ddf-8cb4-beaea532d577")
 	)
 	(symbol
 		(lib_id "single_driver:GND")
@@ -20156,8 +20239,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "efede9e5-37ea-5af8-8acf-e2aa92a9dc01")
-		(property "Reference" "#PWR69"
+		(uuid "41038af9-0fd3-5410-a764-44dd565b974d")
+		(property "Reference" "#PWR70"
 			(at 403.86 128.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20214,12 +20297,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "007c569e-ca6c-5ab4-bfbd-08347518e92a")
+			(uuid "4b6ebefb-56ea-53d2-97e6-2134972a6bf5")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR69")
+					(reference "#PWR70")
 					(unit 1)
 				)
 			)
@@ -20235,7 +20318,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "f196ed38-3585-571e-a38d-155e94196b56")
+		(uuid "9f75a5f5-1e46-5c1d-b243-84aaea393ebb")
 		(property "Reference" "C12"
 			(at 373.38 128.27 0)
 			(show_name no)
@@ -20314,10 +20397,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "919f69dc-4349-52ec-8add-1da4f69e52df")
+			(uuid "eb232933-1f55-5298-ad19-2b5e49f3ff80")
 		)
 		(pin "2"
-			(uuid "b46d2b40-e0d1-5470-b0de-dc625376d214")
+			(uuid "35396480-7661-5b4e-a6fa-b556ee7d929b")
 		)
 		(instances
 			(project "single_driver"
@@ -20334,7 +20417,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "37839c2f-8838-57f8-b6fa-b3f604b0e96f")
+		(uuid "72a8c8da-52c1-5e01-9dbd-78c18dfb902e")
 	)
 	(label "SPC"
 		(at 370.84 123.19 90)
@@ -20344,7 +20427,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "228d1099-5cd8-5822-9e24-3ef49cb6d72a")
+		(uuid "4f2d7fa6-824f-5c0b-9dbe-3b50511eb539")
 	)
 	(wire
 		(pts (xy 370.84 133.35) (xy 370.84 135.89))
@@ -20352,7 +20435,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "e98954df-ae4b-59d1-adf7-2180d28b85b5")
+		(uuid "6445d142-2033-5a3e-8bb8-4a4ca8cbb613")
 	)
 	(label "SNC"
 		(at 370.84 135.89 270)
@@ -20362,7 +20445,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "97f08664-a1a6-5828-9db1-3971ab09be3d")
+		(uuid "2dabbe19-b0eb-5914-b0eb-bec3a62a449b")
 	)
 	(symbol
 		(lib_id "single_driver:C")
@@ -20374,7 +20457,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "c1f9b0be-213c-5882-bc3f-e64a5141984f")
+		(uuid "af0767b9-49c3-50ea-9739-c30b1c6688bc")
 		(property "Reference" "C24"
 			(at 398.78 49.53 0)
 			(show_name no)
@@ -20453,10 +20536,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "4b1f79fb-b6ad-5f58-a251-2659bcf73b43")
+			(uuid "c07be844-a8c6-5981-86f4-a54106604dcb")
 		)
 		(pin "2"
-			(uuid "6a48aa6f-b608-58f2-b98c-ae9a16b3ce35")
+			(uuid "c0269d66-d2fa-534d-917d-b215237b0c2e")
 		)
 		(instances
 			(project "single_driver"
@@ -20473,7 +20556,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "22f0d7d7-4685-5484-904a-08a1679d6340")
+		(uuid "ce397006-f2ca-5226-b4ad-b667f7d0f550")
 	)
 	(symbol
 		(lib_id "single_driver:VBAT")
@@ -20485,8 +20568,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "99560fd3-49fb-50f0-8a43-ed33e9a12d21")
-		(property "Reference" "#PWR70"
+		(uuid "d6f39afd-8584-52b8-a019-eacca97f09d7")
+		(property "Reference" "#PWR71"
 			(at 398.78 43.18 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20543,12 +20626,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "a662b287-c9f9-50b6-b0b7-31956b0c1d41")
+			(uuid "01e594df-d829-5e59-b8c0-ce3e0968224e")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR70")
+					(reference "#PWR71")
 					(unit 1)
 				)
 			)
@@ -20560,7 +20643,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c7155329-84b6-5357-993e-3024cb761dc9")
+		(uuid "d8b21b7e-198e-57f7-8e35-d7452ea5883e")
 	)
 	(symbol
 		(lib_id "single_driver:GND")
@@ -20572,8 +20655,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "ab65d704-608c-5579-9207-63e6bd2c22a7")
-		(property "Reference" "#PWR71"
+		(uuid "4664d8ce-2c3a-5550-9081-823a02827fde")
+		(property "Reference" "#PWR72"
 			(at 398.78 55.88 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20630,12 +20713,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "d4759fc1-bd6e-5afa-8de0-98bef2c30b7c")
+			(uuid "02ad667e-fa10-539e-ba72-aad6f7aeb70a")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR71")
+					(reference "#PWR72")
 					(unit 1)
 				)
 			)
@@ -20651,7 +20734,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "0bb68052-6275-5be8-a069-7954567c6d7c")
+		(uuid "85c63fe6-ab6f-5f9a-8782-93d4d7a88d42")
 		(property "Reference" "C25"
 			(at 398.78 74.93 0)
 			(show_name no)
@@ -20730,10 +20813,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "af3a17ae-f6f5-57b5-a668-bf2cd5afd0b8")
+			(uuid "9bb26d65-7538-5758-af82-4d6728ace92a")
 		)
 		(pin "2"
-			(uuid "12dcae7f-bf74-5791-b249-fd8160efdd13")
+			(uuid "d1061348-446e-5ec1-a3c5-af950702eb70")
 		)
 		(instances
 			(project "single_driver"
@@ -20750,7 +20833,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "067e97e6-5665-528b-ae51-caef96d5342d")
+		(uuid "a1c79f27-8d51-580e-9fa9-2dd0f8e27d37")
 	)
 	(symbol
 		(lib_id "single_driver:VBAT")
@@ -20762,8 +20845,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "d2fac706-a080-5600-b1b2-7c69f65c28e4")
-		(property "Reference" "#PWR72"
+		(uuid "ab133492-5c70-5391-b4a1-794819affa10")
+		(property "Reference" "#PWR73"
 			(at 398.78 68.58 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20820,12 +20903,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "0a0eb49c-5e8c-5d8a-a159-539944caef6c")
+			(uuid "68f372ea-9137-5711-a22f-55c9db0f05ae")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR72")
+					(reference "#PWR73")
 					(unit 1)
 				)
 			)
@@ -20837,7 +20920,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "6ac618ab-4046-572b-87f9-8c67b84cff18")
+		(uuid "3cc82711-a417-51c0-bcdf-8f556237084e")
 	)
 	(symbol
 		(lib_id "single_driver:GND")
@@ -20849,8 +20932,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "deb4f78d-e8a3-56d5-8188-ca6ebb94f5ec")
-		(property "Reference" "#PWR73"
+		(uuid "4a60b9d0-49f3-552a-bf40-148e614e7e5c")
+		(property "Reference" "#PWR74"
 			(at 398.78 81.28 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20907,12 +20990,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "9063023c-6bbf-50ca-94cc-45b2dc8e1b56")
+			(uuid "4159c378-6114-5523-a52a-03bdd8606d22")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR73")
+					(reference "#PWR74")
 					(unit 1)
 				)
 			)
@@ -20928,7 +21011,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "0f198ee9-750c-54f0-b2b6-8c98fe8e416f")
+		(uuid "935851db-d803-51ae-9cca-3b18a7d34ce0")
 		(property "Reference" "J3"
 			(at 398.78 99.06 0)
 			(show_name no)
@@ -21007,7 +21090,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "7a147898-8515-597d-8ac8-228574da67dc")
+			(uuid "fef819ef-27f5-564b-b948-a03629b145ab")
 		)
 		(instances
 			(project "single_driver"
@@ -21024,7 +21107,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "2388d6de-5d8e-525f-8e3c-da43c2641735")
+		(uuid "e1068cca-6e9a-5bc8-b9d5-f9add0c3c3c7")
 	)
 	(label "SHC"
 		(at 388.62 101.6 180)
@@ -21034,7 +21117,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "e1a1f02d-271a-50b3-b6ab-111777cf7053")
+		(uuid "e45f854f-c81b-5429-961c-9c7ec486e527")
 	)
 	(text "Each half bridge: high side Q (odd), low side Q (even), 10R gate resistors,\n2 mOhm low-side shunt with Kelvin sense (SPx at the shunt's FET-side pad, SNx through\nthe net tie at its GND pad), 1 nF C0G across SPx/SNx at the driver, 100n + 10u bypass."
 		(exclude_from_sim no)
@@ -21045,7 +21128,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "dcbbd2f5-6782-500e-8849-8ee52c9d73e2")
+		(uuid "b59c1d9d-fc68-5968-9095-3007fa96ea2d")
 	)
 	(symbol
 		(lib_id "single_driver:LM75B")
@@ -21057,7 +21140,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "c8dc0d6f-e38f-5fde-a2de-e3941057da3d")
+		(uuid "a23c2975-0a95-58d4-b370-e1e68772a2c4")
 		(property "Reference" "U3"
 			(at 322.58 177.8 0)
 			(show_name no)
@@ -21136,28 +21219,28 @@
 			)
 		)
 		(pin "1"
-			(uuid "7da46bf9-fca6-5825-b9c5-754915e6062c")
+			(uuid "ab5fed27-471b-5ab0-bd6b-a19a34e1a495")
 		)
 		(pin "2"
-			(uuid "2a2b0cab-1b77-570a-84fb-71e032e9d057")
+			(uuid "de13e70c-bfc1-5311-a595-d81f29fce9c5")
 		)
 		(pin "3"
-			(uuid "3f4d3e4d-bb76-5d12-ae41-d6d1f7d4b737")
+			(uuid "a87203e5-a2b7-52f8-8f2c-3da085857b42")
 		)
 		(pin "4"
-			(uuid "ad47b42b-df1c-5719-a857-2dfbe75ef9ce")
+			(uuid "2c38f286-8413-501c-b3a6-d1d0f1cacc4c")
 		)
 		(pin "5"
-			(uuid "342fff56-4714-5338-941b-b7af2502020e")
+			(uuid "724331a8-4801-545e-a764-45714739d17f")
 		)
 		(pin "6"
-			(uuid "26962745-33c1-58b5-8a55-30d2df27a970")
+			(uuid "8a8f1e15-1dd4-5d09-bf22-17cf9db67b0a")
 		)
 		(pin "7"
-			(uuid "0e615fa5-81c0-5960-a604-a05d4c422f85")
+			(uuid "068d6c67-fe01-5c36-acf1-8ae3fa5fe9a4")
 		)
 		(pin "8"
-			(uuid "2e61e0a6-2cd0-5bb1-b50c-cc733b6a22fd")
+			(uuid "d818227d-8134-55f8-b2a7-88ee14330124")
 		)
 		(instances
 			(project "single_driver"
@@ -21174,7 +21257,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "6f5e655a-d330-5d99-8b6b-785c46963883")
+		(uuid "202c56b9-1fb0-512a-9549-e4e2b048a858")
 	)
 	(label "I2C_SDA"
 		(at 342.9 187.96 0)
@@ -21184,7 +21267,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "7e7436ef-ac11-5239-9995-aff8b0abcef7")
+		(uuid "1bae94ae-95c4-5fb6-be96-a945d75c0385")
 	)
 	(wire
 		(pts (xy 340.36 190.5) (xy 342.9 190.5))
@@ -21192,7 +21275,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "181361a2-b8e4-5f78-9145-2f207cbbe08a")
+		(uuid "67206172-8e2e-5c49-a65a-6f38ebf1234c")
 	)
 	(label "I2C_SCL"
 		(at 342.9 190.5 0)
@@ -21202,11 +21285,11 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "88062772-5192-5369-8abd-85e623a8eac9")
+		(uuid "aadab980-5f68-5a62-b46b-28b8bbf270ba")
 	)
 	(no_connect
 		(at 340.36 193.04)
-		(uuid "4f50addb-d7fc-5dbd-81ef-84fc9c0e327f")
+		(uuid "e9e43e17-3969-587a-9d8d-2a185521b3f6")
 	)
 	(wire
 		(pts (xy 330.2 198.12) (xy 330.2 200.66))
@@ -21214,7 +21297,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "6da2858c-6c2e-5b83-81d0-fff3e76c9355")
+		(uuid "d8d22a3b-c3d4-5b63-924c-c2b6724d011c")
 	)
 	(symbol
 		(lib_id "single_driver:GND")
@@ -21226,8 +21309,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "28bf2158-eec1-5acf-890e-71cf5b6d4b62")
-		(property "Reference" "#PWR74"
+		(uuid "395984e8-f583-597f-b14d-217a954070a2")
+		(property "Reference" "#PWR75"
 			(at 332.74 199.39 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21284,12 +21367,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "61a97c64-39b5-5e42-a47d-46f48f2f32f6")
+			(uuid "a85ffb8c-e9af-521a-8aee-835bac94a05b")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR74")
+					(reference "#PWR75")
 					(unit 1)
 				)
 			)
@@ -21301,7 +21384,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "013d8087-d7f4-5825-8329-8d64d4316359")
+		(uuid "db501b55-fd44-5008-af15-b75e098899fb")
 	)
 	(symbol
 		(lib_id "single_driver:GND")
@@ -21313,8 +21396,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "a6851ce7-9e5b-598b-88de-50024001ed67")
-		(property "Reference" "#PWR75"
+		(uuid "f8f58ced-6614-5f3c-a09d-1c40751db023")
+		(property "Reference" "#PWR76"
 			(at 320.04 191.77 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21371,12 +21454,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "d75b6228-67b1-576c-a245-9a0125780e9e")
+			(uuid "1ef53a8d-6aec-5c0e-af95-8219eb3763c4")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR75")
+					(reference "#PWR76")
 					(unit 1)
 				)
 			)
@@ -21388,7 +21471,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "4ba30ee9-aa8b-50b0-b907-1106140052ea")
+		(uuid "4e8bee29-5108-5692-9245-a6901f13748b")
 	)
 	(symbol
 		(lib_id "single_driver:GND")
@@ -21400,8 +21483,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "a41a58f8-25d6-50b2-bc55-b7a9783a92e8")
-		(property "Reference" "#PWR76"
+		(uuid "5ca42601-74e9-5c2a-a05f-97d23471d869")
+		(property "Reference" "#PWR77"
 			(at 320.04 189.23 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21458,12 +21541,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "8d793f45-97dc-5b5a-a4be-b7acc04c88d2")
+			(uuid "28123894-1bf1-5050-ad2e-0ac26de91785")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR76")
+					(reference "#PWR77")
 					(unit 1)
 				)
 			)
@@ -21475,7 +21558,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c781ee78-e1e7-536c-ad16-e237819a36c1")
+		(uuid "03482efa-c0a4-579d-8dc6-b42adaa41ed7")
 	)
 	(symbol
 		(lib_id "single_driver:GND")
@@ -21487,8 +21570,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "b5b2beec-92b4-5173-90c7-07fcfe6b9f94")
-		(property "Reference" "#PWR77"
+		(uuid "31dd830b-2250-5585-a003-2068e2800dcb")
+		(property "Reference" "#PWR78"
 			(at 320.04 186.69 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21545,12 +21628,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "6a0c4922-852a-5820-8e1c-a63858d2e03e")
+			(uuid "e5112c80-c9bb-559d-ad06-60f49667b153")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR77")
+					(reference "#PWR78")
 					(unit 1)
 				)
 			)
@@ -21562,7 +21645,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "180aab06-bd34-5bdf-bd68-2b42dc21ce95")
+		(uuid "b341293a-ee4d-542e-b2f3-7401ba45532a")
 	)
 	(symbol
 		(lib_id "single_driver:+3V3")
@@ -21574,8 +21657,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "76fca27f-1b96-53f6-8794-32fa45809e56")
-		(property "Reference" "#PWR78"
+		(uuid "ac78b523-59a4-588a-8336-10650e800c19")
+		(property "Reference" "#PWR79"
 			(at 332.74 179.07 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21632,12 +21715,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "efb3a26a-4843-5e0c-9efc-0d8278e41cef")
+			(uuid "f2f4e9a8-5534-5480-8ecf-d72cebfab2af")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR78")
+					(reference "#PWR79")
 					(unit 1)
 				)
 			)
@@ -21653,7 +21736,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "96540cc0-110e-5a25-935d-448cd2f6d4c6")
+		(uuid "6c1d99e1-1853-5f62-8183-ca3cded4f2b2")
 		(property "Reference" "C30"
 			(at 363.22 189.23 0)
 			(show_name no)
@@ -21732,10 +21815,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "1788eb0f-13e1-5def-bb64-fed0bdffac81")
+			(uuid "a4729d2d-6bae-57f4-95b2-73fe0e8c87c0")
 		)
 		(pin "2"
-			(uuid "e2f8fcea-4bdf-55c9-868f-ff9a17cff643")
+			(uuid "a9b38763-a6bf-54fe-a998-9a26f5fcc27f")
 		)
 		(instances
 			(project "single_driver"
@@ -21752,7 +21835,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "4f7b7920-ddd4-5d07-8390-2784d6d0be83")
+		(uuid "98dcaaf7-dda4-5c8e-ba4e-25fc1094a67f")
 	)
 	(symbol
 		(lib_id "single_driver:+3V3")
@@ -21764,8 +21847,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "7bce054d-255b-5404-b842-4c7973bf2ecd")
-		(property "Reference" "#PWR79"
+		(uuid "0cce48e4-7bc8-593f-9cf8-14ae534f1318")
+		(property "Reference" "#PWR80"
 			(at 363.22 182.88 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21822,12 +21905,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "029e2424-018a-537d-b290-9264d36aaecf")
+			(uuid "7c33eaea-5db9-5534-a889-084d6f24f7bc")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR79")
+					(reference "#PWR80")
 					(unit 1)
 				)
 			)
@@ -21839,7 +21922,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "9a1b1f2a-5051-5767-b366-0e7ac4fed56b")
+		(uuid "1aaaa2a3-7b88-50f8-8f01-1e51ad740559")
 	)
 	(symbol
 		(lib_id "single_driver:GND")
@@ -21851,8 +21934,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "ff4e312d-32be-5dc5-9f40-5c8e1edc9c1e")
-		(property "Reference" "#PWR80"
+		(uuid "16f84c4d-eda7-5f97-87ab-cc37cbf716e7")
+		(property "Reference" "#PWR81"
 			(at 363.22 195.58 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21909,12 +21992,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "8c9f21bf-025e-56f4-822f-ee50f1a00837")
+			(uuid "fa12ad67-35ed-58d1-ade7-afe7cdb8d680")
 		)
 		(instances
 			(project "single_driver"
 				(path "/a5970514-deee-5af5-8de0-ac51d2f0fe67"
-					(reference "#PWR80")
+					(reference "#PWR81")
 					(unit 1)
 				)
 			)
@@ -21929,7 +22012,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "3d424458-1de5-53fd-8c79-4d77ff4ee281")
+		(uuid "9f730511-5830-5f68-8cea-a5047734f2ae")
 	)
 	(symbol
 		(lib_id "single_driver:MountingHole_M2")
@@ -21941,7 +22024,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "33c58dbd-b448-55ef-a03a-5f0dc7ab41d5")
+		(uuid "b22e37a7-2fa9-5239-82aa-133b6e9ba249")
 		(property "Reference" "H1"
 			(at 340.36 231.14 0)
 			(show_name no)
@@ -22038,7 +22121,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "0c4aa6dd-0489-542d-b3c0-2f9fa444d565")
+		(uuid "27e230dd-8ff6-578f-b45d-d850ad36a6bf")
 		(property "Reference" "H2"
 			(at 355.6 231.14 0)
 			(show_name no)
@@ -22135,7 +22218,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "4faf2bc6-154c-5b34-a353-9e908374365c")
+		(uuid "9e8bd8e0-8d01-536b-b207-e533b9bbae31")
 		(property "Reference" "H3"
 			(at 370.84 231.14 0)
 			(show_name no)
@@ -22232,7 +22315,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "5a462fda-749e-592d-819f-bfe5b292f3b6")
+		(uuid "e0c1f786-204b-58ec-91fc-7075619504d3")
 		(property "Reference" "H4"
 			(at 386.08 231.14 0)
 			(show_name no)

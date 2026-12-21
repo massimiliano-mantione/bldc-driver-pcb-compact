@@ -1825,7 +1825,7 @@
 				)
 			)
 		)
-		(property "Description" "EDF ESC signal, 2.54 mm pin header, 3 pins, vertical. 1 signal, 2 unused, 3 GND"
+		(property "Description" "EDF ESC / servo, 2.54 mm pin header, 3 pins, vertical. 1 signal, 2 +5V (servo supply), 3 GND"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

@@ -260,14 +260,15 @@ def schematic():
             "C7: bus damping electrolytic (ripple is on the bridge ceramics).\n"
             "No fuse or switch on the board: fuse the battery lead.", 170.18, 269.24)
 
-    # EDF ESC signal (servo-style 3-pin lead; ESC powered from the battery pads)
+    # EDF ESC / servo signal (servo-style 3-pin lead; ESC powered from the battery pads)
     sh.place("R", "R21", 226.06, 228.6, rot=90, nets={"1": "EDF_PWM", "2": "EDF_SIG"}, value="100R",
              props={"LCSC": "C25076"})
     sh.place("R", "R22", 248.92, 236.22, nets={"1": "EDF_SIG", "2": "GND"}, value="10k",
              props={"LCSC": "C25744"})
-    sh.place("Conn_EDF", "J9", 266.7, 231.14, nets={"1": "EDF_SIG", "2": "NC", "3": "GND"}, value="EDF ESC")
-    sh.text("J9 EDF ESC signal (2.54 mm header): 1 signal,\n"
-            "2 unused (the BEC output on many ESCs: leave it open),\n"
+    sh.place("Conn_EDF", "J9", 266.7, 231.14, nets={"1": "EDF_SIG", "2": "+5V", "3": "GND"}, value="EDF ESC")
+    sh.text("J9 EDF ESC / servo (2.54 mm header): 1 signal,\n"
+            "2 +5V from J6, before D1 (servo supply; for an ESC with a BEC\n"
+            "leave its middle pin unsoldered),\n"
             "3 GND. GP2 drives it (PWM 1A or PIO, e.g. DShot).\n"
             "R22 holds the line low while the MCU boots.", 220.98, 246.38)
 
@@ -367,7 +368,7 @@ def library():
              "Regulated 5 V input, JST XH 2.5 mm, 2 pins, vertical, through hole (B2B-XH-A). "
              "Pin 1 = GND, pin 2 = 5 V"),
             ("Conn_EDF", 3, "PinHeader_1x03_P2.54mm_Vertical", "EDF ESC",
-             "EDF ESC signal, 2.54 mm pin header, 3 pins, vertical. 1 signal, 2 unused, 3 GND")):
+             "EDF ESC / servo, 2.54 mm pin header, 3 pins, vertical. 1 signal, 2 +5V (servo supply), 3 GND")):
         c = G.stock_symbol(G.DEFAULT_SYM, "Connector_Generic", "Conn_01x%02d" % n)
         G.rename_symbol(c, name)
         G.set_prop(c, "Footprint", LIB + ":" + fp)
