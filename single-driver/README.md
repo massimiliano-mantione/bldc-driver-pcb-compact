@@ -35,6 +35,7 @@ The dielectrics are 0.2 mm L1–L2, a 1.065 mm core, and 0.2 mm L3–L4.
 tools/build.sh       # schematic, ERC, netlist, board, routing, pours, DRC
 tools/kicad-cli-bwrap.sh --python tools/check_board.py   # layout checks below
 tools/render.sh      # build/<layer>.png
+tools/export_jlc.sh  # JLCPCB order files in production/ (see production/jlcpcb/README.md)
 ```
 
 - `tools/gen_single.py` writes the schematic and the libraries. It reuses `../bldc-dual-driver/tools/gen_project.py`.
