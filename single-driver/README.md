@@ -2,7 +2,7 @@
 
 A single-motor BLDC driver on a 46 × 60.2 mm, 4-layer board. It has one DRV8323S (RTA, VQFN-40) and six AON7544 FETs with 2 mΩ shunts, controlled by a Waveshare RP2350-Zero on header pins. It also has an output for one EDF ESC. All parts are on the top side.
 
-This is the second revision. The first (60 × 45 mm, XT30, castellated module, GH connectors) is in git history.
+This is revision 2.1: the second revision with the fixes from `review-findings-agy.md`. The first (60 × 45 mm, XT30, castellated module, GH connectors) is in git history.
 
 ## Board plan
 
@@ -19,7 +19,7 @@ Power comes in on the right, the phases leave on the left, and every other conne
 - The RP2350-Zero (U1), behind the CAN connectors, with its USB-C on the right edge
 - Behind it, the EDF ESC header (J9)
 - The battery pads on tongues of the right edge: J11 (`−`), then J10 (`+`)
-- The 100 µF bus capacitor and the LM75B at the rear
+- The 100 µF bus capacitor (C7, hybrid polymer, 35 mΩ, 2 A ripple), level with J10, and the LM75B at the rear
 
 **Middle:**
 - The DRV8323S, turned 270°, level with half bridge B:
@@ -48,7 +48,6 @@ Power comes in on the right, the phases leave on the left, and every other conne
 
   - On the ESP32 side, use a 3.3 V transceiver (SN65HVD230, as here) with two connectors in parallel, one cable per side. A Y-split right at the transceiver also works, if the branch is a few cm at most.
   - Remove or disable the 120 Ω that most transceiver breakout boards have fitted. Three terminators make 40 Ω, which overloads the transceivers.
-- Four-wheel layout: chain the boards in one line, for example front-left → front-right → ESP32 → rear-right → rear-left. Close JP1 only on the two boards at the ends.
 - Cables:
   - Twist CANH and CANL, about one turn per cm or tighter.
   - Run GND in the same cable: the transceivers need a common reference (common-mode range −2 to +7 V).
@@ -61,7 +60,7 @@ Power comes in on the right, the phases leave on the left, and every other conne
   - CAN runs on the RP2350's PIO (can2040, classic CAN only). Keep it on the other core from the motor loop, or below it in interrupt priority.
   - The board has no address straps. Store each board's node ID in flash, or map it from the RP2350 unique ID.
   - Stop the motor when no command has arrived for a few control periods.
-  - With several motors, one broadcast frame can carry all the setpoints (four 16-bit values in 8 bytes). The wheels then update together, and the bus load stays low.
+  - One broadcast frame can carry both setpoints (two 16-bit values in 4 bytes). The wheels then update together, and the bus load stays low.
 
 **EDF ESC (J9).** A 2.54 mm 3-pin header:
 - pin 1 is the signal, from GP2 through 100 Ω, with a 10 kΩ pull-down so the line stays low while the MCU boots;
@@ -76,10 +75,65 @@ GP2 is PWM slice 1A (the INHx pins use slices 3 and 4) and can also be driven by
 |---|---|
 | L1 F.Cu | Power stage and critical loops, local pours, GND pour |
 | L2 In1 | Solid GND plane: no tracks, only via clearance holes |
-| L3 In2 | VBAT plane: a strip under the half bridges, a band behind the driver to the battery `+` tongue, a riser to the VM parts; phase B's Kelvin pair; logic; GND pour elsewhere |
-| L4 B.Cu | Logic routing, phase B gate pair, GND pour |
+| L3 In2 | VBAT plane: a strip under the half bridges, a band behind the driver to the battery `+` tongue, a narrow riser to the VM parts; phase B's Kelvin pair; logic; GND pour elsewhere |
+| L4 B.Cu | The same VBAT strip and band in parallel; phase copper; the 1.5 mm +5 V feed to J9; logic routing; phase B gate pair; GND pour |
 
 The dielectrics are 0.2 mm L1–L2, a 1.065 mm core, and 0.2 mm L3–L4.
+
+## Current requirements
+
+The board is sized for a competition line follower with two wheels, two motors and two of these drivers. These are calculated values, not measurements.
+
+**Inputs:**
+- robot mass 400 g, two 32 mm wheels in direct drive, one motor and one driver each
+- motors: 1700 KV, 72 mΩ phase to phase
+- acceleration and braking 2 g (ducted fans add the downforce), top speed 18 m/s
+- 4S LiPo, 14.8 V nominal
+- PWM, encoder sampling and FOC loop all at 25 kHz
+
+**Results.** Phase currents are sine peak values (the FOC Iq); RMS is peak / √2. Battery currents are the worst instant: full acceleration at top speed.
+
+| | At 2 g | At the 18 A peak limit |
+|---|---|---|
+| Acceleration | 2 g | 2.8 g |
+| Torque per motor | 63 mNm | 88 mNm |
+| Phase current, peak | 12.9 A | 18 A |
+| Phase current, RMS | 9.1 A | 12.7 A |
+| Battery current per driver | 5.6 A | 8.2 A |
+| Battery current, both drivers | 11.2 A | 16.4 A |
+| Same, plus 10 A for the fans | 21 A | 26 A |
+| Estimated loss per driver | 3 W | 6 W |
+
+**Driver rating:**
+- **18 A peak (12.7 A RMS) for short bursts.** This is 2.8 g, a 39% margin over the ideal 2 g. The margin covers what the table leaves out: rolling resistance, air drag, rotor and wheel inertia, and uneven load between the two wheels.
+- **About 9 A RMS sustained.** This is the robot accelerating or braking at 2 g all the time, so real laps need less. It is close to the estimated limit of the bare board in still air (8–10 A RMS): check it with a thermal test.
+
+## Heatsink
+
+All the heat sources are on the top side, so the heatsink goes on the bottom. The thermal vias bring the heat there.
+
+- **Where:** the L-shaped outline on the B.Fab layer. It spans x 7.6–21.5 mm, y 8.5–57.5 mm (FETs, shunts), plus x 21.5–36.5 mm, y 32.5–57.5 mm (driver, VBAT band). It clears the wire pads, the heat-shrink slots and all through-hole pins.
+- **Insulate it.** Under the heatsink, B.Cu carries VBAT, the three phases and GND, with only solder mask on top. Use an electrically insulating thermal pad (0.5 mm silicone, for example), never bare metal, metal-filled paste or thin grease alone. Don't let screws or clips touch the copper.
+- **Vias per half bridge,** all 0.3 mm drill:
+  - high-side FET: 6 in the exposed pad, 11 beside it (VBAT, onto the B.Cu VBAT plane);
+  - low-side FET: 6 in the exposed pad, 7 beside it (phase, onto the B.Cu phase copper);
+  - shunt / low-side source: 2, onto a B.Cu patch that carries heat only.
+- **Current path.** The five vias across the phase current are at 1.3 mm pitch, so 1.0 mm of copper stays between holes, and B.Cu carries the current in parallel.
+- **Estimated effect** (finite-difference model, 1 W in every FET, 0.5 mm pad at 3 W/mK, relative to the heatsink): the FET pads run 26–31 K hotter than the heatsink, against 36–41 K with the previous vias. Without a heatsink the vias change little (about 3%), because the air is then the limit.
+
+**Battery and wiring:**
+- Battery: at least 25 A continuous and 30 A burst, fans included.
+- Size each driver's battery pair for 10 A. The battery current is lower than the phase current because the bridge steps the voltage down.
+- Braking at 2 g from 18 m/s returns up to about 8 A in total (10 A at the 18 A limit). The fans absorb it while they run at full power; otherwise it goes into the battery. Don't brake hard on a bench supply that can't sink current, or with a battery protection circuit that can disconnect: the bus voltage would rise towards the FETs' 30 V limit.
+
+**How it is computed:**
+- Force: 0.4 kg × 2 × 9.81 m/s² = 7.85 N. Wheel torque: 7.85 N × 16 mm = 126 mNm in total, 63 mNm per motor.
+- Torque constant: 1.5 × 60 / (2π × 1700 × √3) = 4.86 mNm per A peak (6.88 mNm per A RMS). This takes KV as rpm per volt of peak line-to-line back-EMF.
+- Speed: 18 m/s is 10,740 rpm, within the encoder's 25,000 rpm. The no-load speed at 14.8 V is 25,160 rpm.
+- Battery current: (torque × speed + motor copper loss + driver loss) / 14.8 V. At 2 g that is (70.6 + 9.0 + 3.0) W per driver. Motor iron loss is not included.
+- Driver loss assumes 7.5 mΩ hot FETs, 2 mΩ shunts, 60 ns total switching time, 100 ns dead time and 6 mΩ of board copper (referred to the RMS phase current).
+
+**Low-side sensing at top speed.** The highest phase duty is about 75–80% (space-vector modulation, motor inductance neglected), so each low-side FET conducts for at least 8 µs of the 40 µs period. That is enough to sample all three shunts.
 
 ## Regenerating
 
@@ -119,8 +173,8 @@ Each copper page also shows the board outline and the fab references, and the ti
 - The AON7544 package fixes the order of a cell's exit lines: GH, SH, GL, SP, SN. That matches pins 6–10 and 16–20, but pins 11–15 run the other way round.
 - **GLB** goes straight from the cell to pin 13 on the top layer, with no vias (11 mm).
 - **GHB** hops once under SHB on B.Cu next to the cell. GHB and SHB then run as a pair on F.Cu, drop through vias in front of GLB, pass under it on B.Cu, and come up behind it into pins 14/15 (GHB 15 mm, 4 vias).
-- **SPB and SNB** go down through vias at the cell, run on In2 in front of the GHB/SHB vias, and come up in front of GLB into pins 12/11. C11 sits across them there.
-- F.Cu and In2 are shielded from each other by the In1 plane. On B.Cu, the Kelvin pair has only GLB above it. The router keeps SPB/SNB at least 1 mm from GHB/SHB copper on In2 and B.Cu.
+- **SPB and SNB** go down through vias at the cell, run on In2 as a pair 0.4 mm apart in front of the GHB/SHB vias, and come up in front of GLB into pins 12/11. C11 sits across them there.
+- F.Cu and In2 are shielded from each other by the In1 plane. On B.Cu, the Kelvin pair has only GLB above it. SPB/SNB stay at least 1 mm from GHB/SHB copper on In2 and B.Cu.
 
 **SP/SN versus the switch nodes.**
 - SPx never runs next to SHx: GLx is always between them.
@@ -134,8 +188,10 @@ Each copper page also shows the board outline and the fab references, and the ti
   - the right-side pins in two staggered via columns.
 - Logic runs on In2 and B.Cu, using F.Cu only for short stubs.
 - I2C pull-ups sit beside the module.
-- SOA/SOB/SOC go forward on the inner layers to GP26–28 on the module's front row; the router keeps them at least 1 mm from SH/GH copper.
-- In1 sits under every logic track and is never split. `check_board.py` tests every 0.05 mm of every logic track against the In1 fill. The only voids are single via clearance holes, the longest 0.85 mm.
+- SOA/SOB/SOC go forward on In2 and B.Cu to GP26–28 on the module's front row. The router keeps them at least 1 mm from SH/GH copper and never over VBAT.
+- Other logic doesn't run in the VBAT planes either. A few B.Cu tracks cross the narrow In2 riser, 1.4 mm each at most.
+- CANH/CANL run as a pair (0.2 mm tracks, 0.2 mm gap) on F.Cu from the transceiver to CAN B, with no vias, and on B.Cu between the two connectors. Lengths: 32.0 and 32.3 mm, terminator branch included.
+- In1 sits under every logic track and is never split. `check_board.py` tests every 0.05 mm of every logic track against the In1 fill. The only voids are single via clearance holes, the longest 1.1 mm (the antipad of a CAN connector pin).
 
 **Ground.**
 - The exposed pad has 16 thermal vias, 0.3 mm drill in 0.6 mm pads, on a 4 × 4 grid at 1 mm, into In1 and the B.Cu pour.
@@ -156,7 +212,7 @@ Each copper page also shows the board outline and the fab references, and the ti
 
 ## Check before ordering
 
-1. **RP2350-Zero footprint.** It now follows Waveshare's dimensioned drawing (`docs/rp2350-zero-dimensions.png`):
+1. **RP2350-Zero footprint.** It follows Waveshare's dimensioned drawing (`docs/rp2350-zero-dimensions.png`):
    - every pin on a 2.54 mm grid;
    - side columns 15.24 mm apart;
    - first pins 1.59 mm below the USB edge;
@@ -165,6 +221,9 @@ Each copper page also shows the board outline and the fab references, and the ti
    The module sits on a header with its 2.5 mm plastic spacer. 0402/0603 parts are placed under it: pull-ups, R16/C32, R21/R22. The module's own bottom-side parts must clear them, so check that before soldering the module down flat.
 2. **Battery polarity.** J10 is `+` (rear) and J11 is `−` (front), on the right edge.
 3. **No fuse and no power switch on the board.** Battery protection has to be on the cable side.
-4. **5 V path.** The external 5 V reaches the module's 5 V pin through D1 (B5819W). This assumes the module's own VBUS diode keeps USB and external 5 V from fighting. Check this on the Waveshare schematic.
-5. **Battery current path.** From the right edge to the half bridges, the DC bus runs about 30 mm on the In2 plane (band 10 mm wide), with the return on In1 and the GND pours. Order 1 oz inner copper if the motor current is high.
+4. **5 V path and USB.** On Waveshare's schematic the module's 5 V pin is its USB VBUS, with no diode. The external 5 V gets there through D1, a silicon diode (1N4007W) instead of the earlier Schottky:
+   - D1 blocks USB from J6 and J9.
+   - Its drop of about 0.7 V holds the module side near 4.3 V. A live USB port (4.75 V or more) is higher, so J6 doesn't feed it. This holds for J6 up to about 5.4 V.
+   - It can't protect a port that is plugged in but **unpowered** (a computer that is off, an unpowered hub): J6 would feed it. No part on this board can prevent that, because the USB connector and the 5 V pin are the same net on the module. In that case unplug J6, or use a USB cable with its VBUS wire cut.
+5. **Battery current path.** The DC bus runs on In2 and B.Cu in parallel, plus F.Cu around C7 and J10, with the return on In1 and the GND pours. Calculated copper resistance from J10 to the high-side FETs, with 1 oz inner copper: 2.3 / 2.0 / 1.2 mΩ for A / B / C (5.6 / 4.6 / 2.6 mΩ before). With 0.5 oz inner copper it is 3.0 / 2.6 / 1.5 mΩ. Still order 1 oz inner copper.
 6. **Hand-soldered parts.** U1 (on its header) and the through-hole connectors J4–J7 and J9 are left out of the assembly BOM and CPL (`tools/export_jlc.sh`).

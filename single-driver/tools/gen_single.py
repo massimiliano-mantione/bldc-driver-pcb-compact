@@ -184,10 +184,12 @@ def schematic():
             "GP2 EDF ESC signal (PWM slice 1A, or PIO for DShot).  GP3 spare.\n"
             "GP16 is the module's WS2812 LED; GP17-25 bottom pads unused.",
             40.64, 114.3)
-    # 5 V in: external regulated 5 V -> D1 -> module 5 V pin (blocks USB VBUS
-    # from back-feeding the external supply)
+    # 5 V in: external regulated 5 V -> D1 -> module 5 V pin.  The module ties
+    # that pin straight to its USB VBUS (Waveshare schematic, no diode), so D1 is
+    # a silicon diode, not a Schottky: it blocks USB -> J6, and its 0.7 V drop
+    # keeps J6 below a live USB port's VBUS, so J6 doesn't feed the USB host
     sh.place("Conn_5V_XH2", "J6", 25.4, 152.4, nets={"1": "GND", "2": "+5V"}, value="5V IN")
-    sh.place("B5819W", "D1", 63.5, 147.32, rot=180, nets={"2": "+5V", "1": "5V_MCU"})
+    sh.place("1N4007W", "D1", 63.5, 147.32, rot=180, nets={"2": "+5V", "1": "5V_MCU"})
     sh.place("C", "C33", 83.82, 152.4, nets={"1": "+3V3", "2": "GND"}, value="10uF/25V",
              footprint="C_0805_2012Metric", props={"LCSC": "C15850"})
     sh.place("C", "C34", 96.52, 152.4, nets={"1": "5V_MCU", "2": "GND"}, value="10uF/25V",
@@ -196,14 +198,14 @@ def schematic():
     sh.flag("5V_MCU", 106.68, 137.16)
     sh.flag("GND", 116.84, 137.16)
     sh.text("J6: clean regulated 5 V in (JST XH 2.5 mm, unlike the PH signal connectors): 1 GND, 2 +5V.\n"
-            "D1 stops the external 5 V and the module's USB VBUS from back-feeding each other\n"
-            "(the module's 5 V pin is assumed to be wired to its USB VBUS).\n"
+            "The module's 5 V pin is its USB VBUS, with no diode in between. D1 (silicon, about 0.7 V)\n"
+            "blocks USB from J6, and holds the module side below a live USB port's 4.75 V or more.\n"
             "+3V3 comes from the module's regulator: DRV VREF, LM75B, CAN, encoder, pull-ups.",
             20.32, 165.1)
 
     # pull-ups / pull-downs (placed next to the module)
     pulls = [
-        ("R10", "+3V3", "SPI_MISO", "4.7k", "C25900"),
+        ("R10", "+3V3", "SPI_MISO", "1.5k", "C25867"),
         ("R11", "+3V3", "DRV_nFAULT", "10k", "C25744"),
         ("R12", "DRV_ENABLE", "GND", "10k", "C25744"),
         ("R13", "+3V3", "I2C_SDA", "4.7k", "C25900"),
@@ -241,7 +243,7 @@ def schematic():
     sh.place("Conn_CAN_PH3", "J5", 132.08, 266.7, nets={"1": "CANH", "2": "CANL", "3": "GND"},
              value="CAN B")
     sh.place("R", "R20", 106.68, 241.3, nets={"1": "CANH", "2": "CAN_TERM"}, value="120R",
-             props={"LCSC": "C25079", "MPN": "0402WGF1200TCE"})
+             footprint="R_0805_2012Metric", props={"LCSC": "C17437", "MPN": "0805W8F1200T5E"})
     sh.place("SolderJumper_2_Open", "JP1", 106.68, 256.54, rot=90, nets={"1": "CAN_TERM", "2": "CANL"},
              value="TERM")
     sh.text("CAN: Rs = GND (high speed). J4/J5 (JST PH 2 mm, 3p) in parallel for daisy chaining.\n"
@@ -254,10 +256,10 @@ def schematic():
              footprint=BATT_PAD[0])
     sh.flag("VBAT", 193.04, 233.68)
     sh.place("CP", "C7", 203.2, 248.92, nets={"1": "VBAT", "2": "GND"}, value="100uF/35V",
-             footprint="CP_Elec_6.3x7.7", props={"LCSC": "C72478", "MPN": "RVT1V101M0607"})
+             footprint="CP_Elec_6.3x7.7", props={"LCSC": "C46528106", "MPN": "118EC454"})
     sh.text("J10 / J11 battery (4S LiPo, 12.8-16.8 V): flat solder pads on board tongues, J10 '+', J11 '-'.\n"
             "The EDF ESC power leads are twisted into the battery wires before soldering.\n"
-            "C7: bus damping electrolytic (ripple is on the bridge ceramics).\n"
+            "C7: bus damping, hybrid polymer, 35 mOhm, 2 A ripple (most ripple is on the bridge ceramics).\n"
             "No fuse or switch on the board: fuse the battery lead.", 170.18, 269.24)
 
     # EDF ESC / servo signal (servo-style 3-pin lead; ESC powered from the battery pads)
@@ -291,7 +293,7 @@ def schematic():
     caps = [
         ("C1", "CPH", "CPL", "47nF/50V", "C_0603_1608Metric", "C1622"),
         ("C2", "VBAT", "VCP", "1uF/25V", "C_0603_1608Metric", "C15849"),
-        ("C3", "VBAT", "GND", "100nF/50V", "C_0603_1608Metric", "C14663"),
+        ("C3", "VBAT", "GND", "100nF/50V", "C_0402_1005Metric", "C307331"),
         ("C4", "VBAT", "GND", "10uF/50V X7R", "C_1206_3216Metric", "C89632"),
         ("C5", "+3V3", "GND", "100nF", "C_0402_1005Metric", "C1525"),
         ("C6", "DVDD", "GND", "1uF/25V", "C_0603_1608Metric", "C15849"),
@@ -346,7 +348,7 @@ def schematic():
 
 def library():
     syms = G.build_library(G.DEFAULT_SYM)
-    keep = {"R", "R_Shunt", "C", "CP", "B5819W", "SN65HVD230", "LM75B", "SolderJumper_2_Open", "NetTie_2",
+    keep = {"R", "R_Shunt", "C", "CP", "SN65HVD230", "LM75B", "SolderJumper_2_Open", "NetTie_2",
             "Conn_PhaseWire", "Conn_BattPad", "MountingHole_M2",
             "AON7544", "DRV8323S", "GND", "+3V3", "+5V", "VBAT", "PWR_FLAG"}
     syms = {k: v for k, v in syms.items() if k in keep}
@@ -377,6 +379,12 @@ def library():
         G.set_prop(c, "MPN", fp.split("_")[2] if fp.startswith("JST") else "")
         G.set_prop(c, "Description", desc)
         syms[name] = c
+    d = G.stock_symbol(G.DEFAULT_SYM, "Device", "D")
+    G.rename_symbol(d, "1N4007W")
+    for k, v in (("Footprint", LIB + ":D_SOD-123"), ("Value", "1N4007W"), ("LCSC", "C3018540"), ("MPN", "1N4007W"),
+                 ("Description", "Silicon rectifier diode, 1 A, SOD-123")):
+        G.set_prop(d, k, v)
+    syms["1N4007W"] = d
     syms["RP2350_Zero"] = zero_symbol()
     return syms
 
@@ -389,6 +397,7 @@ FOOTPRINTS = ["R_0402_1005Metric", "R_2512_6332Metric", "C_0402_1005Metric", "C_
 STOCK_FPS = [("Connector_JST", "JST_PH_B3B-PH-K_1x03_P2.00mm_Vertical"),
              ("Connector_JST", "JST_PH_B6B-PH-K_1x06_P2.00mm_Vertical"),
              ("Connector_JST", "JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical"),
+             ("Resistor_SMD", "R_0805_2012Metric"),
              ("Connector_PinHeader_2.54mm", "PinHeader_1x03_P2.54mm_Vertical")]
 
 
@@ -409,6 +418,11 @@ def write_footprints():
             n = data.count("(size 0.5 0.5)\n\t\t(drill 0.2)")
             assert n == 16, n
             data = data.replace("(size 0.5 0.5)\n\t\t(drill 0.2)", "(size 0.6 0.6)\n\t\t(drill 0.3)")
+        if name.startswith("DFN-8"):
+            # exposed-pad thermal vias: 0.3 mm drill, same 0.5 mm pad (a wider
+            # one would come too close to the source pins)
+            data, n = re.subn(r"\(size 0\.5 0\.5\)(\s*)\(drill 0\.2\)", r"(size 0.5 0.5)\1(drill 0.3)", data)
+            assert n == 6, n
         open(os.path.join(out, name + ".kicad_mod"), "w").write(data)
     # stale footprints of the first revision
     for f in os.listdir(out):
@@ -470,7 +484,7 @@ def main():
     G.OUT_DIR = ROOT
     G.UID_PREFIX = "single"
     G.ROOT_UUID = G.uid("sheet-file", PROJECT + ".kicad_sch")
-    G.DATE, G.REV = "2026-12-21", "2"
+    G.DATE, G.REV = "2026-12-28", "2.1"
     G.LIBSYMS = library()
     os.makedirs(os.path.join(ROOT, "lib"), exist_ok=True)
     G.write_library(G.LIBSYMS, os.path.join(ROOT, "lib", LIB + ".kicad_sym"))

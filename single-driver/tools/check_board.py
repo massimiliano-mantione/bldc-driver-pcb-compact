@@ -12,6 +12,9 @@
    is tested against the plane's fill; reports the longest stretch over a
    void (a via clearance hole is < 1 mm; a split would be longer).
 4. Exposed pad: thermal via count and drill; AGND / PGND joined at the EP.
+5. Nets with B.Cu track over the In2 VBAT plane (that is their nearest plane
+   there, not GND), and routed length of the buses.
+6. Pad-to-pad distance of the decoupling and filter capacitors.
 """
 
 import math
@@ -130,6 +133,36 @@ def main():
     for n in (32, 40, 31):
         pad = [p for p in u2.Pads() if p.GetNumber() == str(n)][0]
         print("   pin %d (%s) net %s" % (n, pad.GetPinFunction(), pad.GetNetname()))
+
+    print("5. B.Cu track over In2 VBAT; bus lengths")
+    vb = [z for z in b.Zones() if z.GetLayer() == pcbnew.In2_Cu and z.GetNetname() == "VBAT"][0]
+    vfill = vb.GetFilledPolysList(pcbnew.In2_Cu)
+    length, over = {}, {}
+    for t in tracks:
+        net, a, c = t.GetNetname(), t.GetStart(), t.GetEnd()
+        ln = mm(t.GetLength())
+        length[net] = length.get(net, 0.0) + ln
+        if t.GetLayer() != pcbnew.B_Cu or net == "VBAT":
+            continue
+        n = max(1, int(ln / 0.05))
+        hit = sum(vfill.Contains(pcbnew.VECTOR2I(int(a.x + (c.x - a.x) * (i + 0.5) / n),
+                                                 int(a.y + (c.y - a.y) * (i + 0.5) / n))) for i in range(n))
+        over[net] = over.get(net, 0.0) + ln * hit / n
+    for net, o in sorted(over.items()):
+        if o > 0.05:
+            print("   %-12s %4.1f of %5.1f mm" % (net, o, length[net]))
+    print("   analog nets over VBAT: %s" % (", ".join(n for n in ("/SOA", "/SOB", "/SOC", "/VBAT_SENSE")
+                                                      if over.get(n, 0) > 0.05) or "none"))
+    print("   " + ", ".join("%s %.1f mm" % (n, length.get(n, 0)) for n in
+                            ("/SPI_SCK", "/SPI_MOSI", "/SPI_MISO", "/CANH", "/CANL", "/SOA", "/SOB", "/SOC")))
+
+    print("6. Capacitor distances (pad centre to pad centre)")
+    fps = {f.GetReference(): f for f in b.GetFootprints()}
+    pos = lambda r, n: P([p for p in fps[r].Pads() if p.GetNumber() == str(n)][0].GetPosition())  # noqa: E731
+    for ic, pn, cap, cn in (("U2", 4, "C3", 1), ("U2", 4, "C4", 1), ("U2", 3, "C2", 2), ("U2", 9, "C10", 1),
+                            ("U2", 12, "C11", 1), ("U2", 19, "C12", 1), ("U1", 1, "C34", 1), ("U1", 3, "C33", 1),
+                            ("U3", 8, "C30", 1), ("U4", 3, "C31", 1)):
+        print("   %s.%d - %s.%d  %.2f mm" % (ic, pn, cap, cn, math.dist(pos(ic, pn), pos(cap, cn))))
 
 
 if __name__ == "__main__":

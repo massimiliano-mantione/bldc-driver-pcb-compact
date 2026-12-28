@@ -132,20 +132,32 @@ PHASE_PINS = {"A": (6, 7, 8, 9, 10), "B": (15, 14, 13, 12, 11), "C": (16, 17, 18
 PAD_OUT = 9.0                           # v of the phase copper's outer end (0.3 from the edge)
 # zone outlines in cell coordinates: key -> (net key, priority, polygon)
 CELL_ZONES = [
-    ("VBAT", "VBAT", 6, [(-5.4, -3.2), (-0.9, -3.2), (-0.9, -0.8), (0.6, -0.8), (0.6, 1.35), (-5.4, 1.35)]),
+    ("VBAT", "VBAT", 6, [(-5.4, -3.2), (-0.9, -3.2), (-0.9, -2.35), (0.6, -2.35), (0.6, 1.35), (-5.4, 1.35)]),
     ("GNDL", "GND", 7, [(-5.4, -7.6), (0.6, -7.6), (0.6, -3.9), (-5.4, -3.9)]),
     ("GNDR", "GND", 7, [(7.25, -7.4), (8.55, -7.4), (8.55, -9.0), (11.85, -9.0), (11.85, -5.0), (11.0, -5.0),
                         (11.0, -4.5), (7.25, -4.5)]),
-    ("PH", "SH", 5, [(1.0, -0.6), (2.1, -0.6), (2.1, -1.35), (3.55, -1.35), (3.55, -0.6), (5.15, -0.6),
+    ("PH", "SH", 5, [(1.0, -0.6), (2.1, -0.6), (2.1, -2.35), (4.9, -2.35), (4.9, -0.6), (5.15, -0.6),
                      (5.15, PAD_OUT), (-1.2, PAD_OUT), (-1.2, 1.45), (1.0, 1.45)]),
     ("SP", "SP", 8, [(5.35, -0.45), (11.0, -0.45), (11.0, 1.4), (5.35, 1.4)]),
 ]
-CELL_VBAT_VIAS = [(-2.8, -0.4), (-2.8, 0.6), (-3.8, -0.4), (-3.8, 0.6), (-4.8, -0.4), (-4.8, 0.6)]
+# VBAT vias beside the HS drain: current to In2 / B.Cu, and heat to the bottom
+CELL_VBAT_VIAS = [(u, v) for u in (-2.8, -3.8, -4.8) for v in (-1.4, -0.4, 0.6)] + \
+    [(-0.9, -1.95), (0.1, -1.95)]
+# thermal vias (0.6 / 0.3): a row along the LS drain, in the phase copper
+# between the FETs and the wire pad.  1.3 mm pitch leaves 1.0 mm of copper
+# between holes, and keeps webs between the clearance holes on In1 / In2.  Two
+# more at the inner edge of the LS exposed pad, as for the HS above
+CELL_PH_VIAS = [(-0.7 + 1.3 * i, 2.1) for i in range(5)] + [(3.2, -1.95), (4.4, -1.95)]
+# ... and in the gap between the LS source pins and the shunt
+CELL_SP_VIAS = [(6.855, 0.0), (6.855, 0.9)]
 CELL_GND_VIAS = [(-4.8, -6.9), (-3.6, -6.9), (-2.4, -6.9), (-1.2, -6.9), (0.0, -6.9),
                  (9.15, -8.3), (10.1, -8.3), (11.05, -8.3), (9.25, -6.9), (10.2, -6.9), (11.15, -6.9), (11.35, -5.6)]
 # B.Cu phase copper under the cell (the LS exposed-pad vias and the wire pad
 # reach it): a second layer for the phase current
-CELL_PH_BOTTOM = [(1.0, -1.3), (5.15, -1.3), (5.15, PAD_OUT), (-1.2, PAD_OUT), (-1.2, 1.45), (1.0, 1.45)]
+CELL_PH_BOTTOM = [(1.0, -1.3), (2.1, -1.3), (2.1, -2.45), (5.0, -2.45), (5.0, -1.3), (5.15, -1.3), (5.15, PAD_OUT), (-1.2, PAD_OUT), (-1.2, 1.45), (1.0, 1.45)]
+# B.Cu copper of the LS source / shunt node: a heat spreader, reached by
+# CELL_SP_VIAS only, so no current runs through it
+CELL_SP_BOTTOM = [(5.75, -0.6), (11.0, -0.6), (11.0, 1.75), (5.75, 1.75)]
 # start of each line in cell coordinates (after the local stubs)
 LINE_START = {"GH": (1.45, -3.31), "SH": (2.65, -0.975), "GL": (5.8, -3.31),
               "SP": (6.77, -0.98), "SN": (7.73, -6.87)}
@@ -223,22 +235,25 @@ def place_rest():
     put("U2", CX, CY, DRV_ROT)
     # charge pump and VM parts: the first revision's arrangement, turned with
     # the driver (in front of its right half, pins 1-5)
-    for ref, x, y, r in (("C1", 20.425, 15.6, 0), ("C2", 18.0, 18.75, 0), ("C4", 18.9, 13.2, 180),
-                         ("C3", 18.9, 11.15, 0), ("C6", 27.2, 14.4, 90), ("C5", 31.1, 20.75, 0)):
+    put("C1", 31.18, 33.525, 270)
+    put("C2", 29.0, 31.03, 270)
+    put("C3", 27.28, 33.42, 90)         # 100 nF right at VM / VDRAIN (pins 4, 5)
+    put("C4", 32.15, 30.65, 0)
+    for ref, x, y, r in (("C6", 27.2, 14.4, 90), ("C5", 31.1, 20.75, 0)):
         put(ref, *T(x, y), r + DRV_ROT)
     put("U1", ZERO_X, ZERO_Y, ZERO_ROT)
     # front connectors, vertical, pin rows parallel to the front edge
     put("J7", 7.8, 2.55, 0)             # ENC, PH 6p
-    put("J6", 23.6, 3.2, 0)             # 5 V in, XH 2p
+    put("J6", 23.6, 3.1, 0)             # 5 V in, XH 2p
     put("J4", 31.9, 2.55, 0)            # CAN A, PH 3p
     put("J5", 31.9, 8.15, 0)            # CAN B, right behind CAN A
-    put("U4", 19.85, 11.2, 270)         # CAN transceiver: TXD/RXD/VCC/GND to the front
-    put("C31", 19.5, 6.9, 0)
-    put("JP1", 40.2, 7.6, 0)            # CAN termination
-    put("R20", 43.5, 7.6, 0)
+    put("U4", 19.85, 10.79, 90)         # CAN transceiver: CANH/CANL to the front, TXD/RXD to the module
+    put("C31", 19.95, 15.01, 180)
+    put("JP1", 40.2, 8.1, 180)          # CAN termination
+    put("R20", 40.15, 5.85, 0)
     put("D1", 25.95, 8.6, 0)            # 5 V in -> module 5 V
-    put("C34", 26.0, 10.85, 0)
-    put("C33", 41.0, 10.9, 0)           # 3V3 bulk, by the module's 3V3 / GND pins
+    put("C34", 43.75, 10.9, 180)         # 5 V bulk, by the module's 5V / GND pins
+    put("C33", 40.2, 10.9, 0)           # 3V3 bulk, by the module's 3V3 / GND pins
     # under the module (on the header spacer): 0402 pull-ups next to their pins
     put("R10", 26.6, 18.2, 90)          # MISO pull-up (GP12)
     put("R11", zero_pin(18)[0], 25.9, 90)    # nFAULT (GP5)
@@ -247,7 +262,7 @@ def place_rest():
     put("R14", zero_pin(22)[0], 25.9, 90)    # SCL (GP1)
     # VBAT sense divider: R15 by the VM copper behind the module, R16 / C32
     # under the module next to GP29
-    put("R15", 30.0, 31.0, 90)
+    put("R15", 35.25, 31.9, 90)
     gp29 = zero_pin(4)
     put("R16", gp29[0], gp29[1] + 2.5, 90)
     put("C32", gp29[0] - 1.25, gp29[1] + 2.5, 90)
@@ -259,9 +274,9 @@ def place_rest():
     # battery pads, bus capacitor, temperature sensor
     for ref, y in BATT_PADS:
         put(ref, BATT_X, y, 0)
-    put("C7", 33.2, 53.0, 90)
+    put("C7", 33.2, 53.0, 270)           # VBAT pad level with J10
     put("U3", 25.4, 51.5, 90)
-    put("C30", 25.4, 56.0, 0)
+    put("C30", 23.98, 47.25, 0)         # at U3 pin 8
     put("H1", HOLE_IN, HOLE_IN)
     put("H2", W - HOLE_IN, HOLE_IN)
     put("H3", HOLE_IN, H - HOLE_IN)

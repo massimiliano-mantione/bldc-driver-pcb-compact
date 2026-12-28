@@ -13,10 +13,12 @@ one piece.  Output: tracks and vias as JSON, read back by build_board.py.
 
 Rules (mirroring the project's net classes):
   clearance 0.2 to Power-class copper (VBAT, GND, SHx, SPx), else 0.15;
-  0.3 to the board edge; vias 0.45 / 0.25 (0.6 / 0.3 on VBAT and GND),
+  0.55 to the board edge (vias 0.3); vias 0.45 / 0.25 (0.6 / 0.3 on VBAT and GND),
   no via on a pad, 0.25 hole to hole.
   The inner layer In1 is the GND plane: never routed on.  The In2 VBAT plane
-  is no obstacle (it is refilled afterwards) but crossing it costs extra.
+  VBAT planes are refilled afterwards: other nets may drop vias through them,
+  but not run in them (SPB / SNB excepted).  SOx and VBAT_SENSE don't run on
+  B.Cu over the In2 one either.
   The RP2350-Zero sits on header pins: routing under it is allowed.
 """
 
@@ -37,7 +39,8 @@ G = 0.05                     # grid pitch, mm
 MARGIN = 0.03                # rasterisation allowance
 NL = 4                       # F, In1, In2, B
 INF = np.float32(np.inf)
-EDGE_CLR = 0.3
+EDGE_CLR = 0.3               # vias to the board edge
+TRACK_EDGE = 0.55            # tracks to the board edge: the In1 plane stops about 0.5 mm short of it
 ROUNDS = 8
 SH_KEEP = 1.0               # switch node <-> quiet net copper, edge to edge (same / adjacent layer)
 VIA_COST = 100.0            # in grid steps (5 mm of track)
@@ -70,6 +73,8 @@ def net_rules(net):
 
 def order_key(net, span):
     first = {"/SPB": 0, "/SNB": 0.1, "/SHB": 0.5, "/GHB": 0.6, "/5V_MCU": 1, "+5V": 1, "+3V3": 2,
+             "/INHA": 2.1, "/INHB": 2.1, "/INHC": 2.1, "/SOA": 2.3, "/SOB": 2.3, "/SOC": 2.3,
+             "/SPI_SCK": 2.5, "/SPI_MISO": 2.6, "/SPI_MOSI": 2.7,
              "VBAT": 8, "GND": 9}
     return (first.get(net, 5), span)
 
@@ -101,7 +106,7 @@ class Grid:
         self.label = np.zeros((NL, self.H, self.W), np.int32)
         self.pads = np.zeros((NL, self.H, self.W), bool)
         self.holes = []            # (x, y, drill, npth)
-        self.planes = {}           # net -> (layer, mask)
+        self.planes = {}           # net -> [(layer, mask), ...]
         for it in data["items"]:
             n = self.ensure(it["net"])
             m, box = self.poly_mask(it["poly"])
@@ -115,7 +120,7 @@ class Grid:
             m, (y0, y1, x0, x1) = self.poly_mask([p["outline"]])
             full = np.zeros((self.H, self.W), bool)
             full[y0:y1, x0:x1] = m
-            self.planes[p["net"]] = (p["layer"], full)
+            self.planes.setdefault(p["net"], []).append((p["layer"], full))
         yy, xx = np.mgrid[0:self.H, 0:self.W]
         self.xc = xx * G
         self.yc = yy * G
@@ -203,8 +208,7 @@ class Grid:
     def own_mask(self, net):
         n = self.nid[net]
         own = self.label == n
-        if net in self.planes:
-            l, m = self.planes[net]
+        for l, m in self.planes.get(net, []):
             own[l] |= m & (self.label[l] == 0)
         return own
 
@@ -269,7 +273,7 @@ class Grid:
             lo = foreign & ~hi
             d_hi = ndimage.distance_transform_edt(~hi) * G if hi.any() else np.full(lab.shape, 99.0)
             d_lo = ndimage.distance_transform_edt(~lo) * G if lo.any() else np.full(lab.shape, 99.0)
-            ok = (d_hi >= 0.2 + hw + MARGIN) & (d_lo >= clr + hw + MARGIN) & (self.edge >= EDGE_CLR + hw)
+            ok = (d_hi >= 0.2 + hw + MARGIN) & (d_lo >= clr + hw + MARGIN) & (self.edge >= TRACK_EDGE + hw)
             av = np.isin(lab, avoid_ids)
             sh_d.append(ndimage.distance_transform_edt(~av) * G if av.any() else np.full(lab.shape, 99.0))
             if vd:
@@ -290,10 +294,18 @@ class Grid:
                 cost[f["layer"], y0:y1, x0:x1][m] = INF
         npth_d = ndimage.distance_transform_edt(~self.npth_mask) * G
         cost[:, npth_d < HOLE_CLR + hw + MARGIN] = INF
-        # crossing the In2 VBAT plane costs extra (keep it whole)
-        if net != "VBAT" and "VBAT" in self.planes:
-            l, m = self.planes["VBAT"]
-            cost[l][m] *= 3
+        # the VBAT planes stay whole: closed to other nets, except for SPB / SNB,
+        # which start inside the In2 one.  B.Cu over In2 VBAT (no GND reference
+        # there) costs extra, and is closed to the analog nets.
+        if net != "VBAT":
+            kelvin = net in ("/SPB", "/SNB")
+            shut = net in QUIET and not kelvin
+            for l, m in self.planes.get("VBAT", []):
+                if l == 3:
+                    cost[3][m] = INF
+                else:
+                    cost[l][m] *= 3 if kelvin else INF
+                    cost[3][m] *= INF if shut else 4
         # quiet nets: keep off the switch nodes (same layer, and In2 <-> B)
         if avoid_ids:
             for l in range(NL):
@@ -565,8 +577,8 @@ def stitch(data, routed, pitch=2.0, min_gap=1.6):
     free = np.ones((grid.H, grid.W), bool)
     for l in (0, 2, 3):
         free &= ndimage.distance_transform_edt(grid.label[l] == 0) * G >= vd / 2 + 0.45
-    if "VBAT" in grid.planes:
-        free &= ndimage.distance_transform_edt(~grid.planes["VBAT"][1]) * G >= vd / 2 + 0.3
+    for _, m in grid.planes.get("VBAT", []):
+        free &= ndimage.distance_transform_edt(~m) * G >= vd / 2 + 0.3
     hole_d = ndimage.distance_transform_edt(~grid.hole_mask) * G
     ok = via_ok & free & (hole_d >= min_gap - 0.3)
     out = []

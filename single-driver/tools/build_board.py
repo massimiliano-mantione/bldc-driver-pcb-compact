@@ -60,8 +60,10 @@ def cell_copper(bd, ph):
             prio += {"A": 0, "B": 2, "C": 4}[ph]
         bd.zone(netkey[nk], F, [xy(u, v) for u, v in poly], prio, name="%s %s" % (ph, key))
     bd.zone("SH" + ph, B, [xy(u, v) for u, v in L.CELL_PH_BOTTOM], 5, name="%s phase bottom" % ph)
-    for u, v in L.CELL_VBAT_VIAS:
-        bd.via("VBAT", *xy(u, v), d=0.6, drill=0.3)
+    bd.zone("SP" + ph, B, [xy(u, v) for u, v in L.CELL_SP_BOTTOM], 8, name="%s SP bottom" % ph)
+    for net, spots in (("VBAT", L.CELL_VBAT_VIAS), ("SH" + ph, L.CELL_PH_VIAS), ("SP" + ph, L.CELL_SP_VIAS)):
+        for u, v in spots:
+            bd.via(net, *xy(u, v), d=0.6, drill=0.3)
     # local stubs: gate resistor -> FET gate, Kelvin taps
     gate_hs = bd.pad_net(refs["HS"], 4)
     gate_ls = bd.pad_net(refs["LS"], 4)
@@ -157,9 +159,9 @@ def route_a(bd, tracks_out):
         pts = [(xs, ys), (A_LEG[line], ys), (A_LEG[line], yh), (px - d, yh), (px, yt - e), (px, yt),
                (px, L.CY - 2.938)]
         draw_line(bd, line + "A", pts, LINE_W[line], 4, tracks_out)
-    # Kelvin filter cap across the SP / SN legs
-    y = 27.0
-    orient_2pad(bd, c["filt"], (A_LEG["SP"] + A_LEG["SN"]) / 2, y, 0, "SPA", (A_LEG["SP"], y))
+    # Kelvin filter cap across the SP / SN runs, just before they turn into the pins
+    x = 22.6
+    orient_2pad(bd, c["filt"], x, (A_RUN["SP"] + A_RUN["SN"]) / 2, 90, "SPA", (x, A_RUN["SP"]))
 
 
 def route_c(bd, tracks_out):
@@ -173,7 +175,7 @@ def route_c(bd, tracks_out):
         pts = [(xs, ys), (C_LEG[line], ys), (C_LEG[line], py + d), (xt - e, py), (xt, py),
                (L.CX - 2.938, py)]
         draw_line(bd, line + "C", pts, LINE_W[line], 3, tracks_out)
-    y = 45.0
+    y = 41.9
     orient_2pad(bd, c["filt"], (C_LEG["SP"] + C_LEG["SN"]) / 2, y, 0, "SPC", (C_LEG["SP"], y))
 
 
@@ -185,12 +187,12 @@ def route_b(bd, tracks_out):
            GHB / SHB then run as a pair on F.Cu, drop through vias in front
            of GLB, pass under it on B.Cu, and come up behind it into pins
            14 / 15;
-      SPB / SNB  go down through vias at the cell and run on In2 (routed),
+      SPB / SNB  go down through vias at the cell and run as a pair on In2,
            in front of the GHB / SHB vias, up through vias in front of GLB
            into pins 12 / 11, with the filter cap C11 across them there.
     F.Cu and In2 are shielded from each other by the In1 plane; In2 meets
-    only GLB on B.Cu (no switch node), and the router keeps SPB / SNB 1 mm
-    from the GHB / SHB copper on In2 and B.Cu."""
+    only GLB on B.Cu (no switch node), and SPB / SNB stay 1 mm from the
+    GHB / SHB copper on In2 and B.Cu."""
     c = L.CELLS["B"]
     xy = lambda u, v: L.cell_xy(c, u, v)  # noqa: E731
     xt, xc = L.TIP_LEFT, L.CX - 2.938
@@ -239,6 +241,17 @@ def route_b(bd, tracks_out):
     bd.via("SPB", *sp_v)
     draw_line(bd, "SNB", [sn_v, (sn_v[0] + (y11 - sn_v[1]), y11), (xt, y11), (xc, y11)], KELVIN_W, 2, tracks_out)
     draw_line(bd, "SPB", [sp_v, (sp_v[0] + (y12 - sp_v[1]), y12), (xt, y12), (xc, y12)], KELVIN_W, 2, tracks_out)
+    # the In2 run, 0.4 mm apart, both on the front side of the GHB / SHB vias (a
+    # loop around them would pick up the switch node) and 1 mm clear of them
+    sp0, sn0 = xy(6.77, -2.25), xy(6.6, -6.75)
+    xo, yo = sn0[0] + 1.15, sp_v[1] - 1.3                # SPB: inner line
+    k = 0.4 * (math.sqrt(2) - 1)
+    bd.track("SPB", [sp0, (sn0[0] - 0.85, sp0[1]), (sn0[0] - 0.3, sp0[1] + 0.55), (sn0[0] + 0.45, sp0[1] + 0.55),
+                     (xo, sp0[1] - 0.15), (xo, yo + 0.95), (xo + 0.95, yo), (sp_v[0] - 1.3, yo), sp_v],
+             KELVIN_W, layer=IN2)
+    d = sn_v[1] - (yo - 0.4)
+    bd.track("SNB", [sn0, (xo - 0.4, sn0[1] - 0.75), (xo - 0.4, yo + 0.95 - k), (xo + 0.95 - k, yo - 0.4),
+                     (sn_v[0] - d, yo - 0.4), sn_v], KELVIN_W, layer=IN2)
     cy = y13 - 2.35
     orient_2pad(bd, c["filt"], (sp_v[0] + sn_v[0]) / 2 - 0.2, cy, 0, "SPB", (sp_v[0], cy))
     p_sp, p_sn = bd.pad(c["filt"], 1), bd.pad(c["filt"], 2)
@@ -265,31 +278,33 @@ def driver_local(bd, tracks_out):
     def via(net, x, y, **kw):
         bd.via(net, *L.T(x, y), **kw)
     tipL = L.L0X - L.PAD_TIP
-    # CPL (pin 1) and CPH (pin 2) to C1 (pad 2 = CPL, pad 1 = CPH)
-    c1p1, c1p2 = pad("C1", 1), pad("C1", 2)
-    x1, y1 = P(1)
-    track("CPL", [(x1, y1), (c1p2[0], y1), c1p2], 0.25)
-    x2, y2 = P(2)
-    track("CPH", [(x2, y2), (c1p1[0], y2), c1p1], 0.25)
-    # VCP (pin 3) to C2 pad 2
-    x3, y3 = P(3)
-    c2p2 = pad("C2", 2)
-    track("VCP", [(x3, y3), (c2p2[0], y3)], 0.25)
-    # VM (4) + VDRAIN (5) -> VBAT bar to C2 pad 1, via to In2
-    x4, y4 = P(4)
-    x5, y5 = P(5)
-    bar = 19.62
-    c2p1 = pad("C2", 1)
-    track("VBAT", [(x4, y4), (tipL - 0.35, y4), (tipL - 0.35, y5), (x5, y5)], 0.2)
-    track("VBAT", [(tipL - 0.35, y4), (tipL - 0.35, bar), (c2p1[0], bar), c2p1], 0.3)
-    via("VBAT", 20.6, bar, d=0.6, drill=0.3)
-    # C3 / C4 VBAT pads to In2 (C4 turned so its VBAT pad faces the driver)
-    p3 = pad("C3", 1)
-    track("VBAT", [p3, (p3[0], p3[1] - 0.85)], 0.4)
-    via("VBAT", p3[0], p3[1] - 0.85, d=0.6, drill=0.3)
-    p4 = pad("C4", 1)
-    track("VBAT", [p4, (p4[0] + 0.95, p4[1])], 0.4)
-    via("VBAT", p4[0] + 0.95, p4[1], d=0.6, drill=0.3)
+    # charge pump and VM (board coordinates).  Pins 1-3 lean right, which leaves a
+    # VBAT strip beside C3, from pins 4 / 5 to C2 and C4
+    Q = L.drv_pin
+    yb = L.TIP_FRONT - 0.1
+    (x1, yp), x2, x3, x4, x5 = Q(1), Q(2)[0], Q(3)[0], Q(4)[0], Q(5)[0]
+    c1h, c1l = bd.pad("C1", 1), bd.pad("C1", 2)
+    k = yb - c1l[1]
+    bd.track("CPL", [(x1, yp), (x1, yb), (x1 + k, yb - k), c1l], 0.2)
+    bd.track("CPH", [(x2, yp), (x2, yb), (x2 + 0.55, yb - 0.55), (x2 + 0.55, c1h[1]), c1h], 0.2)
+    vcp = bd.pad("C2", 2)
+    bd.track("VCP", [(x3, yp), (x3, yb), (x3 + 0.55, yb - 0.55), (x3 + 0.55, vcp[1])], 0.2)
+    c3v, c3g = bd.pad("C3", 1), bd.pad("C3", 2)
+    for x in (x4, x5):
+        bd.track("VBAT", [(x, yp), (x, c3v[1] + 0.15)], 0.2)
+    c2v, c4v, c4g = bd.pad("C2", 1), bd.pad("C4", 1), bd.pad("C4", 2)
+    bd.track("VBAT", [c3v, (x4 + 0.17, c3v[1]), (x3, c3v[1] - 0.33), (x3, c2v[1]), c2v], 0.45)
+    bd.track("VBAT", [c2v, (c4v[0], c2v[1])], 0.8)
+    bd.track("VBAT", [c4v, (30.2, c4v[1] + 0.6), (30.2, 31.95)], 0.4)
+    bd.via("VBAT", 30.2, 31.95, d=0.6, drill=0.3)
+    r15 = bd.pad("R15", 1)
+    bd.track("VBAT", [r15, (r15[0], 33.35)], 0.3)
+    bd.via("VBAT", r15[0], 33.35, d=0.6, drill=0.3)
+    # GND vias right at C3 and C4
+    for start, spots in ((c3g, [(27.2, 32.1), (26.75, 31.5)]), (c4g, [(33.2, 32.0), (34.05, 32.0)])):
+        for q in spots:
+            bd.track("GND", [start, q], 0.4)
+            bd.via("GND", *q, d=0.6, drill=0.3)
     # PGND (40), AGND (32), CAL (31) into the exposed pad
     x40, y40 = P(40)
     track("GND", [(x40, y40), (x40, y40 + 0.44), (x40 + 0.55, y40 + 1.24)], 0.15)
@@ -329,19 +344,91 @@ def driver_local(bd, tracks_out):
     track("+3V3", [(col[1], y24), c5p1], 0.2)
 
 
+def can_bus(bd):
+    """CANH / CANL as a 0.2 mm pair, 0.2 mm apart: on F.Cu over In1 from U4 to
+    CAN B (J5) and on to the terminator, no vias; on B.Cu between J5 and J4."""
+    h, l = bd.pad("U4", 7), bd.pad("U4", 6)
+    h5, l5, h4, l4 = bd.pad("J5", 1), bd.pad("J5", 2), bd.pad("J4", 1), bd.pad("J4", 2)
+    w = 0.2
+    bd.track("CANH", [h, (h[0], 6.2), (h[0] + 0.7, 5.5), (27.5, 5.5), (27.5 + h5[1] - 5.5, h5[1]), h5], w)
+    x0, yl = 27.5 - 0.166, h5[1] + 1.25                  # yl: round the rear of J5 pin 1
+    bd.track("CANL", [l, (l[0], 6.5), (l[0] + 0.6, 5.9), (x0, 5.9), (x0 + yl - 5.9, yl),
+                      (l5[0] - 0.65, yl), (l5[0], yl - 0.65), l5], w)
+    for a, b, x in ((h5, h4, 32.7), (l5, l4, 33.1)):
+        bd.track("CANH" if a is h5 else "CANL",
+                 [a, (a[0], 7.6), (x, 6.8), (x, 3.9), (a[0], 3.1), b], w, layer=B)
+    r1, r2, j1, j2 = bd.pad("R20", 1), bd.pad("R20", 2), bd.pad("JP1", 1), bd.pad("JP1", 2)
+    bd.track("CANH", [h5, (h5[0], 6.2), (h5[0] + 0.5, 5.7), (r1[0] - 0.8, 5.7), r1], w)
+    bd.track("CANL", [l5, (l5[0], 6.6), (l5[0] + 0.5, 6.1), (j2[0] - 2.1, 6.1), (j2[0] - 0.1, 8.1), j2], w)
+    bd.track("CAN_TERM", [r2, (r2[0], j1[1])], w)
+
+
+# B.Cu +5 V feed from J6 to the servo pin of J9: 1.5 mm wide, down between the
+# gate lines and the module's pin column, then behind the module; 1.1 mm for
+# 2.4 mm past J9 pin 1
+SERVO_5V = [(25.1, 2.1), (27.3, 2.1), (27.3, 7.4), (22.75, 7.4), (22.75, 29.45), (42.6, 29.45), (42.6, 32.4),
+            (40.6, 32.4), (40.6, 30.9), (40.25, 30.55), (37.95, 30.55), (37.55, 30.95), (21.2, 30.95), (21.2, 5.8),
+            (25.1, 5.8)]
+
+
+def supply_5v(bd):
+    bd.zone("+5V", B, SERVO_5V, 10, name="+5V servo feed")
+    a = bd.pad("D1", 2)
+    for x in (26.9, 26.1):
+        bd.via("+5V", x, 6.9, d=0.6, drill=0.3)
+    bd.track("+5V", [(26.1, 6.9), (26.9, 6.9), (a[0], 7.6), a], 0.6)
+
+
+def battery_input(bd):
+    """C7 and J10: a VBAT pour on F.Cu with vias to In2 / B.Cu, GND vias at C7's
+    '-' pad, and vias joining the In2 and B.Cu VBAT bands."""
+    bd.zone("VBAT", F, [(30.8, 46.9), (38.2, 46.9), (38.2, 51.9), (36.8, 51.9), (36.8, 52.5), (30.8, 52.5)], 6,
+            name="VBAT top")
+    for x in (31.5, 34.8, 36.1):            # 1.3 mm pitch: keeps In1 whole between them
+        for i in range(4):
+            bd.via("VBAT", x, 47.5 + 1.3 * i, d=0.6, drill=0.3)
+    gx, gy = bd.pad("C7", 2)
+    for x in (gx - 1.4, gx + 1.4):
+        for dy in (-1.4, -0.45, 0.5, 1.45):
+            bd.via("GND", x, gy + dy, d=0.6, drill=0.3)
+            bd.track("GND", [(gx, gy + dy), (x, gy + dy)], 0.8)
+    for x, y in ((29.3, 46.0), (29.3, 49.0), (29.3, 52.0), (29.3, 55.5), (26.0, 56.5), (16.5, 52.1), (14.0, 52.1)):
+        bd.via("VBAT", x, y, d=0.6, drill=0.3)
+
+
 def planes(bd):
-    """In1 GND plane; In2 VBAT plane under the power stage."""
+    """In1 GND plane; VBAT planes on In2 and B.Cu."""
     bd.zone("GND", IN1, [(0, 0), (L.W, 0), (L.W, L.H), (0, L.H)], 0, name="GND plane")
     bd.zone("VBAT", IN2, VBAT_PLANE, 2, name="VBAT plane")
+    bd.zone("VBAT", B, VBAT_BOTTOM, 2, name="VBAT bottom")
 
 
 # In2 VBAT plane: a strip under the three cells along the left edge, a band
 # behind the driver across to the battery '+' tongue (J10) on the right edge,
-# and a riser to the VM / charge-pump area in front of the driver (left of
-# the battery '-' tongue J11).  Edge.Cuts slots are cleared by the fill.
-VBAT_PLANE = [(0.5, 8.6), (11.0, 8.6), (11.0, 43.4), (32.6, 43.4), (32.6, 34.4), (26.5, 34.4), (26.5, 30.3),
-              (36.6, 30.3), (36.6, 43.4), (37.0, 43.4), (37.0, 46.0), (45.7, 46.0), (45.7, 52.2), (37.0, 52.2),
-              (37.0, 53.5), (0.5, 53.5)]
+# and a narrow riser to the VM parts in front of the driver.  Edge.Cuts slots
+# are cleared by the fill.
+VBAT_PLANE = [(0.5, 8.6), (15.7, 8.6), (15.7, 44.4), (34.6, 44.4), (34.6, 34.1), (29.6, 34.1), (29.6, 31.4),
+              (30.8, 31.4), (30.8, 32.7), (35.9, 32.7), (35.9, 44.4), (36.9, 44.4), (36.9, 46.0), (45.7, 46.0),
+              (45.7, 52.9), (36.9, 52.9), (36.9, 53.6), (30.9, 53.6), (30.9, 57.3), (0.5, 57.3)]
+# B.Cu VBAT plane: the same strip and band in parallel (no riser); it also
+# spreads the high-side FETs' heat.  The phase copper cuts into it.
+VBAT_BOTTOM = [(7.9, 8.85), (15.7, 8.85), (15.7, 44.4), (36.9, 44.4), (36.9, 46.9), (38.2, 46.9), (38.2, 51.9),
+               (36.9, 51.9), (36.9, 53.6), (30.9, 53.6), (30.9, 57.3), (7.9, 57.3)]
+
+# Bottom-side area for an (electrically insulated) heatsink, drawn on B.Fab:
+# clear of the wire pads, their heat-shrink slots and all through-hole pins
+HEATSINK = [(7.6, 8.5), (21.5, 8.5), (21.5, 32.5), (36.5, 32.5), (36.5, 57.5), (7.6, 57.5)]
+
+
+def heatsink_outline(bd):
+    for a, b in zip(HEATSINK, HEATSINK[1:] + HEATSINK[:1]):
+        s = pcbnew.PCB_SHAPE(bd.b)
+        s.SetShape(pcbnew.SHAPE_T_SEGMENT)
+        s.SetLayer(pcbnew.B_Fab)
+        s.SetWidth(pcbnew.FromMM(0.15))
+        s.SetStart(L.mm(*a))
+        s.SetEnd(L.mm(*b))
+        bd.b.Add(s)
 
 
 # ---------------------------------------------------------------------------
@@ -349,7 +436,7 @@ VBAT_PLANE = [(0.5, 8.6), (11.0, 8.6), (11.0, 43.4), (32.6, 43.4), (32.6, 34.4),
 # ---------------------------------------------------------------------------
 
 LAYERS = (F, IN1, IN2, B)
-PLANE_ZONES = ("GND plane", "VBAT plane")
+PLANE_ZONES = ("GND plane", "VBAT plane", "VBAT bottom")
 
 
 def _polys(ps):
@@ -455,7 +542,11 @@ def main():
         driver_local(bd, tracks)
         for ph in "ABC":
             cell_gnd_vias(bd, ph, tracks)
+        can_bus(bd)
+        supply_5v(bd)
+        battery_input(bd)
         planes(bd)
+        heatsink_outline(bd)
         bd.fill()
     for o in report_overlaps(bd):
         print("overlap: " + o)
@@ -466,8 +557,8 @@ def main():
         finish(bd)
     tb = bd.b.GetTitleBlock()       # shown on the PDF plots (tools/export_review.sh)
     tb.SetTitle("Single BLDC driver - DRV8323S + RP2350-Zero")
-    tb.SetRevision("2")
-    tb.SetDate("2026-12-21")
+    tb.SetRevision("2.1")
+    tb.SetDate("2026-12-28")
     tb.SetCompany("single-driver")
     tb.SetComment(0, "Plotted layers: ${LAYER}")
     tb.SetComment(1, "Generated by tools/build_board.py - edit the generator, not this file")
