@@ -104,13 +104,16 @@ TIP_FRONT = CY - PAD_TIP                # y of the front pins' tips
 # ---------------------------------------------------------------------------
 # Half-bridge cells
 # ---------------------------------------------------------------------------
+# centre line of the phase tongue: the wire pad, the phase copper (CELL_ZONES
+# "PH", CELL_PH_BOTTOM), the thermal via row and CELL_SLOTS are symmetric about it
+TONGUE_U = 1.975
 # local footprint positions: key -> (u, v, rot)
 CELL_FP = {
     "HS": (0.0, 0.0, 180), "LS": (4.35, 0.0, 180),
     "RS": (9.15, -2.36, 90), "NT": (7.85, -6.25, 270),
     "RH": (1.45, -2.8, 270), "RL": (5.8, -2.8, 270),
     "CB": (-2.4, -4.2, 90), "CS": (-4.6, -3.9, 90),
-    "J": (1.6, 5.6, 0),                 # flat wire pad, centre (the wire leaves toward +v)
+    "J": (TONGUE_U, 5.6, 0),            # flat wire pad, centre (the wire leaves toward +v)
 }
 CELL_X = 9.3                            # board x of the cells' HS centre: the left edge is at v = 9.3
 CELL_PITCH = 16.8
@@ -147,7 +150,7 @@ CELL_VBAT_VIAS = [(u, v) for u in (-2.8, -3.8, -4.8) for v in (-1.4, -0.4, 0.6)]
 # between the FETs and the wire pad.  1.3 mm pitch leaves 1.0 mm of copper
 # between holes, and keeps webs between the clearance holes on In1 / In2.  Two
 # more at the inner edge of the LS exposed pad, as for the HS above
-CELL_PH_VIAS = [(-0.7 + 1.3 * i, 2.1) for i in range(5)] + [(3.2, -1.95), (4.4, -1.95)]
+CELL_PH_VIAS = [(TONGUE_U + 1.3 * (i - 2), 2.1) for i in range(5)] + [(3.2, -1.95), (4.4, -1.95)]
 # ... and in the gap between the LS source pins and the shunt
 CELL_SP_VIAS = [(6.855, 0.0), (6.855, 0.9)]
 CELL_GND_VIAS = [(-4.8, -6.9), (-3.6, -6.9), (-2.4, -6.9), (-1.2, -6.9), (0.0, -6.9),
