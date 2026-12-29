@@ -1939,175 +1939,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "line_follower:Conn_Switch"
-			(pin_names
-				(offset 1.016)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "J"
-				(at 0 2.54 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "PSU SWITCH"
-				(at 0 -5.08 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" "line_follower:PinHeader_1x02_P2.54mm_Vertical"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "Off-board PSU switch, 2 pins at 2.54 mm. Closed = on"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "connector"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "Connector*:*_1x??_*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "MPN" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "Conn_Switch_1_1"
-				(rectangle
-					(start -1.27 1.27)
-					(end 1.27 -3.81)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(rectangle
-					(start -1.27 0.127)
-					(end 0 -0.127)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(rectangle
-					(start -1.27 -2.413)
-					(end 0 -2.667)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(pin passive line
-					(at -5.08 0 0)
-					(length 3.81)
-					(name "Pin_1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -5.08 -2.54 0)
-					(length 3.81)
-					(name "Pin_2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "parts_library:ESP32-C3-OLED-0.42"
 			(pin_names
 				(offset 1.016)
@@ -3980,6 +3811,116 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "line_follower:MountingHole_M2"
+			(pin_names
+				(offset 1.016)
+			)
+			(exclude_from_sim no)
+			(in_bom no)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "H"
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "M2"
+				(at 0 3.175 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "line_follower:MountingHole_2.2mm_M2"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Mounting hole, 2.2 mm for M2"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "mounting hole"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "MountingHole*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "MPN" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "MountingHole_M2_0_1"
+				(circle
+					(center 0 0)
+					(radius 1.27)
+					(stroke
+						(width 1.27)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "line_follower:PWR_FLAG"
 			(power global)
 			(pin_numbers
@@ -4422,6 +4363,205 @@
 						)
 					)
 					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "line_follower:SW_SPDT"
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "SW"
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "SS-12D10"
+				(at 0 -5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "line_follower:SW_Slide_SPDT_SS-12D10_P4.70mm"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 -7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Slide switch SPDT on-on, vertical, 3 pins in a row at 4.70 mm, 3 A or more"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "switch single-pole double-throw spdt ON-ON"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "MPN" "SS-12D10 / E-Switch 500SSP1S1M2QEA"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "SW_SPDT_0_1"
+				(circle
+					(center -2.032 0)
+					(radius 0.4572)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts (xy -1.651 0.254) (xy 1.651 2.286))
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 2.032 2.54)
+					(radius 0.4572)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 2.032 -2.54)
+					(radius 0.4572)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "SW_SPDT_1_1"
+				(rectangle
+					(start -3.175 3.81)
+					(end 3.175 -3.81)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(pin passive line
+					(at 5.08 2.54 180)
+					(length 2.54)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "B"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 -2.54 180)
+					(length 2.54)
+					(name "C"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -5738,8 +5878,8 @@
 		(uuid "9f3c8c25-211e-546c-96d1-1a32c9ea44da")
 	)
 	(symbol
-		(lib_id "line_follower:Conn_Switch")
-		(at 187.96 40.64 180)
+		(lib_id "line_follower:SW_SPDT")
+		(at 190.5 38.1 180)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5747,9 +5887,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "1daf4f58-ab4a-5740-b939-3e1f90b5d1d5")
-		(property "Reference" "J11"
-			(at 187.96 31.75 0)
+		(uuid "543218af-e5be-513b-b15f-01b5a412c33d")
+		(property "Reference" "SW1"
+			(at 190.5 30.48 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5758,8 +5898,8 @@
 				)
 			)
 		)
-		(property "Value" "PSU SWITCH"
-			(at 187.96 46.99 0)
+		(property "Value" "SS-12D10"
+			(at 190.5 45.72 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5768,8 +5908,8 @@
 				)
 			)
 		)
-		(property "Footprint" "line_follower:PinHeader_1x02_P2.54mm_Vertical"
-			(at 187.96 40.64 0)
+		(property "Footprint" "line_follower:SW_Slide_SPDT_SS-12D10_P4.70mm"
+			(at 190.5 38.1 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -5780,7 +5920,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 187.96 40.64 0)
+			(at 190.5 38.1 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -5790,8 +5930,8 @@
 				)
 			)
 		)
-		(property "Description" "Off-board PSU switch, 2 pins at 2.54 mm. Closed = on"
-			(at 187.96 40.64 0)
+		(property "Description" "Slide switch SPDT on-on, vertical, 3 pins in a row at 4.70 mm, 3 A or more"
+			(at 190.5 38.1 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -5802,7 +5942,7 @@
 			)
 		)
 		(property "LCSC" ""
-			(at 187.96 40.64 0)
+			(at 190.5 38.1 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -5812,8 +5952,8 @@
 				)
 			)
 		)
-		(property "MPN" ""
-			(at 187.96 40.64 0)
+		(property "MPN" "SS-12D10 / E-Switch 500SSP1S1M2QEA"
+			(at 190.5 38.1 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -5824,22 +5964,25 @@
 			)
 		)
 		(pin "1"
-			(uuid "bd76dd9d-225d-5c71-8631-dd3435483f60")
+			(uuid "9c3510f1-f60a-54a2-a2ca-18a53a44975a")
 		)
 		(pin "2"
-			(uuid "7ffe18ee-c7eb-5b29-8cc3-0c91dd0817a3")
+			(uuid "b6a01bf8-89b9-5194-9de4-cf5a7a84ff02")
+		)
+		(pin "3"
+			(uuid "344125ab-3c64-54e8-8528-32451c187792")
 		)
 		(instances
 			(project "line-follower-pcb"
 				(path "/8fdcf1f1-d6f5-512c-9f37-4f9d6fae0247"
-					(reference "J11")
+					(reference "SW1")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(wire
-		(pts (xy 193.04 40.64) (xy 195.58 40.64))
+		(pts (xy 185.42 40.64) (xy 182.88 40.64))
 		(stroke
 			(width 0)
 			(type default)
@@ -5848,7 +5991,7 @@
 	)
 	(symbol
 		(lib_id "line_follower:VBAT")
-		(at 195.58 40.64 270)
+		(at 182.88 40.64 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5858,7 +6001,7 @@
 		(dnp no)
 		(uuid "ac204598-3b57-5c47-9c6d-c4575287d796")
 		(property "Reference" "#PWR08"
-			(at 198.12 39.37 90)
+			(at 185.42 39.37 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -5870,7 +6013,7 @@
 			)
 		)
 		(property "Value" "VBAT"
-			(at 198.98 40.64 90)
+			(at 179.48 40.64 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5881,7 +6024,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 195.58 40.64 90)
+			(at 182.88 40.64 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -5892,7 +6035,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 195.58 40.64 90)
+			(at 182.88 40.64 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -5903,7 +6046,7 @@
 			)
 		)
 		(property "Description" "Power symbol: battery bus (4S LiPo, 12.8-16.8 V)"
-			(at 195.58 40.64 90)
+			(at 182.88 40.64 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -5925,6 +6068,10 @@
 			)
 		)
 	)
+	(no_connect
+		(at 185.42 35.56)
+		(uuid "62929065-13c9-585d-bc82-81a3bf4b2cce")
+	)
 	(symbol
 		(lib_id "line_follower:1N5822")
 		(at 223.52 38.1 180)
@@ -5935,7 +6082,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "fa741971-b5a6-5f7e-b475-4f9e06bb6cf5")
+		(uuid "696e0ed2-2f5b-5e4b-a3c2-38c917ce893c")
 		(property "Reference" "D1"
 			(at 223.52 34.29 0)
 			(show_name no)
@@ -6012,10 +6159,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "070222cd-24a9-57ce-87ec-99e5e176f03b")
+			(uuid "40b53739-ed69-5795-8425-603e398b5086")
 		)
 		(pin "2"
-			(uuid "ea4a5c09-19a9-5a67-863e-c51fc65156f2")
+			(uuid "e78b992b-8b94-5d82-b6a3-3c424fe1e863")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -6036,7 +6183,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "67ecb2dd-5bb0-5230-83f0-41a9f5bab30e")
+		(uuid "0d575771-2691-5a40-bd34-0b9f6cc0fc63")
 		(property "Reference" "C1"
 			(at 248.92 40.64 0)
 			(show_name no)
@@ -6115,10 +6262,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "97f35524-ad6f-50d4-a989-fbfd4b327db1")
+			(uuid "7a3ee753-8b04-5b22-976e-7884978b27a5")
 		)
 		(pin "2"
-			(uuid "a294026c-249e-525d-b6ba-0215e44406de")
+			(uuid "7d72ed52-8264-5fb4-b2df-7961f929b0ce")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -6135,7 +6282,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "fa41c505-b756-5254-9631-df15335e4aff")
+		(uuid "12bdacca-afa1-5f1d-aeb7-95c6822c0f66")
 	)
 	(symbol
 		(lib_id "line_follower:GND")
@@ -6147,7 +6294,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "91384450-f258-56fd-be6a-5d032c0a72ce")
+		(uuid "953d1407-1142-5947-87a2-f0ffc006e92c")
 		(property "Reference" "#PWR09"
 			(at 248.92 46.99 0)
 			(show_name no)
@@ -6204,7 +6351,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "23bb9bf6-5da3-59b6-9743-1ed6e27ae241")
+			(uuid "fc4e67d1-af32-5ed2-9624-e51f3296d4d1")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -6225,7 +6372,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "a63c0f33-a130-5cb9-a858-761d02dc759d")
+		(uuid "06e3355d-ad2a-5a9d-b11d-e5583d0b5527")
 		(property "Reference" "PS1"
 			(at 297.18 33.02 0)
 			(show_name no)
@@ -6304,19 +6451,19 @@
 			)
 		)
 		(pin "1"
-			(uuid "44e2eca8-5053-5c42-955d-6b8b8a452f56")
+			(uuid "00cb682b-7916-5e73-9142-f7a21f983c0e")
 		)
 		(pin "2"
-			(uuid "73dd9793-a4a8-58f5-bee2-c509033b7955")
+			(uuid "8849ea8e-cea1-5927-9895-abc31fc34efc")
 		)
 		(pin "3"
-			(uuid "38a3f490-da4e-5806-b032-4b948a8a1638")
+			(uuid "37f45d6b-2fab-556b-aa09-738276d5c09e")
 		)
 		(pin "4"
-			(uuid "2959b257-7e93-5152-82b4-4c2ee21da21b")
+			(uuid "6fdb6994-8874-5eee-a83e-2db62073f67b")
 		)
 		(pin "5"
-			(uuid "a3e0e8b2-e51e-5357-b1cf-0c4262389a2c")
+			(uuid "d3ae209c-4725-5a17-89ab-a771564f4be5")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -6333,7 +6480,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "bef1747d-0904-5fb8-994b-6006c7010279")
+		(uuid "2b3e81ae-0ab0-51a0-882d-e483cdd5ba09")
 	)
 	(symbol
 		(lib_id "line_follower:GND")
@@ -6345,7 +6492,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "2a0ebd3a-0969-5bd9-ae9a-e084a3395d35")
+		(uuid "a7ca3b85-23d9-5c4b-bb37-1da2b28a519b")
 		(property "Reference" "#PWR10"
 			(at 294.64 39.37 90)
 			(show_name no)
@@ -6403,7 +6550,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "c6ddc720-f63a-57a2-95ed-4eb42d3ca1fb")
+			(uuid "0772c65a-99f1-5fcb-ac57-69d71151d399")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -6416,7 +6563,7 @@
 	)
 	(no_connect
 		(at 294.64 45.72)
-		(uuid "4eb2270c-7d82-54ed-9b81-0a82b6531fcb")
+		(uuid "1ea335af-6c4c-5f03-afa0-8c5fc961061f")
 	)
 	(wire
 		(pts (xy 314.96 38.1) (xy 317.5 38.1))
@@ -6424,7 +6571,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "acaf6a3b-be62-5fbc-bd37-99cbe0266733")
+		(uuid "ffe01de0-2b36-5983-8bb0-30fbe949ae4a")
 	)
 	(symbol
 		(lib_id "line_follower:+5V")
@@ -6436,7 +6583,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "d236da0f-5a67-5710-8c80-22cfba570102")
+		(uuid "78e3e491-99f3-5e52-a337-ab9d80cefd8a")
 		(property "Reference" "#PWR11"
 			(at 320.04 36.83 90)
 			(show_name no)
@@ -6494,7 +6641,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "e00c0593-f807-5c1c-ab91-d984830406a8")
+			(uuid "5d53c7f4-2e46-5a6e-b77b-b1cd0062f13e")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -6511,7 +6658,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8fcc4820-67e4-521e-8de8-73f8ca65f841")
+		(uuid "c0d4184a-745e-5b80-bffb-cd4921d1bfad")
 	)
 	(symbol
 		(lib_id "line_follower:GND")
@@ -6523,7 +6670,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "e75ab4ed-7c6d-5993-b25f-131a168a12b5")
+		(uuid "85063d09-61a3-5e17-9cd6-7081cd0928f0")
 		(property "Reference" "#PWR12"
 			(at 320.04 39.37 90)
 			(show_name no)
@@ -6581,7 +6728,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "dfbeb93e-e2df-5003-b616-db6f13ea2e95")
+			(uuid "0e741826-2233-5f2f-8a2c-29ceb4aa2727")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -6593,12 +6740,12 @@
 		)
 	)
 	(wire
-		(pts (xy 193.04 38.1) (xy 219.71 38.1))
+		(pts (xy 195.58 38.1) (xy 219.71 38.1))
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "b897aabf-1f36-5b58-9d8f-74aecaaf7839")
+		(uuid "8b43506e-109e-5b21-847b-f6601bd48d4f")
 	)
 	(label "VSW"
 		(at 200.66 38.1 0)
@@ -6608,7 +6755,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "142cf8a6-35e4-5bb6-a3ae-05404f0dc2c7")
+		(uuid "10444447-6baa-543a-b97a-92c807b6cd9b")
 	)
 	(wire
 		(pts (xy 227.33 38.1) (xy 246.38 38.1))
@@ -6616,7 +6763,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "70e5b0ef-37a5-50c3-9f36-dbf4af47fe2f")
+		(uuid "72b197f3-a8c7-5ed1-b5ca-94cf8221f58b")
 	)
 	(wire
 		(pts (xy 246.38 38.1) (xy 264.16 38.1))
@@ -6624,7 +6771,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "72b197f3-a8c7-5ed1-b5ca-94cf8221f58b")
+		(uuid "0ce19f75-da13-57ca-ad34-2c7c8e0513da")
 	)
 	(wire
 		(pts (xy 264.16 38.1) (xy 294.64 38.1))
@@ -6632,13 +6779,13 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0ce19f75-da13-57ca-ad34-2c7c8e0513da")
+		(uuid "49e4ff4e-1677-5217-9232-999f38020d95")
 	)
 	(junction
 		(at 246.38 38.1)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "ed77b904-6504-5e88-8b39-ea74687b8d70")
+		(uuid "a128ede3-1f70-5623-b0cd-43c100fa6cb8")
 	)
 	(symbol
 		(lib_id "line_follower:PWR_FLAG")
@@ -6650,7 +6797,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "0e55613f-b997-5250-9ff8-6866aac50421")
+		(uuid "acb2b701-2da0-5ec6-95e1-db086bca8c70")
 		(property "Reference" "#FLG13"
 			(at 266.7 36.83 0)
 			(show_name no)
@@ -6708,7 +6855,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "9187613c-ea46-52bd-8505-050b482ffa88")
+			(uuid "d28fa35e-dbb9-5b8f-9cc8-3d380178d6d3")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -6723,7 +6870,7 @@
 		(at 264.16 38.1)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "d56161af-588f-55b8-8a81-909b2dc8bd61")
+		(uuid "54f6e265-1601-5428-8cee-7f5ed5fa002f")
 	)
 	(label "VPSU"
 		(at 271.78 38.1 0)
@@ -6733,7 +6880,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "f3213ff5-b31b-5760-ae25-293213c6742a")
+		(uuid "1bf2ab85-0410-5d56-bb1e-53693a60db81")
 	)
 	(symbol
 		(lib_id "line_follower:Conn_5V_XH2")
@@ -6745,7 +6892,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "58161706-b9ed-5182-b87a-7f0a9bab0316")
+		(uuid "5b337d43-f76d-533e-bc0c-75ed126c40c6")
 		(property "Reference" "J5"
 			(at 350.52 31.75 0)
 			(show_name no)
@@ -6824,10 +6971,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "c21900b2-48e0-5824-8c70-919e7897c403")
+			(uuid "4f8230fe-a993-51d5-a0f0-94f74d0a761e")
 		)
 		(pin "2"
-			(uuid "a4aed6fa-f607-5e8b-806f-2c8db3a26e19")
+			(uuid "8950b14e-dd25-5440-bd90-3035a163a7cb")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -6844,7 +6991,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "66497a8e-4396-59db-a709-814703204dea")
+		(uuid "87c7e720-33ec-5c8f-8a25-f0125733772b")
 	)
 	(symbol
 		(lib_id "line_follower:GND")
@@ -6856,7 +7003,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "7a442f23-a1fb-5a84-90bd-ee48bc3d87df")
+		(uuid "0ea03798-b6ff-5d06-aed5-c34744634f88")
 		(property "Reference" "#PWR14"
 			(at 347.98 39.37 90)
 			(show_name no)
@@ -6914,7 +7061,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "2b9044a9-2723-55fc-97be-6f516b5995fb")
+			(uuid "cf493e6a-0650-5c4b-a111-f09c2a895eec")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -6931,7 +7078,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "59d3822d-f4fb-5cbe-89cc-93a9c637a604")
+		(uuid "5ac014be-62f3-5066-97d4-8eda8eafdf54")
 	)
 	(symbol
 		(lib_id "line_follower:+5V")
@@ -6943,7 +7090,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "a2c38fab-9f6c-58c4-be0a-9f0cb9f9f72e")
+		(uuid "8f4cf49b-f2d6-5bcb-a551-51bdf1e153d5")
 		(property "Reference" "#PWR15"
 			(at 347.98 41.91 90)
 			(show_name no)
@@ -7001,7 +7148,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "1ea6afa7-2268-59d1-86ba-7cb539b33ed2")
+			(uuid "a24a9f0f-80e5-50b2-b82f-99bdacec539d")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -7022,7 +7169,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "5c2eb453-9198-5715-ae71-1d90b357d449")
+		(uuid "ddbd9192-df97-5ac4-a49e-479e9157b09a")
 		(property "Reference" "J6"
 			(at 383.54 31.75 0)
 			(show_name no)
@@ -7101,10 +7248,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "0405d4a0-301a-5b50-8ee5-31359cedebf6")
+			(uuid "427db934-b1f9-5d8f-8fec-e9620144bdb0")
 		)
 		(pin "2"
-			(uuid "278abbf0-501c-580f-9cdc-86b6a0fcc056")
+			(uuid "fb4e2260-2652-5b3a-8a9b-d5c04b94fff0")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -7121,7 +7268,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "5339dd91-c6f1-532e-acba-96c18f7a8f39")
+		(uuid "4162ee53-de91-5066-9513-e29c4f419138")
 	)
 	(symbol
 		(lib_id "line_follower:GND")
@@ -7133,7 +7280,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "d06a79f9-3b01-5475-94a5-3057c02b61cb")
+		(uuid "96cca33e-9f73-5116-8b91-d5267471c00c")
 		(property "Reference" "#PWR16"
 			(at 381 39.37 90)
 			(show_name no)
@@ -7191,7 +7338,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "466a02d8-66f9-5ceb-8ff5-5ffc82f066ea")
+			(uuid "00b1763e-1e8d-5f9c-a895-7194c78e922f")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -7208,7 +7355,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "1e2019ba-acfa-5db3-8977-eee9833ba2b7")
+		(uuid "ff8a1a2d-e737-56cf-97be-24e19e328a19")
 	)
 	(symbol
 		(lib_id "line_follower:+5V")
@@ -7220,7 +7367,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "9db82f67-d768-5f2f-8e7d-d2f3644fe035")
+		(uuid "48304f03-48cd-5e9e-a747-152ca3969317")
 		(property "Reference" "#PWR17"
 			(at 381 41.91 90)
 			(show_name no)
@@ -7278,7 +7425,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "60ee81b8-ce35-5e22-8782-67a5886d5d47")
+			(uuid "4a8cbf7c-db89-59ee-8940-677208cd32b7")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -7289,7 +7436,7 @@
 			)
 		)
 	)
-	(text "J11: switch on 2 pins, closed = on.  Open cuts the PSU, so all the logic here and on both drivers.\nD1 and C1: when the motors pull VBAT down, C1 can only discharge into the PSU.\nPS1: Mini560, 5 V version.  EN open = on."
+	(text "SW1: slide switch, ON towards pin 1.  OFF cuts the PSU, so all the logic here and on both drivers.\nD1 and C1: when the motors pull VBAT down, C1 can only discharge into the PSU.\nPS1: Mini560, 5 V version.  EN open = on."
 		(exclude_from_sim no)
 		(at 170.18 66.04 0)
 		(effects
@@ -7298,7 +7445,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "602f6fda-452e-5ea3-b40c-518051b8df0a")
+		(uuid "19829897-c5f9-5bbb-83db-35de2aa3a1f5")
 	)
 	(text "J5 / J6: same plug and pinout as the drivers'\n5 V input (JST XH): 1 GND, 2 +5V."
 		(exclude_from_sim no)
@@ -7309,7 +7456,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "19829897-c5f9-5bbb-83db-35de2aa3a1f5")
+		(uuid "03f37fef-d728-59fa-a9ff-aa037c2656c1")
 	)
 	(rectangle
 		(start 14 102)
@@ -7321,7 +7468,7 @@
 		(fill
 			(type none)
 		)
-		(uuid "60fa7975-d61f-5e7d-8fbd-4bfaff736c0a")
+		(uuid "68773875-d308-5115-a4ea-e0aec2892822")
 	)
 	(text "ESP32-C3: WIFI / OTA, IR, DISPLAY"
 		(exclude_from_sim no)
@@ -7332,7 +7479,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "2d93db1a-c368-599a-ad3b-b242c479a843")
+		(uuid "8a9fc137-b487-573a-a8c6-6f9a5d511dd6")
 	)
 	(symbol
 		(lib_id "parts_library:ESP32-C3-OLED-0.42")
@@ -7344,7 +7491,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "0d96897b-2cc9-5cec-8607-6b5c50dcd5cf")
+		(uuid "146996b2-6b02-568f-aed7-087f4bd9adb6")
 		(property "Reference" "U2"
 			(at 63.5 124.46 0)
 			(show_name no)
@@ -7423,52 +7570,52 @@
 			)
 		)
 		(pin "1"
-			(uuid "db7ea9d0-aaef-59a3-9554-d7033e5bf8cb")
+			(uuid "48dcdc35-36b5-53ba-a658-cd694a57e01b")
 		)
 		(pin "2"
-			(uuid "4c26582a-f56c-54d4-8790-499eb3df1a5c")
+			(uuid "73c9753c-2262-547c-b637-e9130c509d71")
 		)
 		(pin "3"
-			(uuid "aa07a3c9-31eb-51c1-8d21-457dff1276aa")
+			(uuid "f59a0968-31bd-5676-ad52-47418145f326")
 		)
 		(pin "4"
-			(uuid "1a97973f-97f3-565b-8024-7f1790d48c7e")
+			(uuid "8977e676-0979-5f75-8673-52580b5a86f2")
 		)
 		(pin "5"
-			(uuid "b8f427d3-ff6d-50a0-b11f-1564516b9a48")
+			(uuid "6b14739d-846b-542d-b233-14f968cc69a4")
 		)
 		(pin "6"
-			(uuid "5f279c33-09bd-54bd-a22c-82a9dd177cd7")
+			(uuid "a1848e96-3b44-5258-bb76-0797b53445a9")
 		)
 		(pin "7"
-			(uuid "5f67cad0-2240-51f7-be5e-5ca33f1d0e95")
+			(uuid "f7ec184d-4b00-5554-b8b0-f07d9774a061")
 		)
 		(pin "8"
-			(uuid "e3783963-e4be-5da6-b0b7-127096bfd10b")
+			(uuid "d9f53bb2-0468-508e-a577-bac7fa3461c0")
 		)
 		(pin "9"
-			(uuid "2e6e6135-202a-5b7c-8b72-b46bedb352f5")
+			(uuid "f74bccb1-5f9f-5f18-b839-bfc87f9ab789")
 		)
 		(pin "10"
-			(uuid "5b2b74db-ebea-56a1-9bb8-e0bd826fc90b")
+			(uuid "6864c16f-bc7e-58f4-b4c4-e0c5b7613681")
 		)
 		(pin "11"
-			(uuid "c55559b4-cdbe-5795-899a-a59bc0af804b")
+			(uuid "bd174e85-8e0e-5fb3-839e-68c3fb8a37fe")
 		)
 		(pin "12"
-			(uuid "1912a069-2caa-5cd2-b899-040bd7ca858a")
+			(uuid "ebed39d7-6ca9-5e69-b46e-10d914ad6fd5")
 		)
 		(pin "13"
-			(uuid "a45b66cc-6e1f-525d-9f33-558506c2b041")
+			(uuid "16ca7765-85a6-54be-9b07-0be014e60775")
 		)
 		(pin "14"
-			(uuid "3af987dd-b68a-547c-ae47-88af0a59a3fa")
+			(uuid "11fce2e9-799c-52ff-8d13-dbec7242e224")
 		)
 		(pin "15"
-			(uuid "d3fb8010-d6b5-52ed-8923-9b66c03b99db")
+			(uuid "9fb55b1a-4f98-5ede-9aee-9b4697cd3a40")
 		)
 		(pin "16"
-			(uuid "f51040d5-1714-5f1e-9db1-8f1705afda9d")
+			(uuid "cd6850ef-37c0-5488-a014-4a6fd4dcb5d0")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -7485,7 +7632,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "1b20628f-f984-5d65-88b1-87b912f3ab84")
+		(uuid "a5f97bbd-b25d-5ba1-8432-e323da3b2961")
 	)
 	(wire
 		(pts (xy 58.42 129.54) (xy 50.8 129.54))
@@ -7493,7 +7640,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "a5f97bbd-b25d-5ba1-8432-e323da3b2961")
+		(uuid "85237f5a-2889-5447-87d7-00bca7e297a1")
 	)
 	(label "5V_C3"
 		(at 50.8 129.54 180)
@@ -7503,7 +7650,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "7c91ae24-ef03-5a8f-a789-de37a999cc1b")
+		(uuid "3b7a1813-d3bf-5c83-9db1-03cb07e4c40b")
 	)
 	(wire
 		(pts (xy 60.96 132.08) (xy 58.42 132.08))
@@ -7511,7 +7658,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "144e22e5-1d03-5fe3-8074-bf238625658d")
+		(uuid "18ff644d-84c6-5340-94f3-2fe89bf87c5f")
 	)
 	(symbol
 		(lib_id "line_follower:GND")
@@ -7523,7 +7670,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "59bee000-e344-5e4b-8673-bdb7564a06a9")
+		(uuid "2dbfd80e-aca5-5e0c-8ba7-6eac5275ce0c")
 		(property "Reference" "#PWR18"
 			(at 60.96 130.81 90)
 			(show_name no)
@@ -7581,7 +7728,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "d90d6542-c7d8-5876-a13f-b876a18f950d")
+			(uuid "cb0aef46-7d47-558a-a940-dc558d1e6b6a")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -7598,7 +7745,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "35a610e5-11f7-5665-9d4e-82c9e1c0d9c3")
+		(uuid "0a3bf97d-eb1d-5c31-a888-b1c9b251a5b4")
 	)
 	(wire
 		(pts (xy 58.42 134.62) (xy 50.8 134.62))
@@ -7606,7 +7753,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0a3bf97d-eb1d-5c31-a888-b1c9b251a5b4")
+		(uuid "fccd708e-92c8-5e64-b6a5-a833804163ba")
 	)
 	(label "3V3_C3"
 		(at 50.8 134.62 180)
@@ -7616,7 +7763,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "326a315a-e2b1-5955-a80c-5a5d9bf77cbe")
+		(uuid "e437cc33-5f40-5582-a425-4e71dfc77330")
 	)
 	(wire
 		(pts (xy 60.96 137.16) (xy 58.42 137.16))
@@ -7624,7 +7771,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "53ebd1f0-e79d-51da-a342-f189dd271cf9")
+		(uuid "5ae059ef-fba2-51a6-bf1c-dab9e9b3c06b")
 	)
 	(wire
 		(pts (xy 58.42 137.16) (xy 50.8 137.16))
@@ -7632,7 +7779,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "5ae059ef-fba2-51a6-bf1c-dab9e9b3c06b")
+		(uuid "8ad2f284-e678-59ec-971f-0905e1f58ee0")
 	)
 	(label "C3_RX"
 		(at 50.8 137.16 180)
@@ -7642,7 +7789,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "3b14fc59-022a-5580-a4ec-56e1f2f327a9")
+		(uuid "0c000cda-ff4a-5c72-a3b7-b40204aa4ba8")
 	)
 	(wire
 		(pts (xy 60.96 139.7) (xy 58.42 139.7))
@@ -7650,7 +7797,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "de8f28df-8db2-5c2f-a6bb-96d336ed969c")
+		(uuid "1aa40644-a50b-5c50-85e2-82cb35021ddb")
 	)
 	(wire
 		(pts (xy 58.42 139.7) (xy 50.8 139.7))
@@ -7658,7 +7805,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "1aa40644-a50b-5c50-85e2-82cb35021ddb")
+		(uuid "02b669f2-b85e-5775-ba3c-38a10f57d53c")
 	)
 	(label "C3_TX"
 		(at 50.8 139.7 180)
@@ -7668,19 +7815,19 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "92c8602a-1466-568b-a2f4-4809d12612df")
+		(uuid "c1f664c0-0094-5870-8bbe-cccd3ce804f4")
 	)
 	(no_connect
 		(at 60.96 142.24)
-		(uuid "2b447648-3201-54b0-92f2-c703c23a3e24")
-	)
-	(no_connect
-		(at 60.96 144.78)
 		(uuid "1debeea6-386b-56c4-b06a-888c191591f4")
 	)
 	(no_connect
-		(at 60.96 147.32)
+		(at 60.96 144.78)
 		(uuid "c449730e-e121-5fa0-89e3-f3fde915524f")
+	)
+	(no_connect
+		(at 60.96 147.32)
+		(uuid "296f1fe5-0f6e-5452-bbcd-38be5ccc6751")
 	)
 	(wire
 		(pts (xy 96.52 129.54) (xy 99.06 129.54))
@@ -7688,7 +7835,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "d82ddbcd-9bcc-5140-89a7-c23936feb692")
+		(uuid "0371d152-0072-5e9a-9115-7f946f4c0ef8")
 	)
 	(wire
 		(pts (xy 99.06 129.54) (xy 106.68 129.54))
@@ -7696,7 +7843,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0371d152-0072-5e9a-9115-7f946f4c0ef8")
+		(uuid "cc855a1f-1334-5837-8979-3b75c23c087c")
 	)
 	(label "IR_OUT"
 		(at 106.68 129.54 0)
@@ -7706,27 +7853,27 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "ca7705ab-f954-56cb-b3a7-8542e57ad35b")
+		(uuid "3fcb49ba-26b7-5990-be78-c6bdbd0da1ac")
 	)
 	(no_connect
 		(at 96.52 132.08)
-		(uuid "bbe29cd6-ca4b-5cd1-9fc2-ebd3cc961f97")
-	)
-	(no_connect
-		(at 96.52 134.62)
 		(uuid "837877a4-d33e-5123-8a70-3593c7c19f26")
 	)
 	(no_connect
-		(at 96.52 137.16)
+		(at 96.52 134.62)
 		(uuid "fb4e5a02-5002-539a-ac35-d9c2ac20c92f")
 	)
 	(no_connect
-		(at 96.52 139.7)
+		(at 96.52 137.16)
 		(uuid "7ad96e79-8101-5452-83cc-82bdf9b2ba2c")
 	)
 	(no_connect
-		(at 96.52 142.24)
+		(at 96.52 139.7)
 		(uuid "fbc2579a-bdd6-5655-9ad7-9597db5eb89a")
+	)
+	(no_connect
+		(at 96.52 142.24)
+		(uuid "0270cf10-6c06-5792-b8be-a552fe53f8c9")
 	)
 	(wire
 		(pts (xy 96.52 144.78) (xy 99.06 144.78))
@@ -7734,7 +7881,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "21794f7b-b183-5b2f-ae7b-ac673e632239")
+		(uuid "f9270d7a-568a-571c-8689-4240f9e8f043")
 	)
 	(wire
 		(pts (xy 99.06 144.78) (xy 106.68 144.78))
@@ -7742,7 +7889,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f9270d7a-568a-571c-8689-4240f9e8f043")
+		(uuid "f1ce2eaa-c948-5274-8cc7-fbc75e50c14a")
 	)
 	(label "DIST_TX"
 		(at 106.68 144.78 0)
@@ -7752,7 +7899,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "3f993c8c-7c46-5f25-b0e8-afcbe9f810d3")
+		(uuid "ade3376e-ae5a-5b02-82f2-0f549b953078")
 	)
 	(wire
 		(pts (xy 96.52 147.32) (xy 99.06 147.32))
@@ -7760,7 +7907,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "5cb03daa-ac71-5729-8ee0-0a42c89c854b")
+		(uuid "c18fef36-82fd-55e2-9b65-ede558832c6b")
 	)
 	(wire
 		(pts (xy 99.06 147.32) (xy 106.68 147.32))
@@ -7768,7 +7915,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c18fef36-82fd-55e2-9b65-ede558832c6b")
+		(uuid "5c1b36a8-6f13-570b-83d2-4aa94dfcbba9")
 	)
 	(label "C3_TX_DIST"
 		(at 106.68 147.32 0)
@@ -7778,7 +7925,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "c348cb18-1644-5294-8557-2fb447882432")
+		(uuid "05a9f20e-db28-5658-abaf-a7066ce752b0")
 	)
 	(symbol
 		(lib_id "line_follower:1N4007")
@@ -7790,7 +7937,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "09ecea31-98c8-57d8-9dbc-16f1f6509d4b")
+		(uuid "2ef58e8c-59f6-582a-b5c6-f6d76257e1e4")
 		(property "Reference" "D3"
 			(at 45.72 166.37 0)
 			(show_name no)
@@ -7867,10 +8014,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "77b8495b-dd88-5f97-8f25-b6b49c0f79eb")
+			(uuid "8fc35f1d-5453-55be-9d14-af7b0759e966")
 		)
 		(pin "2"
-			(uuid "a5fb156f-9e8f-5579-935c-ec846215286d")
+			(uuid "2b053d45-b69f-5b1b-a6c6-5de4ddac2528")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -7887,7 +8034,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "6d4bb9a0-98c9-57a9-9687-1e69fb7e0736")
+		(uuid "6c709a5b-48fc-5d4e-84ce-fe16c68f8422")
 	)
 	(label "5V_C3"
 		(at 52.07 170.18 0)
@@ -7897,7 +8044,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "10ba653b-bec7-5324-9317-c91a2f819d20")
+		(uuid "3782ef85-2707-5da8-adcd-cad2718efd38")
 	)
 	(wire
 		(pts (xy 41.91 170.18) (xy 39.37 170.18))
@@ -7905,7 +8052,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "958e629d-908f-5ce4-9fe6-b9f36d95fd26")
+		(uuid "563863fc-66c1-527b-8529-05ddb115fd15")
 	)
 	(symbol
 		(lib_id "line_follower:+5V")
@@ -7917,7 +8064,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "01535e80-f3b6-523a-9b35-4225cea485df")
+		(uuid "b85695ad-d0a2-567f-917f-aa48e3f3b500")
 		(property "Reference" "#PWR19"
 			(at 41.91 168.91 90)
 			(show_name no)
@@ -7975,7 +8122,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "0668b60e-817e-5045-a88e-a2d04203a4ff")
+			(uuid "e681c5f6-1a64-50bd-96b6-b3f39ed4c6dd")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -7996,7 +8143,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "a8d846a4-79ad-5bf2-b9ef-9a8685cf1635")
+		(uuid "5d8cfa17-9030-578d-890c-f68e7f766a43")
 		(property "Reference" "R1"
 			(at 86.36 166.37 90)
 			(show_name no)
@@ -8073,10 +8220,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "94dc978a-cf60-5953-8b96-7b20bc473eb4")
+			(uuid "ce06936e-76d9-5c67-8c9e-fd598be558a0")
 		)
 		(pin "2"
-			(uuid "841fcdc8-e8fa-5c85-b328-0f6f0f70e3b6")
+			(uuid "d7895566-2b57-5897-95b5-98a97ab343ed")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -8093,7 +8240,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "2c92a4ee-7664-56be-9326-7adc8e1bc65a")
+		(uuid "f4a7a785-fbb4-5e94-8134-0f964aa73e72")
 	)
 	(label "C3_TX"
 		(at 80.01 170.18 180)
@@ -8103,7 +8250,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "6b50db17-c070-56ef-93b1-9bd72bfacca1")
+		(uuid "776b15bf-c070-54ff-b342-18048f0d3bb8")
 	)
 	(wire
 		(pts (xy 90.17 170.18) (xy 92.71 170.18))
@@ -8111,7 +8258,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "276d33d6-e7d3-5a20-b17c-707854ee7cb1")
+		(uuid "254523e9-198e-58e9-9f4e-18c14278d11e")
 	)
 	(label "P4_RX"
 		(at 92.71 170.18 0)
@@ -8121,7 +8268,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "d14ee620-bdc3-552c-9c2d-a57459b9b951")
+		(uuid "850363f4-d616-5713-9277-fd1658f20bda")
 	)
 	(symbol
 		(lib_id "line_follower:R")
@@ -8133,7 +8280,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "0ced60e2-ffe0-5dd3-9418-f46767250d54")
+		(uuid "5fe4567f-a948-5f50-8831-81953d8a2c8a")
 		(property "Reference" "R2"
 			(at 116.84 166.37 90)
 			(show_name no)
@@ -8210,10 +8357,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "4356328b-07b1-5974-be93-abfd257661a9")
+			(uuid "55711661-3fdc-545f-b969-7ca3f5821690")
 		)
 		(pin "2"
-			(uuid "808e8e13-a9ed-5210-bc80-271f1b10c82e")
+			(uuid "73abb7cd-18ca-5dda-a232-72c4968daa56")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -8230,7 +8377,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c2868059-8631-5e33-9e88-4ccc06ea60bd")
+		(uuid "75a63daa-7cf6-5dd5-b1d5-0b3fb3a7654a")
 	)
 	(label "C3_RX"
 		(at 110.49 170.18 180)
@@ -8240,7 +8387,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "82065e86-e3f2-5407-8852-340b51efd16b")
+		(uuid "0c776e2d-9732-5619-b0f9-6ad4948fa098")
 	)
 	(wire
 		(pts (xy 120.65 170.18) (xy 123.19 170.18))
@@ -8248,7 +8395,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "ae47e361-bc19-5059-82d6-4b3c7f03e806")
+		(uuid "813665b8-6d0f-5fb2-baa9-095dbd3ebcbc")
 	)
 	(label "P4_TX"
 		(at 123.19 170.18 0)
@@ -8258,7 +8405,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "32f0c38a-bf91-5386-b135-e51e99c53f4a")
+		(uuid "20570c41-71dd-5e1a-8858-0a4c37ac1b69")
 	)
 	(text "UART0: GPIO21 TX, GPIO20 RX, to the P4 (OTA and data).  UART1: GPIO3 TX, GPIO4 RX, distance sensor.\nGPIO10: IR receiver (RMT).  Not used: GPIO5/6 (display), 8 (LED), 9 (BOOT), 2 (strapping).\nD3: the 5V pin is USB VBUS.  A silicon diode, so the PSU stays below a live USB port.\nR1, R2: limit the current into a board that is off while the other runs from USB."
 		(exclude_from_sim no)
@@ -8269,7 +8416,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "035b4a2a-d5c5-58a9-8195-25e70e1e3549")
+		(uuid "d17540c3-def7-5573-907d-36024e428a59")
 	)
 	(rectangle
 		(start 142 102)
@@ -8281,7 +8428,7 @@
 		(fill
 			(type none)
 		)
-		(uuid "57ca7a9d-97cb-513d-9497-bb29fff4b6b8")
+		(uuid "2e200892-690a-523f-b654-725297b7d68d")
 	)
 	(text "ESP32-P4: MAIN MCU"
 		(exclude_from_sim no)
@@ -8292,7 +8439,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "d3dd385b-7e06-57a6-923c-03bb84f27951")
+		(uuid "83cb42f7-71b8-5a71-97cb-4d64f64e5be9")
 	)
 	(symbol
 		(lib_id "parts_library:ESP32-P4-Pico")
@@ -8304,7 +8451,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "9be2137a-8689-5ce9-be7d-47ae99d0dae1")
+		(uuid "2cb08609-a84c-5d14-a5b5-36e72e508330")
 		(property "Reference" "U1"
 			(at 193.04 119.38 0)
 			(show_name no)
@@ -8383,124 +8530,124 @@
 			)
 		)
 		(pin "1"
-			(uuid "3191bca9-b089-583a-a901-1fba4a444a27")
+			(uuid "56e1094c-1053-5132-8172-0b40521b5dca")
 		)
 		(pin "2"
-			(uuid "31e67088-eda1-5148-aa8c-4b538dd4b18f")
+			(uuid "ff5683e1-26f0-5d0f-bf12-f2577ee9bfc5")
 		)
 		(pin "3"
-			(uuid "d47c5f6d-0252-5827-9d0a-f40d0358ac42")
+			(uuid "b651aa01-d590-5fe4-a3d2-89aa1b435c49")
 		)
 		(pin "4"
-			(uuid "a9176805-c4f3-57db-8592-013dd51aa472")
+			(uuid "016f83c0-bfef-5850-83f2-1ef660e5cbf2")
 		)
 		(pin "5"
-			(uuid "94adcab0-90fe-5a0b-9617-f2ae31035080")
+			(uuid "1452bb54-94a6-5cc1-9309-3c41939f5b94")
 		)
 		(pin "6"
-			(uuid "e8c38f15-56b1-565d-bff2-2ba85846d3ca")
+			(uuid "a2628f9c-5df4-5e64-9d62-952f4255f2ec")
 		)
 		(pin "7"
-			(uuid "8714b73c-d75b-5f28-b5a1-d330e48eb68c")
+			(uuid "b8573a5f-4c1a-56c2-87d6-0ab9e378bc4f")
 		)
 		(pin "8"
-			(uuid "703d04f0-c989-5c45-90c9-1906c0b43996")
+			(uuid "b0431c42-19ff-5535-a01b-b3e0ffedefb1")
 		)
 		(pin "9"
-			(uuid "4789f83a-153a-5234-a4b2-832a24ad8c43")
+			(uuid "1035d234-1e1a-5520-af82-18a754e9f4d1")
 		)
 		(pin "10"
-			(uuid "f537bfd9-d9d1-5433-9806-2d9ebe7e1eb0")
+			(uuid "c784daaf-024f-50a5-b3ad-4e076e5207f0")
 		)
 		(pin "11"
-			(uuid "20518bbb-58e0-5a89-86a3-e4f6e35e2b69")
+			(uuid "e3883901-e275-5d53-9631-6436ce6ed892")
 		)
 		(pin "12"
-			(uuid "ab7845c6-a73e-5bca-b863-902a553ef860")
+			(uuid "aa71c02d-e064-5d26-804f-ac84630b4a2f")
 		)
 		(pin "13"
-			(uuid "ffbf95df-3209-5b41-afca-3c3f87753f93")
+			(uuid "3ae36c40-c9cc-5e3f-a739-085572de3d2b")
 		)
 		(pin "14"
-			(uuid "b5d98851-c0e9-5067-bf43-f5c27478ace0")
+			(uuid "d5f3b3ac-bcc2-5658-9c4f-1ebd5a650dc2")
 		)
 		(pin "15"
-			(uuid "e1393ae2-ff9c-5c5b-ae6c-02ce836a080d")
+			(uuid "6d21da24-5369-5edd-bc3e-857181895655")
 		)
 		(pin "16"
-			(uuid "a9f205c2-78fd-5637-9574-5e4f148c52ba")
+			(uuid "090cda9f-ec2c-59aa-aac3-3ab37a0a15ba")
 		)
 		(pin "17"
-			(uuid "50bc4533-535e-577e-8d05-9c8b7d103cb9")
+			(uuid "58470c87-1540-5772-97ed-4a46840bbed3")
 		)
 		(pin "18"
-			(uuid "5da4d2b4-cf9a-52a7-b1c5-432571e98a39")
+			(uuid "959616b0-6f07-53e5-9b1c-b5bc24c8c580")
 		)
 		(pin "19"
-			(uuid "a7e9aea5-9129-5daf-a881-7151700d3700")
+			(uuid "3dabec71-71d6-5b57-b949-a927822c8669")
 		)
 		(pin "20"
-			(uuid "9ad3be3a-1742-52c4-bd95-44207709f361")
+			(uuid "09010ef1-7807-50b8-a542-03814e5fd760")
 		)
 		(pin "21"
-			(uuid "ac589fc8-0df4-5840-a57f-91138882d85e")
+			(uuid "d55cb789-e1d7-5605-aeb7-9c1fa8d4f667")
 		)
 		(pin "22"
-			(uuid "6c051376-c179-5c8b-aedf-953f49720789")
+			(uuid "c6ec0d45-3983-5d8a-adce-d017c9eb9fda")
 		)
 		(pin "23"
-			(uuid "19ba4a29-0cca-5283-a23c-39b3597549b0")
+			(uuid "0d9cea2e-0813-5fb0-9409-e0139cb1754b")
 		)
 		(pin "24"
-			(uuid "ffc9d3ee-d90a-5037-9dda-e79fb45e1350")
+			(uuid "8552369a-db42-56a5-8b55-0be1aff3cd3e")
 		)
 		(pin "25"
-			(uuid "c185d2a7-2b5f-5367-92df-45a577016f91")
+			(uuid "2a02721f-0d7a-50cb-9f99-5a2cebd54334")
 		)
 		(pin "26"
-			(uuid "4d69a668-d391-5ed1-a5cc-77f460fa8bfa")
+			(uuid "8e29322f-89b0-589c-baca-f1e503af2f7e")
 		)
 		(pin "27"
-			(uuid "d11f362e-8b54-5f39-be4c-efc0ffaa5261")
+			(uuid "af7b3daa-bfbb-548f-8705-22ac8c7433d1")
 		)
 		(pin "28"
-			(uuid "6a0c60a8-535d-5913-92f7-991a4a33a26c")
+			(uuid "3236c421-59df-5819-9137-88ebd36b70ee")
 		)
 		(pin "29"
-			(uuid "ba8e0b3d-85e5-5ada-8fc1-175a9e44e23e")
+			(uuid "7f726cab-97e2-59d5-8d7a-2b472d5f349d")
 		)
 		(pin "30"
-			(uuid "b7c5aba5-a811-5a89-9810-ca72443b1004")
+			(uuid "6b6f56bc-9df8-5185-91d4-c476b367f14d")
 		)
 		(pin "31"
-			(uuid "f540afc2-08df-57c1-afcf-d348a0d2db68")
+			(uuid "dad4e890-c8c3-58be-b44b-42af09aeda87")
 		)
 		(pin "32"
-			(uuid "d064c6be-374c-5fe0-a4be-52c76a65104b")
+			(uuid "853f62de-a040-5764-821c-7c926dd8dfa0")
 		)
 		(pin "33"
-			(uuid "68adfe22-ac97-59a0-9654-081c17e6ac7d")
+			(uuid "aedd59fe-b0f1-5c01-aae2-490614815a1d")
 		)
 		(pin "34"
-			(uuid "a9380dad-cc4c-5966-9a37-8d64ba92e334")
+			(uuid "87ac39f0-9f7d-5fba-b9e0-2f3ee6fa226f")
 		)
 		(pin "35"
-			(uuid "08230745-d9b7-5816-b2b7-061d5657d0b3")
+			(uuid "abfe5694-83a3-515a-b007-443fa79f4763")
 		)
 		(pin "36"
-			(uuid "8ee1d845-f728-54e3-90d8-e9e36504c1f3")
+			(uuid "b8280a18-3e92-535a-afab-e04771acc21c")
 		)
 		(pin "37"
-			(uuid "58117b80-bea9-533c-9014-02ecc0a88a79")
+			(uuid "7d3faf75-318f-5603-a164-cb464d41ac68")
 		)
 		(pin "38"
-			(uuid "95fc69d8-2572-58c7-a9a4-99407123ec24")
+			(uuid "3d9307be-ef09-5b78-b6ba-a777c4c58a48")
 		)
 		(pin "39"
-			(uuid "b2c32c20-941f-583c-84c6-2bf1cdcaca8d")
+			(uuid "5337b575-53b6-5b24-888f-7aae98ee9e54")
 		)
 		(pin "40"
-			(uuid "598df4df-e6ed-54f0-9afb-894d44dba27e")
+			(uuid "2f454f32-3c02-5bb1-a241-95cd867864ff")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -8513,11 +8660,11 @@
 	)
 	(no_connect
 		(at 190.5 124.46)
-		(uuid "dab0f563-8ef4-51ea-bd0d-39797d3ce084")
+		(uuid "741f8ff0-6c7c-57b0-92cd-a27a387f0b64")
 	)
 	(no_connect
 		(at 190.5 127)
-		(uuid "741f8ff0-6c7c-57b0-92cd-a27a387f0b64")
+		(uuid "bf62a4c1-b9dd-5848-a11c-e69bf20d0036")
 	)
 	(wire
 		(pts (xy 190.5 129.54) (xy 187.96 129.54))
@@ -8525,7 +8672,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "fad7b284-0821-5e44-9f74-10fa3ed62ad5")
+		(uuid "9334ea72-7746-5b50-87b1-8779d4eaa741")
 	)
 	(symbol
 		(lib_id "line_follower:GND")
@@ -8537,7 +8684,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "53c6958c-373e-5e60-9f36-1975f62b2acc")
+		(uuid "3bf68043-fc57-525c-9fae-ac68ae87fa2f")
 		(property "Reference" "#PWR20"
 			(at 190.5 128.27 90)
 			(show_name no)
@@ -8595,7 +8742,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "ddae685b-b531-5140-a9e7-a5605a400a3d")
+			(uuid "321e5a61-765e-53c4-9305-4e0dd6f39fd0")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -8612,7 +8759,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c9236fe8-c007-5dd7-9b05-68f99da695e4")
+		(uuid "c90fd85a-92c7-531f-962f-4715895fdd7c")
 	)
 	(wire
 		(pts (xy 187.96 132.08) (xy 180.34 132.08))
@@ -8620,7 +8767,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c90fd85a-92c7-531f-962f-4715895fdd7c")
+		(uuid "ed4ca82c-4855-5107-88f5-b7cee6c5395c")
 	)
 	(label "P4_TX"
 		(at 180.34 132.08 180)
@@ -8630,7 +8777,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "cbe2afd9-042d-553e-95bb-86c906647f7b")
+		(uuid "e4e18a50-f875-594a-9a9a-90e6ec0c42c8")
 	)
 	(wire
 		(pts (xy 190.5 134.62) (xy 187.96 134.62))
@@ -8638,7 +8785,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c53693ce-dd32-56fd-9e33-fb5c63ab8787")
+		(uuid "50015654-4918-5bed-ba87-62d551d9e66d")
 	)
 	(wire
 		(pts (xy 187.96 134.62) (xy 180.34 134.62))
@@ -8646,7 +8793,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "50015654-4918-5bed-ba87-62d551d9e66d")
+		(uuid "06573f52-e101-57e0-910e-a85513ad596d")
 	)
 	(label "P4_RX"
 		(at 180.34 134.62 180)
@@ -8656,7 +8803,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "dcb71f56-eddf-5bab-b681-fa14bc7ae03b")
+		(uuid "25f9c1f8-e0ac-5eca-94a7-e6ce42b21172")
 	)
 	(wire
 		(pts (xy 190.5 137.16) (xy 187.96 137.16))
@@ -8664,7 +8811,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c19ab2bb-7fad-5417-96ae-33f9626257a2")
+		(uuid "3b937f10-972c-575a-ad69-b578bec6263d")
 	)
 	(wire
 		(pts (xy 187.96 137.16) (xy 180.34 137.16))
@@ -8672,7 +8819,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "3b937f10-972c-575a-ad69-b578bec6263d")
+		(uuid "93b8bdc2-3897-5bac-a8b5-e0f0c2d7281e")
 	)
 	(label "P4_TX_DIST"
 		(at 180.34 137.16 180)
@@ -8682,7 +8829,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "e857c423-9d58-5958-8f3a-5f6096fa79c4")
+		(uuid "390cdead-5788-5863-9fb0-097f88a6708b")
 	)
 	(wire
 		(pts (xy 190.5 139.7) (xy 187.96 139.7))
@@ -8690,7 +8837,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "98d170f4-9c47-585a-bf6c-0faadef03ab9")
+		(uuid "4bd06b30-df4f-5f3e-b315-7e338c363c6a")
 	)
 	(wire
 		(pts (xy 187.96 139.7) (xy 180.34 139.7))
@@ -8698,7 +8845,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "4bd06b30-df4f-5f3e-b315-7e338c363c6a")
+		(uuid "a6f7c63c-0b58-516d-a65a-b5ddf569b2df")
 	)
 	(label "DIST_TX"
 		(at 180.34 139.7 180)
@@ -8708,7 +8855,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "143f8e87-69d1-51ed-9589-8eeb9e5fdfab")
+		(uuid "ad99e377-7369-55a8-b0a9-7c7267b80b15")
 	)
 	(wire
 		(pts (xy 190.5 142.24) (xy 187.96 142.24))
@@ -8716,7 +8863,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "a0df95fd-e4c0-5dce-82cf-76a423e17760")
+		(uuid "02a6bf1d-08b5-54d3-bbd5-94558fd631e6")
 	)
 	(symbol
 		(lib_id "line_follower:GND")
@@ -8728,7 +8875,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "324f8333-759f-59f4-9fd6-d51125adbd88")
+		(uuid "47f441b3-cf35-59cd-9ea3-4eebe8e86962")
 		(property "Reference" "#PWR21"
 			(at 190.5 140.97 90)
 			(show_name no)
@@ -8786,7 +8933,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "cc90b187-c6cb-5c26-a0b5-2457ff456df4")
+			(uuid "26f7ce78-ec16-53b1-b2a9-b267fc393274")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -8799,19 +8946,19 @@
 	)
 	(no_connect
 		(at 190.5 144.78)
-		(uuid "876c2f36-d5d5-582e-8119-7098fc81e856")
-	)
-	(no_connect
-		(at 190.5 147.32)
 		(uuid "d0d42f57-e558-5ef9-b0ae-02a17de62689")
 	)
 	(no_connect
-		(at 190.5 149.86)
+		(at 190.5 147.32)
 		(uuid "488aa4ad-a97b-5ce8-b0e2-e964daa1a623")
 	)
 	(no_connect
-		(at 190.5 152.4)
+		(at 190.5 149.86)
 		(uuid "fbd3d2a1-ec03-54b5-a52a-5570ee3941f2")
+	)
+	(no_connect
+		(at 190.5 152.4)
+		(uuid "935cbadd-3720-56b4-8460-34210abdd7aa")
 	)
 	(wire
 		(pts (xy 190.5 154.94) (xy 187.96 154.94))
@@ -8819,7 +8966,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "a9f76989-dd94-59f8-9e2f-8e8b74dfb6c1")
+		(uuid "0e4e31bb-3a16-5e94-aee9-7216e5f32df0")
 	)
 	(symbol
 		(lib_id "line_follower:GND")
@@ -8831,7 +8978,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "5ef4d5f0-1f46-5c5e-badf-e3c78b4a4d62")
+		(uuid "29802576-de9c-512d-9b53-05f1f43d7d5a")
 		(property "Reference" "#PWR22"
 			(at 190.5 153.67 90)
 			(show_name no)
@@ -8889,7 +9036,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "bc87a10c-5d28-529d-946e-bfc9e63ba7cb")
+			(uuid "c4ac1297-6865-5b6c-9b35-62c0c2a12742")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -8902,19 +9049,19 @@
 	)
 	(no_connect
 		(at 190.5 157.48)
-		(uuid "589a3490-5cc9-596b-8fc9-54fdcdff08b8")
-	)
-	(no_connect
-		(at 190.5 160.02)
 		(uuid "a0c15acf-7045-5a3e-939f-90d5a2ca8f98")
 	)
 	(no_connect
-		(at 190.5 162.56)
+		(at 190.5 160.02)
 		(uuid "cad73335-91aa-51c6-baa1-2dd9bc9cbeaf")
 	)
 	(no_connect
-		(at 190.5 165.1)
+		(at 190.5 162.56)
 		(uuid "66a9f9bd-ab69-55af-81bd-31d47914c4dd")
+	)
+	(no_connect
+		(at 190.5 165.1)
+		(uuid "dc5c0714-bbb5-5232-b719-8eb5d7b0d148")
 	)
 	(wire
 		(pts (xy 190.5 167.64) (xy 187.96 167.64))
@@ -8922,7 +9069,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "af494e30-d19c-55fd-b5c6-04210047bc30")
+		(uuid "b4287ead-08f6-5923-9c02-38b8f75e5ed7")
 	)
 	(symbol
 		(lib_id "line_follower:GND")
@@ -8934,7 +9081,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "246524bf-ea88-5cf3-889b-9e002a3c0674")
+		(uuid "ba73929c-7f5e-5060-89d9-c8221c655030")
 		(property "Reference" "#PWR23"
 			(at 190.5 166.37 90)
 			(show_name no)
@@ -8992,7 +9139,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "c53d70f9-7f75-5ad7-a794-70cdb7a9fac4")
+			(uuid "b331d942-3b8e-5853-aec9-61d2c52fe762")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -9005,15 +9152,15 @@
 	)
 	(no_connect
 		(at 190.5 170.18)
-		(uuid "d757af95-b7e1-5a32-a7c0-c33a340081b9")
-	)
-	(no_connect
-		(at 190.5 172.72)
 		(uuid "9b2de957-4f65-5b46-aa24-fb9dadfc0116")
 	)
 	(no_connect
-		(at 226.06 124.46)
+		(at 190.5 172.72)
 		(uuid "ac6ed3ab-de37-55b2-8a77-76c7f22e7923")
+	)
+	(no_connect
+		(at 226.06 124.46)
+		(uuid "1d342de4-f527-5d06-b380-73d08de47d07")
 	)
 	(wire
 		(pts (xy 226.06 127) (xy 228.6 127))
@@ -9021,7 +9168,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "cdca3c11-9df4-58e1-9117-14712191395d")
+		(uuid "f66d6133-1211-5fb6-a5d7-bf75938a8392")
 	)
 	(wire
 		(pts (xy 228.6 127) (xy 236.22 127))
@@ -9029,7 +9176,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f66d6133-1211-5fb6-a5d7-bf75938a8392")
+		(uuid "33a21dc9-11a8-5bc5-9ddc-d85125b7851c")
 	)
 	(label "5V_P4"
 		(at 236.22 127 0)
@@ -9039,7 +9186,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "06b30800-c3df-5659-b78c-599ec3529286")
+		(uuid "25f11fb8-b381-5138-9a56-ebffdffe3767")
 	)
 	(wire
 		(pts (xy 226.06 129.54) (xy 228.6 129.54))
@@ -9047,7 +9194,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "88662198-349b-5b10-baee-46adb28ebe93")
+		(uuid "3c6b01fa-c163-555d-8553-da0703e6c474")
 	)
 	(symbol
 		(lib_id "line_follower:GND")
@@ -9059,7 +9206,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "a21dd495-7ec4-5df2-9684-eed8bce8e2f9")
+		(uuid "56b6c67e-6948-5cd4-8883-4633d6ad683d")
 		(property "Reference" "#PWR24"
 			(at 231.14 128.27 90)
 			(show_name no)
@@ -9117,7 +9264,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "f25247f4-f274-5c89-92c2-14da2c773aaf")
+			(uuid "e3bce11e-39b5-564d-9303-d532ea787ea2")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -9130,7 +9277,7 @@
 	)
 	(no_connect
 		(at 226.06 132.08)
-		(uuid "e52de553-3375-5a70-87bc-ef7bf981de51")
+		(uuid "60de6d30-fb9f-595b-ba4e-63f2698123d7")
 	)
 	(wire
 		(pts (xy 226.06 134.62) (xy 228.6 134.62))
@@ -9138,7 +9285,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "dddb8ff6-87ec-5339-bd74-33bff1c2c9fa")
+		(uuid "1049eb5f-5304-5814-bf9c-4485c32dc79e")
 	)
 	(symbol
 		(lib_id "line_follower:+3V3")
@@ -9150,7 +9297,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "2bcd4c70-b57a-56dd-9a82-9ce0574d5ab8")
+		(uuid "52773743-8c5b-5387-9052-25395e6432fb")
 		(property "Reference" "#PWR25"
 			(at 231.14 133.35 90)
 			(show_name no)
@@ -9208,7 +9355,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "542b39e0-7680-5561-baf9-4601ac8c6148")
+			(uuid "3e924f3d-8789-5169-96a6-3e71bea65ddf")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -9225,7 +9372,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8131e7f5-c7d1-56fe-9bfc-030b7611a6b0")
+		(uuid "e4aec041-bb14-569b-8f78-58dc4d31beda")
 	)
 	(wire
 		(pts (xy 228.6 137.16) (xy 236.22 137.16))
@@ -9233,7 +9380,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "e4aec041-bb14-569b-8f78-58dc4d31beda")
+		(uuid "320deda6-8f65-5d53-84da-e0ec6b9b7dcd")
 	)
 	(label "CAN_TX"
 		(at 236.22 137.16 0)
@@ -9243,7 +9390,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "941861b9-99db-52eb-98b3-635e149f91f8")
+		(uuid "ceb4a5bd-e39b-58e2-aa0a-462a653bfa27")
 	)
 	(wire
 		(pts (xy 226.06 139.7) (xy 228.6 139.7))
@@ -9251,7 +9398,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8d195966-b179-5faf-addd-24f6754ea242")
+		(uuid "7423ded7-373a-541a-9cf8-0284718378b5")
 	)
 	(wire
 		(pts (xy 228.6 139.7) (xy 236.22 139.7))
@@ -9259,7 +9406,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "7423ded7-373a-541a-9cf8-0284718378b5")
+		(uuid "a1e43e7f-a78b-547d-9295-76414cfea786")
 	)
 	(label "CAN_RX"
 		(at 236.22 139.7 0)
@@ -9269,7 +9416,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "ed99d134-b64c-5ad6-98a4-7ead283f0561")
+		(uuid "9abd7f50-bea6-53d5-8339-3f78b55bd789")
 	)
 	(wire
 		(pts (xy 226.06 142.24) (xy 228.6 142.24))
@@ -9277,7 +9424,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "83a8531e-3312-547f-8227-ad9cc92639f2")
+		(uuid "eb85edd7-7a88-5216-bc25-3d32940e6a41")
 	)
 	(symbol
 		(lib_id "line_follower:GND")
@@ -9289,7 +9436,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "950d32e6-f83d-5429-ac03-7f86ae404317")
+		(uuid "925853fe-646f-5251-8478-eaa20345bf96")
 		(property "Reference" "#PWR26"
 			(at 231.14 140.97 90)
 			(show_name no)
@@ -9347,7 +9494,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "15e5346b-11c7-5eb9-83be-6389c61472e5")
+			(uuid "c0c076b7-e017-5eca-9278-5425415abe6d")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -9364,7 +9511,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "ff0a3b5b-62d2-5aeb-a14c-5c9f49cbaf5c")
+		(uuid "3846691b-992f-57d3-b21d-e4c686bb304b")
 	)
 	(wire
 		(pts (xy 228.6 144.78) (xy 236.22 144.78))
@@ -9372,7 +9519,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "3846691b-992f-57d3-b21d-e4c686bb304b")
+		(uuid "78c23139-10f1-5771-89b3-9a55944557b3")
 	)
 	(label "IMU_RX"
 		(at 236.22 144.78 0)
@@ -9382,7 +9529,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "5d0fa358-c830-51bb-896d-f7925f8b5356")
+		(uuid "371a12b9-d473-58c3-96cf-f5afd270b333")
 	)
 	(wire
 		(pts (xy 226.06 147.32) (xy 228.6 147.32))
@@ -9390,7 +9537,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "29f15a2d-c9ee-5de8-a636-b5ce77d7d91a")
+		(uuid "dcd39021-2b36-5f3c-bdc3-e6391c9f0fdb")
 	)
 	(wire
 		(pts (xy 228.6 147.32) (xy 236.22 147.32))
@@ -9398,7 +9545,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "dcd39021-2b36-5f3c-bdc3-e6391c9f0fdb")
+		(uuid "b8490719-4d4d-51ea-92ac-2336c5587ada")
 	)
 	(label "IMU_TX"
 		(at 236.22 147.32 0)
@@ -9408,15 +9555,15 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "d8b7b2bb-3f88-5404-ab6b-ad68ea13c9f1")
+		(uuid "9a01f783-7914-57fe-a086-65818664bd3a")
 	)
 	(no_connect
 		(at 226.06 149.86)
-		(uuid "f5b3af87-4796-5876-8817-d09b0600b251")
+		(uuid "ecf025ca-5c91-5886-a8fd-3b91d889aa0c")
 	)
 	(no_connect
 		(at 226.06 152.4)
-		(uuid "ecf025ca-5c91-5886-a8fd-3b91d889aa0c")
+		(uuid "f5cb7fc2-82a3-53eb-a178-b0293e68ded8")
 	)
 	(wire
 		(pts (xy 226.06 154.94) (xy 228.6 154.94))
@@ -9424,7 +9571,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "dc7f6295-e559-53db-b186-b9ccdfab0621")
+		(uuid "a4e652f0-d67d-56fb-b42a-d591126738e0")
 	)
 	(symbol
 		(lib_id "line_follower:GND")
@@ -9436,7 +9583,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "ebc3a4e0-5e19-5813-985b-818239841547")
+		(uuid "ff834daf-1948-53a8-a4ef-3dd703a3292f")
 		(property "Reference" "#PWR27"
 			(at 231.14 153.67 90)
 			(show_name no)
@@ -9494,7 +9641,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "38f2bf4a-4bf2-5077-9912-e4995f7efe22")
+			(uuid "51f1acf4-21d8-5797-bf41-f7b2fb562c21")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -9507,7 +9654,7 @@
 	)
 	(no_connect
 		(at 226.06 157.48)
-		(uuid "c36bcdef-4628-5c23-9f62-6f5b5f45d93e")
+		(uuid "39acdb78-7a50-5120-9f48-c39db64f8c04")
 	)
 	(wire
 		(pts (xy 226.06 160.02) (xy 228.6 160.02))
@@ -9515,7 +9662,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "6bd9ad10-1a4c-50f7-955d-a0a3aa2b3535")
+		(uuid "d08daaf4-6d1c-5157-ad8f-2a2f07dc9d6e")
 	)
 	(wire
 		(pts (xy 228.6 160.02) (xy 236.22 160.02))
@@ -9523,7 +9670,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "d08daaf4-6d1c-5157-ad8f-2a2f07dc9d6e")
+		(uuid "893bb591-8ada-5131-ab2e-263c2d8003c6")
 	)
 	(label "IMU_INT"
 		(at 236.22 160.02 0)
@@ -9533,7 +9680,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "0fd03f10-9d44-58a7-bc89-84eafe65dfcf")
+		(uuid "ddf2e5ba-32af-5b8b-bade-49c8d8b7e04d")
 	)
 	(wire
 		(pts (xy 226.06 162.56) (xy 228.6 162.56))
@@ -9541,7 +9688,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "949bf1f5-3819-58aa-b9b7-9349df03f2a1")
+		(uuid "47b6aa0d-1e9d-5a40-a0d1-63236c17f81e")
 	)
 	(wire
 		(pts (xy 228.6 162.56) (xy 236.22 162.56))
@@ -9549,7 +9696,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "47b6aa0d-1e9d-5a40-a0d1-63236c17f81e")
+		(uuid "6dbbc286-6782-56ed-aab0-239a6617cb23")
 	)
 	(label "IMU_RST"
 		(at 236.22 162.56 0)
@@ -9559,11 +9706,11 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "08a5e503-5d1f-529b-a9e5-2534c9982a57")
+		(uuid "b4a48dc9-5ec6-52c2-966c-fc25e11d044e")
 	)
 	(no_connect
 		(at 226.06 165.1)
-		(uuid "7a15f8c7-f686-53b7-85d3-b7937976ff24")
+		(uuid "ff656dab-d11c-5e72-b71c-f18bbd72a31b")
 	)
 	(wire
 		(pts (xy 226.06 167.64) (xy 228.6 167.64))
@@ -9571,7 +9718,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "2e232072-1033-5f4a-ad69-4f2056c5c101")
+		(uuid "21ca2681-4dd8-5213-9464-d08488820e12")
 	)
 	(symbol
 		(lib_id "line_follower:GND")
@@ -9583,7 +9730,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "75a3b834-0f56-5a62-a643-0a8e1f140369")
+		(uuid "d7510c44-cf7e-5fec-9f02-f194fe6f8b46")
 		(property "Reference" "#PWR28"
 			(at 231.14 166.37 90)
 			(show_name no)
@@ -9641,7 +9788,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "da2a7c0f-ca3d-5de8-8972-8c27492618a4")
+			(uuid "039340ce-4082-52e9-8af4-8f2b0b2daed5")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -9654,11 +9801,11 @@
 	)
 	(no_connect
 		(at 226.06 170.18)
-		(uuid "0ecd7f3f-0b7f-5dc4-a90d-30900fce637c")
+		(uuid "13fc4d79-75e5-5a28-afa4-e925d1911dd9")
 	)
 	(no_connect
 		(at 226.06 172.72)
-		(uuid "13fc4d79-75e5-5a28-afa4-e925d1911dd9")
+		(uuid "47bb1aff-5661-5efb-8c42-3a5bdd1ea490")
 	)
 	(symbol
 		(lib_id "line_follower:1N5819")
@@ -9670,7 +9817,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "2e4e74c2-2dad-5a48-b813-91958a52aaaf")
+		(uuid "4297de85-1abc-5311-a373-82d668fff27a")
 		(property "Reference" "D2"
 			(at 180.34 196.85 0)
 			(show_name no)
@@ -9747,10 +9894,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "502f8634-bb3d-5d6a-a8a7-67969888fdf7")
+			(uuid "f712e7b9-4bdc-5ecc-8465-5eac5cc12b5f")
 		)
 		(pin "2"
-			(uuid "c0c0d8b5-46e5-5be3-ba9d-e7bfae1874cc")
+			(uuid "f3f4facb-916d-5066-a55c-a295e6fb28f3")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -9767,7 +9914,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "5356b0ee-86a7-50c5-bde5-15f7398424b3")
+		(uuid "2989f9eb-598b-5648-8bec-2ed614a03a0f")
 	)
 	(label "5V_P4"
 		(at 186.69 200.66 0)
@@ -9777,7 +9924,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "2de66963-8b2c-586b-88f3-6e02c0dc3949")
+		(uuid "01414e30-2ce3-5f8f-9f4b-c24a34ebc23a")
 	)
 	(wire
 		(pts (xy 176.53 200.66) (xy 173.99 200.66))
@@ -9785,7 +9932,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "37f55aa2-12cf-5a6a-8285-9c1c4fb64c77")
+		(uuid "fa4307f4-c9a2-5448-9235-a9e68544cfc6")
 	)
 	(symbol
 		(lib_id "line_follower:+5V")
@@ -9797,7 +9944,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "d011094e-a837-5732-9631-7bf2543238dc")
+		(uuid "534e3e4f-eb0e-54cf-bd9f-c78c8ec641b6")
 		(property "Reference" "#PWR29"
 			(at 176.53 199.39 90)
 			(show_name no)
@@ -9855,7 +10002,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "30b39f36-9d0c-53a4-90fb-445f250ed20b")
+			(uuid "b53b81d2-831a-5fce-82a1-65daf859e1be")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -9875,7 +10022,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "1bac957b-a029-5f20-a0cd-a90ae57ebe20")
+		(uuid "67d7160d-604f-548d-9145-e1f998a950d9")
 	)
 	(rectangle
 		(start 276 102)
@@ -9887,7 +10034,7 @@
 		(fill
 			(type none)
 		)
-		(uuid "db376cb6-2964-532f-b088-1a690485888e")
+		(uuid "fa9c9d8d-da03-5ed3-9f4c-8f7be476b87f")
 	)
 	(text "IMU (UART MODE)"
 		(exclude_from_sim no)
@@ -9898,7 +10045,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "ae2f0ad7-cd37-5a12-a704-7f377f24e3c3")
+		(uuid "2073297a-c109-5e14-af1d-68a61cb03818")
 	)
 	(symbol
 		(lib_id "parts_library:GY-BNO08X")
@@ -9910,7 +10057,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "222e39af-7c3b-5b7f-b3d1-4448fe08a7b5")
+		(uuid "8a3faf59-5415-5d49-8f3a-870305a25362")
 		(property "Reference" "U3"
 			(at 332.74 114.3 0)
 			(show_name no)
@@ -9989,34 +10136,34 @@
 			)
 		)
 		(pin "1"
-			(uuid "83939ccb-cee4-5577-87d4-45c27213dba5")
+			(uuid "68900117-e5b3-5529-8c92-6b5f4abb717c")
 		)
 		(pin "2"
-			(uuid "f3be2d21-4620-5472-84cd-587bd11c8c18")
+			(uuid "aa764d3c-e66b-5433-87d7-42b9a3867abd")
 		)
 		(pin "3"
-			(uuid "c51831ce-bcd5-5bc0-91f4-af39a56fb8b7")
+			(uuid "26e2ac7e-ab15-5a91-999e-53ccc76ca0c0")
 		)
 		(pin "4"
-			(uuid "c80115c0-b5cc-5bb6-b84a-8875000c0bbf")
+			(uuid "2e86714f-db56-5290-a14b-ef948fd589fb")
 		)
 		(pin "5"
-			(uuid "f22ac369-8da5-5d4c-b395-22e4acc1265f")
+			(uuid "65629db8-951e-5f80-9ef8-8e0915ceeb5f")
 		)
 		(pin "6"
-			(uuid "0879f4ce-43c3-5ca8-9164-28b76ef39c52")
+			(uuid "d5ac6676-dec4-53e7-8a52-8885dffb1b97")
 		)
 		(pin "7"
-			(uuid "5315fec1-6b1c-5715-94c1-0eccca10ff2c")
+			(uuid "b963b344-8ac3-55c7-b1d6-b2a4fdd99ced")
 		)
 		(pin "8"
-			(uuid "ff94be00-fd5b-5617-a56a-9e70438a29f6")
+			(uuid "95e5962a-3f29-5433-b3f6-4a3069339e5a")
 		)
 		(pin "9"
-			(uuid "a153fdda-6c08-5ca0-bbd7-b4a21b08a500")
+			(uuid "4d151b9b-738a-59ba-bbbe-56904ddbe197")
 		)
 		(pin "10"
-			(uuid "af69ddbc-1bc6-57d4-9754-a0291ee7b69b")
+			(uuid "c0c7e563-3f83-52a6-b5a4-baebb98010da")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -10033,7 +10180,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8c2f820b-2660-5659-8109-e0d8e6097063")
+		(uuid "400a2b17-492e-5358-8e28-b76b78e80800")
 	)
 	(symbol
 		(lib_id "line_follower:+3V3")
@@ -10045,7 +10192,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "411cedac-ebe7-5ecf-b7c3-0265e513c644")
+		(uuid "ff5fcdee-261f-527a-a1f7-e6a4e809c183")
 		(property "Reference" "#PWR30"
 			(at 330.2 118.11 90)
 			(show_name no)
@@ -10103,7 +10250,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "ca41657c-29a3-57ca-8611-7bbb9c6fb613")
+			(uuid "36445495-5dc8-5542-a48e-7cb797fda558")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -10120,7 +10267,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0fe373be-ace2-5662-bf9c-e643c2c34148")
+		(uuid "75a05a32-0192-5ef5-89a2-0f41c4c97c6c")
 	)
 	(symbol
 		(lib_id "line_follower:GND")
@@ -10132,7 +10279,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "f22bf419-c7c4-5a9f-9fde-7b6c918f8a36")
+		(uuid "9131e5cf-9f9e-5dd9-82c7-8611e5298aca")
 		(property "Reference" "#PWR31"
 			(at 330.2 120.65 90)
 			(show_name no)
@@ -10190,7 +10337,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "dd43b96f-bcb5-544e-b8c4-0db6c47a8fb5")
+			(uuid "7874f1a2-81ba-5266-8dd8-67636a697805")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -10207,7 +10354,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "5701621f-2cc8-5f65-b5cc-9db6939b1b1b")
+		(uuid "765ebbb0-3cba-5f2d-86c0-d85f69e6b5aa")
 	)
 	(symbol
 		(lib_id "line_follower:+3V3")
@@ -10219,7 +10366,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "cd828f7c-3fed-538a-b0e6-9a75c3bb2a97")
+		(uuid "15ac6ca3-ec24-5da0-98d7-600537cd1910")
 		(property "Reference" "#PWR32"
 			(at 330.2 125.73 90)
 			(show_name no)
@@ -10277,7 +10424,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "58781acc-54a7-5f19-b82e-db906dc1a30f")
+			(uuid "63517f47-9245-510b-b233-ec1ee20292d8")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -10294,7 +10441,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "cb7f7594-0ca0-5c83-a920-6c1f144972c2")
+		(uuid "4a29f2ec-eb82-5b14-863a-2f8a63c84712")
 	)
 	(symbol
 		(lib_id "line_follower:GND")
@@ -10306,7 +10453,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "02e533eb-b5d1-56d9-b5c7-cde2361467f5")
+		(uuid "2c075319-b7ee-5e9b-a076-aeb78fb34b74")
 		(property "Reference" "#PWR33"
 			(at 330.2 128.27 90)
 			(show_name no)
@@ -10364,7 +10511,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "9fcd18cb-f02e-5a7e-8a63-78e42e0c41dc")
+			(uuid "9378f756-7e79-5491-b4e9-29dc6f06ceb5")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -10381,7 +10528,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "9dc53bde-c959-5b8f-9033-3699b563420a")
+		(uuid "80059e05-34a9-548a-9ea3-833ab6e05643")
 	)
 	(wire
 		(pts (xy 358.14 119.38) (xy 365.76 119.38))
@@ -10389,7 +10536,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "80059e05-34a9-548a-9ea3-833ab6e05643")
+		(uuid "ff98a79c-c170-5ac0-89c5-c2845412bbe6")
 	)
 	(label "IMU_RX"
 		(at 365.76 119.38 0)
@@ -10399,7 +10546,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "1309ce92-f825-5d09-800a-171bf1e4a8a8")
+		(uuid "850b0f07-3b55-5d31-8f38-114e54a7db22")
 	)
 	(wire
 		(pts (xy 355.6 121.92) (xy 358.14 121.92))
@@ -10407,7 +10554,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "9accdb81-945a-5863-8ac8-956642769000")
+		(uuid "8da2487d-37e5-5699-8f93-edd2bf95532c")
 	)
 	(wire
 		(pts (xy 358.14 121.92) (xy 365.76 121.92))
@@ -10415,7 +10562,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8da2487d-37e5-5699-8f93-edd2bf95532c")
+		(uuid "fb4513df-12d2-599b-ad34-60215c373868")
 	)
 	(label "IMU_TX"
 		(at 365.76 121.92 0)
@@ -10425,15 +10572,15 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "5b7dff55-7fb4-5722-a427-4266c203cdd9")
+		(uuid "7b36628d-361c-556b-99aa-a3d938d570a9")
 	)
 	(no_connect
 		(at 355.6 124.46)
-		(uuid "c3d17df7-949d-5f71-99ab-fa789883c399")
+		(uuid "267bb6fb-9d51-5b52-a63e-779d7d664123")
 	)
 	(no_connect
 		(at 355.6 127)
-		(uuid "267bb6fb-9d51-5b52-a63e-779d7d664123")
+		(uuid "7f6d16b5-fa5c-5462-947c-1702926eba96")
 	)
 	(wire
 		(pts (xy 355.6 132.08) (xy 358.14 132.08))
@@ -10441,7 +10588,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "5c576d17-7063-52c3-acfc-c5f9ce569e33")
+		(uuid "727e58f8-e218-53ad-9d6c-f9033ad0109e")
 	)
 	(wire
 		(pts (xy 358.14 132.08) (xy 365.76 132.08))
@@ -10449,7 +10596,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "727e58f8-e218-53ad-9d6c-f9033ad0109e")
+		(uuid "805f10a0-887a-5491-8595-e84cc35b756f")
 	)
 	(label "IMU_INT"
 		(at 365.76 132.08 0)
@@ -10459,7 +10606,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "bdc7e46f-efcb-51a1-abfb-a638d4cd18bd")
+		(uuid "a3104ece-ff3c-5688-b7ab-b2d4131d8247")
 	)
 	(wire
 		(pts (xy 355.6 134.62) (xy 358.14 134.62))
@@ -10467,7 +10614,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8d841125-354f-5ffe-9249-dea6345089b9")
+		(uuid "00dbc7e8-f82e-50d8-a684-9d5aa01d9cac")
 	)
 	(wire
 		(pts (xy 358.14 134.62) (xy 365.76 134.62))
@@ -10475,7 +10622,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00dbc7e8-f82e-50d8-a684-9d5aa01d9cac")
+		(uuid "e64f8be8-7556-555b-8583-67e6c1695aa0")
 	)
 	(label "IMU_RST"
 		(at 365.76 134.62 0)
@@ -10485,7 +10632,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "b1b80f1b-d2f6-533a-82fb-957491a50f50")
+		(uuid "32bf4f6c-db02-5450-863b-a603efeece09")
 	)
 	(text "PS1 = 1, PS0 = 0: UART (SHTP), 3 Mbit/s.\nIn this mode SCL is the IMU's RX and SDA its TX.  ADO and CS are unused.\nINT falls just before each message: use it to timestamp the samples."
 		(exclude_from_sim no)
@@ -10496,7 +10643,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "3fe74b22-2532-5dcc-940d-c69c73fec9e7")
+		(uuid "d5e741ae-b735-537a-9bf0-16f207fe970e")
 	)
 	(rectangle
 		(start 276 174)
@@ -10508,7 +10655,7 @@
 		(fill
 			(type none)
 		)
-		(uuid "a137317e-fad5-555e-ab04-e660a8fd6a49")
+		(uuid "15fa2b39-3cb8-5ef0-8454-05ae93d2c47c")
 	)
 	(text "CAN BUS"
 		(exclude_from_sim no)
@@ -10519,7 +10666,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "53a15f02-d66e-58f0-8506-2614cad9ad4e")
+		(uuid "1c36c6f9-68bd-537f-8653-9a40cc8525ca")
 	)
 	(symbol
 		(lib_id "parts_library:SN65HVD230-Module")
@@ -10531,7 +10678,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "1830f33d-09a1-58f8-9374-b66dc105e4b0")
+		(uuid "b2533ccb-6fe3-54e5-a21d-9e9c1127fb9e")
 		(property "Reference" "U4"
 			(at 299.72 187.96 0)
 			(show_name no)
@@ -10610,22 +10757,22 @@
 			)
 		)
 		(pin "1"
-			(uuid "cba72fd1-a203-5bc2-a0b8-e4b3fbe111dc")
+			(uuid "2b3755c1-cfcf-5665-b850-199602f11682")
 		)
 		(pin "2"
-			(uuid "9873e4bf-5cc1-56c7-a01e-440bc1963fb3")
+			(uuid "b6c3f835-3a4f-5c62-a904-925783de9a3e")
 		)
 		(pin "3"
-			(uuid "9cdf9f3f-9231-51b2-90c6-f99a24d426e8")
+			(uuid "196090e6-45ba-55c5-a91d-4b4dd118b616")
 		)
 		(pin "4"
-			(uuid "b78b3980-b03f-5001-a876-5ed6bda0bc0e")
+			(uuid "b0bedac9-afc3-5535-ba36-055b523564e5")
 		)
 		(pin "5"
-			(uuid "b63321bc-f19e-5e89-9b2e-d86f5b7f244c")
+			(uuid "f7868e96-634e-52f5-924c-36f28409b753")
 		)
 		(pin "6"
-			(uuid "051ad48a-b118-5eaf-899e-c2cbb39cb59f")
+			(uuid "360ca7ba-b2e1-5552-9797-975968e20017")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -10642,7 +10789,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c1711b01-010b-5637-a5b9-6c653b9cc25f")
+		(uuid "cba897de-10ed-5069-a164-55da5f3ad43c")
 	)
 	(symbol
 		(lib_id "line_follower:+3V3")
@@ -10654,7 +10801,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "22720df1-8751-5ff7-83a7-b49243dd83b4")
+		(uuid "82db5e3a-d5ec-53bd-8265-cc449daf051a")
 		(property "Reference" "#PWR34"
 			(at 297.18 191.77 90)
 			(show_name no)
@@ -10712,7 +10859,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "1f593a64-87ba-5b9a-a74c-90fd21bdb257")
+			(uuid "18791b5c-d043-5c8e-bd25-cde5afa75a52")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -10729,7 +10876,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "79c8edb0-452f-5622-8ade-8572cd5146a1")
+		(uuid "a1574187-51b0-5fd6-b855-107f4cfd1faa")
 	)
 	(symbol
 		(lib_id "line_follower:GND")
@@ -10741,7 +10888,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "97b3808b-fc60-5ca9-9fad-50fdae85e34e")
+		(uuid "34610eaf-5bc7-5319-adb0-93996afd35a6")
 		(property "Reference" "#PWR35"
 			(at 297.18 194.31 90)
 			(show_name no)
@@ -10799,7 +10946,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "aca8d5f8-fca6-5b5c-8c4e-c031412ee6fe")
+			(uuid "aa355f2a-15b4-59b3-9fc3-39461bab8c01")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -10816,7 +10963,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "1cfb42c5-868a-540f-8bdb-9a8e369355d4")
+		(uuid "0b782a14-f904-5c48-ab61-d81616dcb881")
 	)
 	(wire
 		(pts (xy 294.64 200.66) (xy 287.02 200.66))
@@ -10824,7 +10971,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0b782a14-f904-5c48-ab61-d81616dcb881")
+		(uuid "5a57b0a5-1ce7-527b-9c8e-ee3a389f0715")
 	)
 	(label "CAN_TX"
 		(at 287.02 200.66 180)
@@ -10834,7 +10981,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "f1b0d610-5f07-56ea-aed0-c97d3b969c8c")
+		(uuid "6094657f-5723-5583-9e6a-3f4e8b5712ef")
 	)
 	(wire
 		(pts (xy 297.18 203.2) (xy 294.64 203.2))
@@ -10842,7 +10989,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "b8a53325-a883-5f14-9619-8ddcf27128b2")
+		(uuid "93814e3b-d529-513b-86cf-1611d4cda52e")
 	)
 	(wire
 		(pts (xy 294.64 203.2) (xy 287.02 203.2))
@@ -10850,7 +10997,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "93814e3b-d529-513b-86cf-1611d4cda52e")
+		(uuid "86a1b9f5-6499-50c1-8936-e8abaed5c4a7")
 	)
 	(label "CAN_RX"
 		(at 287.02 203.2 180)
@@ -10860,7 +11007,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "8a9643a9-d510-5ac6-b523-871ff58dc539")
+		(uuid "d67ebe2d-e5f8-5748-befa-d62114abbda0")
 	)
 	(wire
 		(pts (xy 322.58 193.04) (xy 325.12 193.04))
@@ -10868,7 +11015,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "028506c9-02ac-5bc5-85f6-431c11d3a940")
+		(uuid "0a9a48cc-4d55-53d9-935f-2b48a8df622a")
 	)
 	(wire
 		(pts (xy 325.12 193.04) (xy 332.74 193.04))
@@ -10876,7 +11023,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0a9a48cc-4d55-53d9-935f-2b48a8df622a")
+		(uuid "34e22d8b-2082-5e06-89c1-a19a2c4f31c5")
 	)
 	(label "CANH"
 		(at 332.74 193.04 0)
@@ -10886,7 +11033,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "37ea8042-3425-5ee3-937b-b49ab5a8c732")
+		(uuid "5b8fd809-c218-5829-b2cd-dce35428120e")
 	)
 	(wire
 		(pts (xy 322.58 195.58) (xy 325.12 195.58))
@@ -10894,7 +11041,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "b67ccf67-1524-51a7-8e1c-a2ba2c72343d")
+		(uuid "63057d1d-c4a7-5052-81ae-8012bbd9c4b6")
 	)
 	(wire
 		(pts (xy 325.12 195.58) (xy 332.74 195.58))
@@ -10902,7 +11049,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "63057d1d-c4a7-5052-81ae-8012bbd9c4b6")
+		(uuid "3bcaca8d-83f3-549f-b342-605a645b11e5")
 	)
 	(label "CANL"
 		(at 332.74 195.58 0)
@@ -10912,7 +11059,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "cd37c54a-8ae6-511d-9347-70fcc929a3de")
+		(uuid "c347969b-9c33-5201-af1f-737c54369c48")
 	)
 	(symbol
 		(lib_id "line_follower:Conn_CAN_PH3")
@@ -10924,7 +11071,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "08fe3c40-70ec-5de6-8d01-c7ca9533f746")
+		(uuid "abc6c7cb-5cd9-5b16-b4ee-3ba51fd73e44")
 		(property "Reference" "J7"
 			(at 358.14 186.69 0)
 			(show_name no)
@@ -11003,13 +11150,13 @@
 			)
 		)
 		(pin "1"
-			(uuid "903cf519-2e4c-53ca-b334-fe0c76dcdff6")
+			(uuid "bc13ed8f-e232-5f4d-aacb-a1c8e5c87a2f")
 		)
 		(pin "2"
-			(uuid "96ae4f21-e2fa-5175-8176-1ffc5d1c7949")
+			(uuid "e7f51ca2-85f2-5272-a540-4d6f87430b62")
 		)
 		(pin "3"
-			(uuid "48a0e5d5-7929-5711-bb63-c4e22d0983cb")
+			(uuid "d20bc08e-4ce8-5ad3-ae56-0ccc7351184f")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -11026,7 +11173,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "6c6d6b4f-b890-5ad1-9bd1-064ed618f82f")
+		(uuid "ddbd0b40-e75f-59cf-a1ed-28a2e2c02e8f")
 	)
 	(label "CANH"
 		(at 353.06 193.04 180)
@@ -11036,7 +11183,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "d7d8431b-10a9-53e7-a4ae-7464cfce6ac9")
+		(uuid "4d4289f0-0986-5ea3-82c1-e132e65309c0")
 	)
 	(wire
 		(pts (xy 355.6 195.58) (xy 353.06 195.58))
@@ -11044,7 +11191,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "3ae089ce-80e2-51ee-bb0e-8ed6f229b5d8")
+		(uuid "c3420210-823b-55f8-8643-a0befdd63ed7")
 	)
 	(label "CANL"
 		(at 353.06 195.58 180)
@@ -11054,7 +11201,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "79397267-875e-5e85-9972-2e58f40e7d60")
+		(uuid "bb9af92c-ed4e-5f70-bcf4-0ae15440bc72")
 	)
 	(wire
 		(pts (xy 355.6 198.12) (xy 353.06 198.12))
@@ -11062,7 +11209,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "fc0ca65d-bd96-598b-a0bd-261039f1faf5")
+		(uuid "c1254c4a-f1fc-5c95-ba5a-400d02418633")
 	)
 	(symbol
 		(lib_id "line_follower:GND")
@@ -11074,7 +11221,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "2db0ed6b-e5db-5a98-a617-6d215471910a")
+		(uuid "39abf95a-8f6d-586a-b55f-08d62189c380")
 		(property "Reference" "#PWR36"
 			(at 355.6 196.85 90)
 			(show_name no)
@@ -11132,7 +11279,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "d16a1aa4-5909-5f16-8d09-ffe26244ab73")
+			(uuid "68a22267-e760-52da-a3b4-1875cd6c58b6")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -11153,7 +11300,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "919e77c2-748a-5c60-9405-2582849a321f")
+		(uuid "45d30af2-03dd-58ef-abbf-1a6feda79eb6")
 		(property "Reference" "J8"
 			(at 388.62 186.69 0)
 			(show_name no)
@@ -11232,13 +11379,13 @@
 			)
 		)
 		(pin "1"
-			(uuid "024f35d3-e157-52b3-ad29-b0110f7188a7")
+			(uuid "c7f63c38-fcc3-51fa-b38b-5e926a953764")
 		)
 		(pin "2"
-			(uuid "60e18e6b-dd7f-559b-b114-3ce05a9207c2")
+			(uuid "803f612d-26f1-5695-b460-a5ffb1c6b65b")
 		)
 		(pin "3"
-			(uuid "2db6a3ad-f802-5dc5-818b-9b19925c4262")
+			(uuid "c2f2ad77-404d-5e15-823d-d851d1f40323")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -11255,7 +11402,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "1d7c0b8b-1fd0-5041-8b8f-7ac00425d999")
+		(uuid "8f31bc32-9209-5dac-853e-fbbcc4011122")
 	)
 	(label "CANH"
 		(at 383.54 193.04 180)
@@ -11265,7 +11412,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "54189289-b37a-5441-8707-9d102847469a")
+		(uuid "6f3b1812-1455-5fc9-8dc8-0aa414029946")
 	)
 	(wire
 		(pts (xy 386.08 195.58) (xy 383.54 195.58))
@@ -11273,7 +11420,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "d1afeaeb-c7aa-574d-b87e-a1cb23a8d99d")
+		(uuid "fbaa0e37-ad1a-5b2a-a4c0-309c7f02733c")
 	)
 	(label "CANL"
 		(at 383.54 195.58 180)
@@ -11283,7 +11430,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "45bf5ec7-d551-5cdd-831e-6d45bb3cd4bc")
+		(uuid "a7247904-0b96-5058-9644-462fec6ad8c7")
 	)
 	(wire
 		(pts (xy 386.08 198.12) (xy 383.54 198.12))
@@ -11291,7 +11438,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "63ffdc7a-ff4c-5d7b-ae1c-64a42610378f")
+		(uuid "e6cd1b0f-d6bf-5e76-995a-29b16e7ee1f8")
 	)
 	(symbol
 		(lib_id "line_follower:GND")
@@ -11303,7 +11450,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "12b6150f-43b2-5552-a855-00f1a18a1f4d")
+		(uuid "78b8afeb-cee5-57c2-8196-afd2ff284013")
 		(property "Reference" "#PWR37"
 			(at 386.08 196.85 90)
 			(show_name no)
@@ -11361,7 +11508,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "a51c3153-579b-531d-9aaf-862f328e8bbb")
+			(uuid "a3e9e410-cbf0-5f4f-a6ee-f935b0c9115e")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -11381,7 +11528,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "bdf42834-863e-52bc-8381-15aced3bdfba")
+		(uuid "86f84ba9-54b3-5780-9082-a6a82a41ad2d")
 	)
 	(rectangle
 		(start 14 210)
@@ -11393,7 +11540,7 @@
 		(fill
 			(type none)
 		)
-		(uuid "cef499fa-a2cb-50fb-9d5e-164ea07feb46")
+		(uuid "1cbecd3a-e2f7-54e9-a986-9ccdafc4568b")
 	)
 	(text "SENSOR CONNECTORS"
 		(exclude_from_sim no)
@@ -11404,7 +11551,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "7a2f8578-9bbb-52fe-adcf-a74e9f15db6f")
+		(uuid "6abaa9dd-de03-54bf-ac4c-1e8df5731561")
 	)
 	(symbol
 		(lib_id "line_follower:Conn_IR")
@@ -11416,7 +11563,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "f67fb685-a685-544e-aedb-c2c448ee269d")
+		(uuid "3a3029dc-4576-5a22-954b-dccd68df6c8c")
 		(property "Reference" "J9"
 			(at 38.1 224.79 0)
 			(show_name no)
@@ -11495,13 +11642,13 @@
 			)
 		)
 		(pin "1"
-			(uuid "7be34138-c740-5074-ad31-018fb428b7bd")
+			(uuid "e785372b-7576-5493-8164-debb5d29ea49")
 		)
 		(pin "2"
-			(uuid "b54ec4d3-b27d-5e70-acbe-96917a2b2e47")
+			(uuid "5c86bc97-9d57-5148-b0b0-1309fe84e8af")
 		)
 		(pin "3"
-			(uuid "a508dcd3-ca3d-5ed9-9a1f-7070de685363")
+			(uuid "f13649d0-c3d2-5e2b-bb5b-fbd7e15fb38d")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -11518,7 +11665,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "e6ebb9d3-11e6-5704-896d-590067b0e308")
+		(uuid "df74d13a-2e96-5a4c-9967-4414667d7635")
 	)
 	(wire
 		(pts (xy 33.02 231.14) (xy 25.4 231.14))
@@ -11526,7 +11673,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "df74d13a-2e96-5a4c-9967-4414667d7635")
+		(uuid "6f387d6b-d241-56f4-b980-ac7b157ba26c")
 	)
 	(label "IR_OUT"
 		(at 25.4 231.14 180)
@@ -11536,7 +11683,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "415d08e7-2601-5351-b4b9-c5a921e2f687")
+		(uuid "1c0a565f-16a2-5c8e-9764-b56dde11bf1e")
 	)
 	(wire
 		(pts (xy 35.56 233.68) (xy 33.02 233.68))
@@ -11544,7 +11691,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "a90058d3-b532-5fb6-b812-0630a48cb3b2")
+		(uuid "7fe204b4-be02-5c89-978f-a62c198c517d")
 	)
 	(symbol
 		(lib_id "line_follower:GND")
@@ -11556,7 +11703,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "86342372-230a-5340-9432-9faed7041e04")
+		(uuid "0daa264e-b7e0-593d-bcce-925b95ca9a43")
 		(property "Reference" "#PWR38"
 			(at 35.56 232.41 90)
 			(show_name no)
@@ -11614,7 +11761,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "a8797cfd-cd67-514f-a960-9ec850e2be30")
+			(uuid "53c37a67-a471-5e03-ad54-f5ec33fba6da")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -11631,7 +11778,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8553a57d-8038-5ff8-8f48-f3a617cde927")
+		(uuid "cbd98205-bd53-587b-a081-c55540a2887c")
 	)
 	(wire
 		(pts (xy 33.02 236.22) (xy 25.4 236.22))
@@ -11639,7 +11786,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "cbd98205-bd53-587b-a081-c55540a2887c")
+		(uuid "0a053ad5-2c06-56f6-9a96-bbf23badb861")
 	)
 	(label "3V3_C3"
 		(at 25.4 236.22 180)
@@ -11649,7 +11796,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "83a4e93b-054b-5a11-899f-d186b1b9fa70")
+		(uuid "b98e056a-5a3e-5d33-b4da-d7467970c2d7")
 	)
 	(symbol
 		(lib_id "line_follower:Conn_DIST_PH4")
@@ -11661,7 +11808,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "80797b97-3f4f-5691-8b24-bda03521ca8a")
+		(uuid "d9b339cb-58c0-597d-866d-69bfc72bcc78")
 		(property "Reference" "J10"
 			(at 73.66 224.79 0)
 			(show_name no)
@@ -11740,16 +11887,16 @@
 			)
 		)
 		(pin "1"
-			(uuid "c8e98458-c256-5153-b44e-84e7f0eeaaea")
+			(uuid "17494cc3-ed84-5a2b-8ccf-a940a4d31822")
 		)
 		(pin "2"
-			(uuid "3ac90edd-abcf-5655-ab1e-1388a1ad0fbc")
+			(uuid "83d21d29-15c1-5277-8f02-05b725b5050a")
 		)
 		(pin "3"
-			(uuid "e913ed36-f3c7-594d-b8c3-f36196f66c44")
+			(uuid "7267c628-a6a5-5b05-8c2f-ea23cf8cfb09")
 		)
 		(pin "4"
-			(uuid "4f36134b-1ecb-5738-946e-4b10410e2917")
+			(uuid "7675711d-b5e7-5e77-8983-5926bbd00b18")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -11766,7 +11913,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "1918808a-c4e1-578f-9f34-42cd5fb69b53")
+		(uuid "f747db4f-b049-5562-aaf7-816043b2157d")
 	)
 	(wire
 		(pts (xy 68.58 231.14) (xy 60.96 231.14))
@@ -11774,7 +11921,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f747db4f-b049-5562-aaf7-816043b2157d")
+		(uuid "1d468baf-9d2e-5e4d-b1cc-575461fcceb3")
 	)
 	(label "DIST_TX"
 		(at 60.96 231.14 180)
@@ -11784,7 +11931,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "adea0271-bc9a-57d9-b287-00f6039783f9")
+		(uuid "96093422-dc30-5736-af74-64316d94ef10")
 	)
 	(wire
 		(pts (xy 71.12 233.68) (xy 68.58 233.68))
@@ -11792,7 +11939,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "a9971083-9cb8-53ee-a775-172f4028da3f")
+		(uuid "44ec1382-344a-5a3d-8b61-289c01c0110b")
 	)
 	(wire
 		(pts (xy 68.58 233.68) (xy 60.96 233.68))
@@ -11800,7 +11947,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "44ec1382-344a-5a3d-8b61-289c01c0110b")
+		(uuid "96afa7bc-f1d8-5d40-8367-0d6a25a60a25")
 	)
 	(label "DIST_RX"
 		(at 60.96 233.68 180)
@@ -11810,7 +11957,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "557859ea-1dc0-5e06-86d9-fc02caf075d7")
+		(uuid "72282686-05a5-5866-b942-430c121ad1af")
 	)
 	(wire
 		(pts (xy 71.12 236.22) (xy 68.58 236.22))
@@ -11818,7 +11965,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c17aec5d-2ff2-54cb-ad2d-bd3ae804c970")
+		(uuid "199b5cf7-8bae-5fa3-92d3-1f9022e4589b")
 	)
 	(symbol
 		(lib_id "line_follower:GND")
@@ -11830,7 +11977,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "24890cec-cac1-5b9f-a3b3-e5f6d788fe1a")
+		(uuid "27255c0f-99c4-55e8-a05d-03767e4189cc")
 		(property "Reference" "#PWR39"
 			(at 71.12 234.95 90)
 			(show_name no)
@@ -11888,7 +12035,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "fade8135-0d48-5a8d-94da-e3a473ef966d")
+			(uuid "7a97f5c2-a4a9-5edf-9f49-74ae2d9baf05")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -11905,7 +12052,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "d92fe179-c227-5bbb-8d35-27baef691ab7")
+		(uuid "7910074f-93a9-5ef8-a6a2-1ea9fdcfad74")
 	)
 	(symbol
 		(lib_id "line_follower:+5V")
@@ -11917,7 +12064,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "121cc3ab-5521-5d7c-8aad-f7a37f07ba9c")
+		(uuid "ca8804ba-2e71-5aa1-a328-a3f283d365b9")
 		(property "Reference" "#PWR40"
 			(at 71.12 237.49 90)
 			(show_name no)
@@ -11975,7 +12122,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "933fcc14-7575-5bff-b082-d9b725f273e2")
+			(uuid "a1b4ef4c-0de8-5ec3-b015-7846ac045e6e")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -11996,7 +12143,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "3d28cfcd-a598-5771-8ed2-d8e2043f2c1d")
+		(uuid "05ec2426-94c0-50de-8721-18b5a2b41fbb")
 		(property "Reference" "R3"
 			(at 116.84 222.25 90)
 			(show_name no)
@@ -12073,10 +12220,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "0e30bad0-6388-5124-ad10-f3dc1034fb75")
+			(uuid "116e1287-cb80-55e6-9e0a-6143885111a1")
 		)
 		(pin "2"
-			(uuid "f11c41f8-7a84-59ca-9b05-e7981f46dabc")
+			(uuid "ef8e6668-7742-5fc8-aa6d-2bdd08e3ca11")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -12093,7 +12240,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "66d94f64-7daf-5cee-ab00-b4ea5d97dd3d")
+		(uuid "69ce92cb-babe-5343-84d9-b491e817c6af")
 	)
 	(label "P4_TX_DIST"
 		(at 110.49 226.06 180)
@@ -12103,7 +12250,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "82018898-2562-5acd-bd68-b949daa19e00")
+		(uuid "1bb67203-b5bd-5d30-96ee-1297071b2129")
 	)
 	(wire
 		(pts (xy 120.65 226.06) (xy 123.19 226.06))
@@ -12111,7 +12258,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "ae26d1d9-4da5-5a3a-be66-268a16758a17")
+		(uuid "62fb80f0-8961-5029-808f-c0d003802e9b")
 	)
 	(label "DIST_RX"
 		(at 123.19 226.06 0)
@@ -12121,7 +12268,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "4f166ce3-441b-50dc-8916-c1e29c20f5d4")
+		(uuid "f6f4cf2c-cbcd-5da0-ae42-9974fc7df4fc")
 	)
 	(symbol
 		(lib_id "line_follower:R")
@@ -12133,7 +12280,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "caa4789a-2c70-52f1-9946-018da76433d9")
+		(uuid "b867bdeb-e42c-58a9-ba77-2c2bc40f7d0c")
 		(property "Reference" "R4"
 			(at 116.84 240.03 90)
 			(show_name no)
@@ -12210,10 +12357,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "e48a3283-aa1e-5ae9-beae-545c5d50c7fc")
+			(uuid "64de82c7-7ea5-54f2-aa6f-f33681c714fa")
 		)
 		(pin "2"
-			(uuid "8f4c3525-4564-5563-a611-1cc0c95db3f9")
+			(uuid "d6e5834d-01b9-5130-abfb-3ec22265a333")
 		)
 		(instances
 			(project "line-follower-pcb"
@@ -12230,7 +12377,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "b295eb39-120c-59ae-a3e5-ffaf0848d81b")
+		(uuid "38bc6a5c-34e9-52e1-bc4d-56cea37032b9")
 	)
 	(label "C3_TX_DIST"
 		(at 110.49 243.84 180)
@@ -12240,7 +12387,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "3b07eac7-499f-5527-ab56-25b06b85ab3e")
+		(uuid "affc152f-a9b1-5479-ba33-f02be2a9edd3")
 	)
 	(wire
 		(pts (xy 120.65 243.84) (xy 123.19 243.84))
@@ -12248,7 +12395,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "54f77761-5ab5-51a4-b4d0-117e423dac02")
+		(uuid "dab8ea9e-ce2c-53d3-80ee-5a264d746566")
 	)
 	(label "DIST_RX"
 		(at 123.19 243.84 0)
@@ -12258,7 +12405,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "2cce311d-23dc-5829-bc9f-535930844c58")
+		(uuid "ceb72857-0afc-586f-ba6c-9d58a6e0a287")
 	)
 	(text "J9: 1 OUT, 2 GND, 3 VS (3.3 V from the C3): TSOP382xx / VS1838B order.\nJ10: MaixSense A010.  1 TX (sensor output), 2 RX (sensor input), 3 GND, 4 +5V.\nBoth MCUs listen to the sensor.  Only one may drive its RX: the other keeps its\nTX pin as an input.  R3, R4 make a mistake harmless."
 		(exclude_from_sim no)
@@ -12269,7 +12416,418 @@
 			)
 			(justify left top)
 		)
-		(uuid "a192a4fd-4fa4-5fed-bf63-d6c69003b2ea")
+		(uuid "2d65737e-3be7-5b0f-a7d6-fa8d9123c03e")
+	)
+	(rectangle
+		(start 142 250)
+		(end 228 282)
+		(stroke
+			(width 0.2)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "0633b7c6-d2b4-5b36-877e-4367b443755f")
+	)
+	(text "MECHANICAL"
+		(exclude_from_sim no)
+		(at 144 252 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left top)
+		)
+		(uuid "2ed735b6-a8db-5b97-a79f-4f45f3f209f1")
+	)
+	(symbol
+		(lib_id "line_follower:MountingHole_M2")
+		(at 152.4 266.7 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "5aa6f17c-a8de-5f70-b3c4-8a9645a133df")
+		(property "Reference" "H1"
+			(at 154.94 264.16 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "M2"
+			(at 154.94 269.24 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "line_follower:MountingHole_2.2mm_M2"
+			(at 152.4 266.7 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 152.4 266.7 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Mounting hole, 2.2 mm for M2"
+			(at 152.4 266.7 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" ""
+			(at 152.4 266.7 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" ""
+			(at 152.4 266.7 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "line-follower-pcb"
+				(path "/8fdcf1f1-d6f5-512c-9f37-4f9d6fae0247"
+					(reference "H1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "line_follower:MountingHole_M2")
+		(at 171.45 266.7 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "49135876-1e96-592c-b343-5a55c2073d1b")
+		(property "Reference" "H2"
+			(at 173.99 264.16 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "M2"
+			(at 173.99 269.24 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "line_follower:MountingHole_2.2mm_M2"
+			(at 171.45 266.7 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 171.45 266.7 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Mounting hole, 2.2 mm for M2"
+			(at 171.45 266.7 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" ""
+			(at 171.45 266.7 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" ""
+			(at 171.45 266.7 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "line-follower-pcb"
+				(path "/8fdcf1f1-d6f5-512c-9f37-4f9d6fae0247"
+					(reference "H2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "line_follower:MountingHole_M2")
+		(at 190.5 266.7 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "e9657e7a-15d8-5488-8d37-137059fec6fa")
+		(property "Reference" "H3"
+			(at 193.04 264.16 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "M2"
+			(at 193.04 269.24 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "line_follower:MountingHole_2.2mm_M2"
+			(at 190.5 266.7 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 190.5 266.7 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Mounting hole, 2.2 mm for M2"
+			(at 190.5 266.7 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" ""
+			(at 190.5 266.7 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" ""
+			(at 190.5 266.7 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "line-follower-pcb"
+				(path "/8fdcf1f1-d6f5-512c-9f37-4f9d6fae0247"
+					(reference "H3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "line_follower:MountingHole_M2")
+		(at 209.55 266.7 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "c485a018-ed34-547e-827c-44caa008aa2f")
+		(property "Reference" "H4"
+			(at 212.09 264.16 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "M2"
+			(at 212.09 269.24 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "line_follower:MountingHole_2.2mm_M2"
+			(at 209.55 266.7 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 209.55 266.7 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Mounting hole, 2.2 mm for M2"
+			(at 209.55 266.7 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" ""
+			(at 209.55 266.7 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" ""
+			(at 209.55 266.7 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "line-follower-pcb"
+				(path "/8fdcf1f1-d6f5-512c-9f37-4f9d6fae0247"
+					(reference "H4")
+					(unit 1)
+				)
+			)
+		)
 	)
 	(sheet_instances
 		(path "/"

@@ -7,7 +7,7 @@ symbols and footprints are copied into lib/line_follower.*.  The schematic write
 is the one of ../bldc-dual-driver/tools/gen_project.py.
 
 Usage:  python3 tools/gen_line_follower.py
-Overwrites the .kicad_sch, .kicad_pro, library tables and lib/: stop using it
+Overwrites the .kicad_sch, library tables and lib/: stop using it
 once the project is edited by hand in KiCad.
 """
 import json
@@ -21,6 +21,7 @@ sys.path[:0] = [os.path.join(REPO, "bldc-dual-driver", "tools"), os.path.join(RE
 import gen_project as G  # noqa: E402
 import gen_single as S  # noqa: E402
 from sexp import parse  # noqa: E402
+from step3d import Model  # noqa: E402
 
 LIB, PROJECT, PARTS = "line_follower", "line-follower-pcb", "parts_library"
 MODULES = ["ESP32-P4-Pico", "ESP32-C3-OLED-0.42", "GY-BNO08X", "SN65HVD230-Module", "Mini560"]
@@ -28,6 +29,7 @@ PAD = ("SolderPad_Flat_10x8mm", 10.0, 8.0, 6, 7,
        "Flat solder pad for up to three 14 AWG (or two 12 AWG) wires side by side, 10 x 8 mm, both sides, 42 vias")
 
 # name -> (stock symbol library, symbol, stock footprint library, footprint, value, MPN, description)
+SWITCH_FP = "SW_Slide_SPDT_SS-12D10_P4.70mm"
 PARTS_THT = {
     "Fuse_Blade_Mini": ("Device", "Fuse", "Fuse", "Fuseholder_Blade_Mini_Keystone_3568", "30A Mini blade", "3568",
                         "PCB holder for Mini (ATM/APM) blade fuses, 30 A, through hole (Keystone 3568). The fuse is bought apart"),
@@ -50,8 +52,7 @@ PARTS_THT = {
                       "2 RX (sensor input), 3 GND, 4 +5V"),
     "Conn_IR": ("Connector_Generic", "Conn_01x03", "Connector_PinSocket_2.54mm", "PinSocket_1x03_P2.54mm_Vertical", "IR RECEIVER",
                 "", "IR receiver, 3 holes at 2.54 mm. 1 OUT, 2 GND, 3 VS (3.3 V)"),
-    "Conn_Switch": ("Connector_Generic", "Conn_01x02", "Connector_PinHeader_2.54mm", "PinHeader_1x02_P2.54mm_Vertical",
-                    "PSU SWITCH", "", "Off-board PSU switch, 2 pins at 2.54 mm. Closed = on"),
+    "MountingHole_M2": ("Mechanical", "MountingHole", "MountingHole", "MountingHole_2.2mm_M2", "M2", "", "Mounting hole, 2.2 mm for M2"),
 }
 
 def pin_by_name(lib, name):
@@ -71,12 +72,43 @@ def library():
         for k, v in (("Footprint", LIB + ":" + fp), ("Value", val), ("MPN", mpn), ("Description", desc)):
             G.set_prop(s, k, v)
         syms[name] = s
+    G.find(syms["MountingHole_M2"], "in_bom")[1] = "no"
+    s = G.stock_symbol(G.DEFAULT_SYM, "Switch", "SW_SPDT")
+    for k, v in (("Footprint", LIB + ":" + SWITCH_FP), ("Value", "SS-12D10"), ("MPN", "SS-12D10 / E-Switch 500SSP1S1M2QEA"),
+                 ("Description", "Slide switch SPDT on-on, vertical, 3 pins in a row at 4.70 mm, 3 A or more")):
+        G.set_prop(s, k, v)
+    syms["SW_SPDT"] = s
     return syms
 
 
 def module_symbols():
     tree = parse(open(os.path.join(REPO, "parts-library", "lib", PARTS + ".kicad_sym")).read())
     return {str(s[1]): s for s in G.find_all(tree, "symbol") if s[1] in MODULES}
+
+
+def write_switch():
+    """Vertical slide switch with three flat pins at 4.70 mm: XKB SS-12D10 (13 x 6.8 mm body,
+    6.4 mm high), E-Switch 500 M2.  Origin: middle pin.  1.85 mm holes as E-Switch asks."""
+    s = G.fp_header(SWITCH_FP, "Slide switch SPDT, vertical, 3 pins at 4.70 mm, 13 x 6.8 mm body: SS-12D10 "
+                    "(XKB drawing X-SS-12D10G8), E-Switch 500 series with M2 terminals", "slide switch SPDT SS-12D10", "through_hole",
+                    -4.6, 4.8)
+    s += G.rect("F.Fab", -6.5, -3.4, 6.5, 3.4, 0.1) + G.rect("F.Fab", -3.05, -1.95, 3.05, 1.95, 0.1)
+    s += G.rect("F.SilkS", -6.62, -3.52, 6.62, 3.52, 0.12) + G.rect("F.CrtYd", -6.75, -3.65, 6.75, 3.65, 0.05)
+    s += '  (fp_text user "${REFERENCE}" (at 0 0 0) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))\n'
+    for n in (1, 2, 3):
+        s += ('  (pad "%d" thru_hole %s (at %s 0) (size 2.8 2.8) (drill 1.85) (layers "*.Cu" "*.Mask") (remove_unused_layers no))\n'
+              % (n, "rect" if n == 1 else "circle", G._f((n - 2) * 4.7)))
+    s += '  (model "../%s.3dshapes/%s.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))\n)\n' % (LIB, SWITCH_FP)
+    with open(os.path.join(ROOT, "lib", LIB + ".pretty", SWITCH_FP + ".kicad_mod"), "w") as f:
+        f.write(s)
+    m = Model(SWITCH_FP)
+    m.box(-6.5, -3.1, 0, 6.5, 3.1, 6.2, (0.55, 0.1, 0.1))
+    m.box(-6.5, -3.4, 1.5, 6.5, 3.4, 6.4, (0.75, 0.75, 0.75))
+    m.box(-3.05, -1.95, 6.4, 0.85, 1.95, 11.4, (0.08, 0.08, 0.08))        # 5 mm lever
+    for x in (-4.7, 0, 4.7):
+        m.box(x - 0.4, -0.65, -3.5, x + 0.4, 0.65, 0, (0.8, 0.8, 0.8))
+    os.makedirs(os.path.join(ROOT, "lib", LIB + ".3dshapes"), exist_ok=True)
+    m.write(os.path.join(ROOT, "lib", LIB + ".3dshapes", SWITCH_FP + ".step"))
 
 
 def write_footprints():
@@ -160,8 +192,8 @@ def schematic():
 
     # ---- PSU -------------------------------------------------------------
     zone("5 V PSU", 164, 14, 406, 98)
-    sw = sh.place("Conn_Switch", "J11", 187.96, 40.64, rot=180, nets={"1": "VBAT", "2": "~"},
-                  refpos=((187.96, 31.75, None), (187.96, 46.99, None)))
+    sw = sh.place("SW_SPDT", "SW1", 190.5, 38.1, rot=180, nets={"1": "VBAT", "2": "~", "3": "NC"},
+                  refpos=((190.5, 30.48, None), (190.5, 45.72, None)))
     d = sh.place("1N5822", "D1", 223.52, 38.1, rot=180, nets={"2": "~", "1": "~"})
     c = sh.place("CP", "C1", 246.38, 41.91, nets={"1": "~", "2": "GND"})
     module("Mini560", "PS1", 304.8, 40.64, {"1": "~", "2": "GND", "3": "+5V", "4": "GND"})
@@ -177,7 +209,7 @@ def schematic():
     for ref, x, val in (("J5", 353.06, "5V LEFT"), ("J6", 386.08, "5V RIGHT")):
         sh.place("Conn_5V_XH2", ref, x, 40.64, nets={"1": "GND", "2": "+5V"}, value=val,
                  refpos=((x - 2.54, 31.75, "left"), (x - 2.54, 49.53, "left")))
-    sh.text("J11: switch on 2 pins, closed = on.  Open cuts the PSU, so all the logic here and on both drivers.\n"
+    sh.text("SW1: slide switch, ON towards pin 1.  OFF cuts the PSU, so all the logic here and on both drivers.\n"
             "D1 and C1: when the motors pull VBAT down, C1 can only discharge into the PSU.\n"
             "PS1: Mini560, 5 V version.  EN open = on.", 170.18, 66.04)
     sh.text("J5 / J6: same plug and pinout as the drivers'\n5 V input (JST XH): 1 GND, 2 +5V.", 340.36, 66.04)
@@ -244,10 +276,14 @@ def schematic():
             "J10: MaixSense A010.  1 TX (sensor output), 2 RX (sensor input), 3 GND, 4 +5V.\n"
             "Both MCUs listen to the sensor.  Only one may drive its RX: the other keeps its\n"
             "TX pin as an input.  R3, R4 make a mistake harmless.", 16.51, 256.54)
+    zone("MECHANICAL", 142, 250, 228, 282)
+    for i in range(4):
+        sh.place("MountingHole_M2", "H%d" % (i + 1), 152.4 + i * 19.05, 266.7)
     return sh
 
 
 def write_project():
+    """Written once: afterwards KiCad keeps its settings in the .kicad_pro."""
     nc = G.netclass
     pro = {"meta": {"filename": PROJECT + ".kicad_pro", "version": 3},
            "net_settings": {
@@ -259,8 +295,10 @@ def write_project():
                    ("PSU", "+5V"), ("PSU", "/VSW"), ("PSU", "/VPSU"), ("PSU", "/5V_*"))]},
            "board": {"design_settings": G.BOARD_RULES},
            "sheets": [[G.ROOT_UUID, "Root"]], "text_variables": {}}
-    with open(os.path.join(ROOT, PROJECT + ".kicad_pro"), "w") as f:
-        f.write(json.dumps(pro, indent=2) + "\n")
+    path = os.path.join(ROOT, PROJECT + ".kicad_pro")
+    if not os.path.exists(path):
+        with open(path, "w") as f:
+            f.write(json.dumps(pro, indent=2) + "\n")
     for fname, tag, ext in (("sym-lib-table", "sym_lib_table", "kicad_sym"), ("fp-lib-table", "fp_lib_table", "pretty")):
         with open(os.path.join(ROOT, fname), "w") as f:
             f.write("(%s\n\t(version 7)\n" % tag)
@@ -279,6 +317,7 @@ def main():
     os.makedirs(os.path.join(ROOT, "lib"), exist_ok=True)
     G.write_library(own, os.path.join(ROOT, "lib", LIB + ".kicad_sym"))
     write_footprints()
+    write_switch()
     sh = schematic()
     sh.write([["sheet_instances", ["path", G.Q("/"), ["page", G.Q("1")]]]])
     path = os.path.join(ROOT, PROJECT + ".kicad_sch")
