@@ -1,0 +1,5 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "line_follower") (type "KiCad") (uri "${KIPRJMOD}/lib/line_follower.kicad_sym") (options "") (descr "Project parts"))
+	(lib (name "parts_library") (type "KiCad") (uri "${KIPRJMOD}/../parts-library/lib/parts_library.kicad_sym") (options "") (descr "Plug-in module boards"))
+)
