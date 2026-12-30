@@ -18,6 +18,14 @@ Status: schematic, and a first placement on an 88 × 69 mm two-layer board. Not 
 | J10 | JST PH 4 | MaixSense A010: 1 TX (sensor output), 2 RX (sensor input), 3 GND, 4 +5V |
 | SW1 | slide switch | PSU on/off, ON towards pin 1. It carries the PSU input current at battery voltage |
 
+## Battery pads
+
+J1–J4 are flat solder pads, 9 × 8 mm on both sides, stitched with 34 vias. Each carries a 3.2 mm plated hole in its centre, so an M3 eyelet terminal can be used instead of a bare wire. The wire lies along the pad, pointing out of the back edge.
+
+Each pad sits on a tongue between two 1.5 mm Edge.Cuts slots. The slots are 0.5 mm from the pad copper and reach 0.5 mm past the pad's inner end, so a heat-shrink sleeve slides over the soldered joint, as on the driver board.
+
+DRC notes: the P4's silkscreen outline is clipped by the leftmost slot and the switch's `ON` text by the rightmost one. Both are silkscreen-only warnings with no copper near the slots; the P4 outline already stood 0.03 mm from the board's left edge before the slots existed.
+
 ## GPIO map
 
 | Function | ESP32-P4 | ESP32-C3 |
