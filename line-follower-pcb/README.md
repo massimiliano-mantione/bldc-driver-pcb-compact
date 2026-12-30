@@ -2,7 +2,7 @@
 
 Logic board of the line follower robot. It holds the battery junction and fuse, the 5 V PSU, an ESP32-P4 (main MCU), an ESP32-C3 (Wi-Fi/OTA, IR, display), the IMU and the CAN transceiver, and connects to two `single-driver` boards.
 
-Status: schematic, and a first placement on an 88 × 69 mm two-layer board. Not routed. Open `line-follower-pcb.kicad_pro`; keep `../parts-library` next to this folder, because the module symbols and footprints are read from there.
+Status: schematic, placement and routing on an 88 × 69 mm two-layer board. DRC reports only the silkscreen warnings under "Battery pads". Open `line-follower-pcb.kicad_pro`; keep `../parts-library` next to this folder, because the module symbols and footprints are read from there.
 
 ## Connectors
 
@@ -66,6 +66,14 @@ Don't buy the SS-12D00: it is smaller, with a finer pin pitch.
 Front is at the top of the KiCad screen, as in `single-driver`. Left: the P4. Right: the C3, with the PSU behind it. Middle, front to back: connectors, IMU (on the centre line), CAN module and D1/C1, fuse, battery pads. The PSU switch is on the back edge behind the PSU, and an M2 hole is in each corner, 2.8 mm from the edges. Both USB-C ports face the front. No copper goes under the C3's antenna (rule area).
 
 `tools/place_board.py` creates the board from `build/line-follower-pcb.net`. It refuses to overwrite an existing board without `--force`.
+
+## Routing
+
+`tools/router.py` routes the placed board. It is a two-layer A* maze router (the C core in `tools/astar.c`) over a 0.05 mm grid, with the clearances, width ladders and via sizes of the three net classes from `.kicad_pro`, the heat-shrink slots and the C3 antenna rule area as obstacles. Wide nets (Power, then PSU) route first and step down their width ladder when a corridor is too tight; the rest follow. It finishes with a grid of GND stitching vias that tie the two ground pours together. It runs on the host Python (numpy, scipy), not under `kicad-cli-bwrap.sh`.
+
+`tools/route_board.py` is the bridge: `--export` writes the copper geometry the router needs, `--routes` reads the router output back, adds the GND pours on F.Cu and B.Cu plus the VBAT pour over the power region, fills and saves. The GND pour has the higher fill priority, so the stitching vias and the PSU's GND pins inside the VBAT region stay connected; both pours keep 0.3 mm off everything (without an explicit local clearance the zone would keep the 0.5 mm default, seal the 0.84 mm gaps between the module pin rows and leave vias dangling).
+
+`build/run.sh` runs the whole chain: place, export, route, import, DRC, renders.
 
 ## Regenerating
 

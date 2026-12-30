@@ -20,6 +20,10 @@ NAME = "line-follower-pcb"
 W, H = 88.0, 69.0
 HOLE = 2.8                          # M2 hole centres from the edges, as on the driver
 CX = W / 2
+# heat-shrink slots: 1.5 mm gaps between the 10 mm battery tongue pads (pitch
+# 11.5 mm) and at both ends of the tongue field, 9 mm deep from the back edge
+SLOT_W, SLOT_DEPTH = 1.5, 9.0
+SLOT_XS = [CX - 17.25 - 5.0 - SLOT_W + i * 11.5 for i in range(5)]
 OX, OY = 100.0, 60.0                # board corner on the KiCad page
 LIBS = {"line_follower": os.path.join(ROOT, "lib", "line_follower.pretty"),
         "parts_library": os.path.join(ROOT, "..", "parts-library", "lib", "parts_library.pretty")}
@@ -111,12 +115,19 @@ def main():
     for g in fps["U4"].GraphicalItems():            # its pin names must turn with it
         if isinstance(g, pcbnew.PCB_TEXT):
             g.SetKeepUpright(False)
-    s = pcbnew.PCB_SHAPE(board, pcbnew.SHAPE_T_RECT)
-    s.SetStart(pt(0, 0))
-    s.SetEnd(pt(W, H))
-    s.SetLayer(pcbnew.Edge_Cuts)
-    s.SetWidth(pcbnew.FromMM(0.1))
-    board.Add(s)
+    # outline: the heat-shrink slots are notches cut into the back edge,
+    # one polyline as on the committed board
+    pts = [(0.0, H)]
+    for x in SLOT_XS:
+        pts += [(x, H), (x, H - SLOT_DEPTH), (x + SLOT_W, H - SLOT_DEPTH), (x + SLOT_W, H)]
+    pts += [(W, H), (W, 0.0), (0.0, 0.0), (0.0, H)]
+    for (xa, ya), (xb, yb) in zip(pts, pts[1:]):
+        s = pcbnew.PCB_SHAPE(board, pcbnew.SHAPE_T_SEGMENT)
+        s.SetStart(pt(xa, ya))
+        s.SetEnd(pt(xb, yb))
+        s.SetLayer(pcbnew.Edge_Cuts)
+        s.SetWidth(pcbnew.FromMM(0.1))
+        board.Add(s)
     # no copper under the C3's antenna (between its last pins)
     z = pcbnew.ZONE(board)
     z.SetIsRuleArea(True)
