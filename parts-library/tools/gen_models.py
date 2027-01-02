@@ -6,8 +6,9 @@ For each board:  <name>.step          board alone, PCB underside at z = 0
                                       host PCB surface at z = 0
 and SIP-Socket-1_P2.54mm.step, the socket pin on its own.
 
-The Waveshare boards are the vendor STEP files from ../board-files, moved to
-the footprint origin.  The other four are modelled here from photos and drawings.
+The Waveshare and SimpleFOC boards are the vendor STEP files from ../board-files,
+moved to the footprint origin.  The others are modelled here from photos and
+drawings.  A "stacked" board gets two socket pins per hole.
 
 Needs OpenCASCADE's Python bindings:  pip install 'cadquery-ocp<7.9' numpy
 """
@@ -322,18 +323,30 @@ def build(name, d, with_pins):
     if "source" in d:
         s = d["source"]
         board = doc.vendor(SRC / s["file"])
-        x, y, z = -s["origin"][0], -s["origin"][1], -s["underside"]
+        if "rotate" in s:       # half turn about X (flips the board) or Z
+            x, y = s["origin"]
+            z = s["z"]
+        else:
+            x, y, z = -s["origin"][0], -s["origin"][1], -s["underside"]
     else:
         b = BUILDERS[name](d)
         board = doc.assembly(name, b.parts)
         x = y = z = 0
     top = doc.st.NewShape()
     set_name(top, name + ("_Socket" if with_pins else ""))
-    doc.st.AddComponent(top, board, loc(x, y, z + (SOCKET_H if with_pins else 0)))
+    h = d.get("standoff", SOCKET_H)
+    t = gp_Trsf()
+    axis = d.get("source", {}).get("rotate")
+    if axis:
+        t.SetRotation(gp_Ax1(gp_Pnt(0, 0, 0), gp_Dir(*{"x": (1, 0, 0), "z": (0, 0, 1)}[axis])), math.pi)
+    t.SetTranslationPart(gp_Vec(x, y, z + (h if with_pins else 0)))
+    doc.st.AddComponent(top, board, TopLoc_Location(t))
     if with_pins:
         pin = doc.assembly("SIP-Socket-1", socket_parts())
         for i, (num, px, py) in enumerate(d["pads"]):
             set_name(doc.st.AddComponent(top, pin, loc(px, -py, 0)), "pin%d_%s" % (i + 1, num))
+            if d.get("stacked"):    # second socket, its top at the board
+                set_name(doc.st.AddComponent(top, pin, loc(px, -py, h - SOCKET_H)), "pin%d_%s_upper" % (i + 1, num))
     doc.write(DST / (top_name(name, with_pins) + ".step"))
 
 

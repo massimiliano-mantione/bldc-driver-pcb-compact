@@ -1,4 +1,4 @@
-"""Data for the six boards: pins, outlines and 3D placement.
+"""Data for the boards: pins, outlines and 3D placement.
 
 Coordinates are KiCad footprint coordinates in mm: X right, Y DOWN, origin at
 the centre of the pin array (board seen from its component side).
@@ -94,3 +94,53 @@ BOARDS = {
         groups=([["1", "2"], ["5"]], [["3", "4"]]), half_w=7.62),
 }
 SOCKET_H = 4.65      # SIP socket: host PCB surface to underside of the board
+STACK_H = 7.0        # two sockets stacked, for a board mounted components down
+
+
+# --- SimpleFOC Mini v1.1 (DRV8313), normal and flipped ----------------------
+def _simplefoc(flipped):
+    """Hole positions from the vendor STEP.  Normal: as in the size drawing, header
+    at the bottom, motor at the top.  Flipped: turned over left to right."""
+    sx = -1 if flipped else 1
+    at = lambda x, y: (round(sx * x, 4), y)
+    xs = [-1.4605, 1.0795, 3.6195, 6.1595, 8.6995]
+    pads = [(str(1 + i), *at(x, 8.8265)) for i, x in enumerate(xs)]          # edge row
+    pads += [(str(6 + i), *at(x, 6.2865)) for i, x in enumerate(xs)]         # inner row
+    pads += [(str(11 + i), *at(x, -8.8265)) for i, x in enumerate(xs[1:4])]  # motor
+    pads += [("14", *at(-8.6995, 0.0635)), ("15", *at(-8.6995, 5.0165))]     # supply
+    pins = {str(i + 1): p for i, p in enumerate((
+        ("GND", PWR_IN), ("IN1", IN), ("IN2", IN), ("IN3", IN), ("EN", IN),
+        ("3V3", PWR_OUT), ("GND", PWR_IN), ("nRT", IN), ("nSP", IN), ("nFT", OUT),
+        ("M3", OUT), ("M2", OUT), ("M1", OUT), ("VIN+", PWR_IN), ("VIN-", PWR_IN)))}
+    labels = {}
+    for num, x, y in pads:
+        n = int(num)
+        if n <= 5:          # below the outline
+            labels[num] = (x, 11.26, 90, "right")
+        elif n <= 10:       # above the pad
+            labels[num] = (x, y - 1.2, 90, "left")
+        elif n <= 13:       # below the pad
+            labels[num] = (x, y + 1.2, 90, "right")
+        else:               # towards the middle
+            labels[num] = (x + sx * 1.2, y, 0, "right" if flipped else "left")
+    edges = sorted((sx * -12.3685, sx * 13.6875))
+    holes = [(*at(x, y), 2.0) for x, y in ((12.0, 9.08), (-10.6, 9.0), (12.0, -8.45), (-10.6, -8.55))]
+    # turn the vendor model (component side up, header at +Y) into footprint axes
+    source = dict(file="SimpleFoc-Mini.step", rotate="x", origin=(-7.5565, -12.7635), z=1.6) if flipped \
+        else dict(file="SimpleFoc-Mini.step", rotate="z", origin=(7.5565, -12.7635), z=0.0)
+    how = ("mounted components down on two stacked SIP sockets" if flipped else "mounted components up")
+    return dict(
+        symbol="SimpleFOC-Mini" + ("-Flipped" if flipped else ""),
+        value="SimpleFOC Mini v1.1" + (" (flipped)" if flipped else ""), ref="U",
+        datasheet="https://github.com/simplefoc/SimpleFOCMini",
+        descr="SimpleFOC Mini v1.1 (DRV8313) three-phase BLDC driver, 26 x 21 mm, 15 pins at 2.54 mm, " + how,
+        keys="SimpleFOC Mini DRV8313 BLDC gimbal motor driver" + (" flipped upside down" if flipped else ""),
+        outline=(edges[0], -10.2105, edges[1], 10.7615), holes=holes, pads=pads, pins=pins,
+        labels=labels, mark=(*at(-2.75, 8.8265), -sx),
+        standoff=STACK_H if flipped else SOCKET_H, stacked=flipped,
+        groups=([[str(i) for i in range(1, 6)], [str(i) for i in range(6, 11)]], [["14", "15"], ["11", "12", "13"]]),
+        half_w=10.16, source=source)
+
+
+BOARDS["SimpleFOC_Mini_v1.1"] = _simplefoc(False)
+BOARDS["SimpleFOC_Mini_v1.1_Flipped"] = _simplefoc(True)

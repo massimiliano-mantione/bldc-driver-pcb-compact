@@ -12,7 +12,8 @@ from gen_library import uid  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 MM = pcbnew.FromMM
 POS = {"Waveshare_ESP32-P4-Pico": (20, 40), "ESP32-C3_OLED-0.42_Module": (48, 24), "Waveshare_RP2350-Zero": (77, 24),
-       "BNO080_GY-BNO08X_Module": (50, 64), "SN65HVD230_CAN_Module": (80, 64), "Mini560_Buck_Module": (107, 24)}
+       "BNO080_GY-BNO08X_Module": (50, 64), "SN65HVD230_CAN_Module": (80, 64), "Mini560_Buck_Module": (107, 24),
+       "SimpleFOC_Mini_v1.1": (142, 20), "SimpleFOC_Mini_v1.1_Flipped": (142, 55)}
 board = pcbnew.BOARD()
 count = {}
 for name, d in BOARDS.items():
@@ -46,7 +47,7 @@ for name, d in BOARDS.items():
             board.Add(t)
 s = pcbnew.PCB_SHAPE(board, pcbnew.SHAPE_T_RECT)
 s.SetStart(pcbnew.VECTOR2I(0, 0))
-s.SetEnd(pcbnew.VECTOR2I(MM(126), MM(75)))
+s.SetEnd(pcbnew.VECTOR2I(MM(162), MM(75)))
 s.SetLayer(pcbnew.Edge_Cuts)
 s.SetWidth(MM(.1))
 board.Add(s)

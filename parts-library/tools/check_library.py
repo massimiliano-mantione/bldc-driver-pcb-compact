@@ -73,6 +73,7 @@ def check(name):
     solids = list(sub(r.OneShape(), TopAbs_SOLID))
     broken = sum(not BRepCheck_Analyzer(x).IsValid() for x in solids)
     vendor = "source" in BOARDS[name]
+    H = BOARDS[name].get("standoff", SOCKET_H)
     report(vendor or not broken, "%s: %d solids, %d invalid%s" % (name, len(solids), broken, " (vendor model, not a failure)" if vendor and broken else ""))
     tails, holes, rest = [], [], []
     for s in solids:
@@ -81,13 +82,13 @@ def check(name):
         c = ((b[0] + b[3]) / 2, -(b[1] + b[4]) / 2)
         if abs(b[2] + 2.75) < .01 and abs(b[5] - SOCKET_H) < .01:
             tails.append(c)
-        elif not (b[5] <= SOCKET_H + .001 and b[2] > 1.6 and w < 2.6 and h < 2.6 and any(abs(c[0] - x) + abs(c[1] - y) < .01 for _, x, y in pads)):
+        elif not (b[5] <= H + .001 and w < 2.6 and h < 2.6 and any(abs(c[0] - x) + abs(c[1] - y) < .01 for _, x, y in pads)):
             rest.append((s, b))
         for f in sub(s, TopAbs_FACE):
             a = BRepAdaptor_Surface(TopoDS.Face_s(f))
             if a.GetType() == GeomAbs_Cylinder and abs(a.Cylinder().Axis().Direction().Z()) > .999 and .4 < a.Cylinder().Radius() < .75:
                 g = bbox(f)
-                if abs(g[2] - SOCKET_H) < .05 and g[5] > SOCKET_H + .7:      # goes through the PCB
+                if abs(g[2] - H) < .05 and g[5] > H + .7:      # goes through the PCB
                     q = a.Cylinder().Axis().Location()
                     holes.append((q.X(), -q.Y()))
     near = lambda pts, x, y: min((np.hypot(a - x, b - y) for a, b in pts), default=99)
@@ -95,11 +96,11 @@ def check(name):
     e = max(near(holes, x, y) for _, x, y in pads)
     report(e < .03, "  board holes over pads, worst offset %.3f mm" % e)
     pcb = max(rest, key=lambda t: (t[1][3] - t[1][0]) * (t[1][4] - t[1][1]))[1]
-    report(abs(pcb[2] - SOCKET_H) < .01, "  PCB underside at %.3f mm; %.2f x %.2f mm; top of parts %.2f mm" % (
+    report(abs(pcb[2] - H) < .01, "  PCB underside at %.3f mm; %.2f x %.2f mm; top of parts %.2f mm" % (
         pcb[2], pcb[3] - pcb[0], pcb[4] - pcb[1], max(b[5] for _, b in rest)))
-    low = [b for _, b in rest if b[2] < SOCKET_H - .05]
+    low = [b for _, b in rest if b[2] < H - .05]
     hit = [b for b in low for _, x, y in pads if b[0] < x + 1.26 and b[3] > x - 1.26 and b[1] < -y + 1.26 and b[4] > -y - 1.26]
-    report(not hit, "  underside parts clear of the sockets; lowest point %.2f mm above the host PCB" % min([SOCKET_H] + [b[2] for b in low]))
+    report(not hit, "  underside parts clear of the sockets; lowest point %.2f mm above the host PCB" % min([H] + [b[2] for b in low]))
 
 
 if __name__ == "__main__":
